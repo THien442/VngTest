@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm soát độ khó · Car Match</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2230; --mute:#6b7280; --line:#e5e7eb;
+          --done:#16a34a; --doing:#d97706; --todo:#9ca3af; --need:#dc2626;
+          --me:#2563eb; --pc:#475569; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  h2 .n { background:var(--ink); color:#fff; border-radius:6px; padding:0 7px; font-size:13px; }
+  .sub { color:var(--mute); margin-bottom:16px; }
+  section { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 8px; border-top:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+  th { border-top:0; color:var(--mute); font-weight:600; font-size:13px; }
+  code, pre { font:13px Consolas, monospace; background:#f1f5f9; border-radius:4px; }
+  code { padding:1px 5px; }
+  pre { padding:10px 14px; margin:8px 0; line-height:1.35; }
+  .tag { display:inline-block; white-space:nowrap; font-size:12px; font-weight:700; padding:1px 8px; border-radius:999px; color:#fff; }
+  .done { background:var(--done); } .doing { background:var(--doing); } .todo { background:var(--todo); } .need { background:var(--need); }
+  .who { display:inline-block; font-size:12px; font-weight:700; padding:1px 8px; border-radius:6px; color:#fff; white-space:nowrap; }
+  .who.me { background:var(--me); } .who.pc { background:var(--pc); } .who.auto { background:#9ca3af; }
+  .mute { color:var(--mute); }
+  .rec { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 12px; margin-top:10px; }
+  .warn { background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:8px 12px; margin-top:10px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0 4px; }
+  .step { background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:6px 10px; font-size:13px; font-weight:600; }
+  .arrow { color:var(--mute); font-weight:700; }
+  .peak { background:#fee2e2; font-weight:700; }
+  .meter { display:flex; gap:4px; }
+  .meter i { width:16px; height:16px; border-radius:4px; background:var(--line); display:inline-block; }
+  .meter i.on { background:var(--doing); } .meter i.hot { background:var(--need); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kiểm soát độ khó · Level design</h1>
+  <div class="sub">Car Match – Traffic Puzzle · cập nhật <span id="updated"></span> · chi tiết quyết định: <code>ban_do/DU_LIEU_MAN_MAP.md</code> <span id="s-all"></span></div>
+
+  <section>
+    <h2><span class="n">1</span> Ý chính</h2>
+    <p>Học theo repo <b>Blossom-Mania</b>: độ khó chỉnh được khi có một <b>vòng khép kín</b>:</p>
+    <div class="flow">
+      <span class="step">Đặt núm (số)</span><span class="arrow">→</span>
+      <span class="step">Máy xếp</span><span class="arrow">→</span>
+      <span class="step">Máy giải thử</span><span class="arrow">→</span>
+      <span class="step">Ra con số độ khó</span><span class="arrow">→</span>
+      <span class="step">Ghim cách xếp trúng mục tiêu</span>
+    </div>
+    <p class="mute">Không có máy giải thử và con số đo thì chỉnh bãi chỉ là đoán.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span> So với Blossom-Mania</h2>
+    <table id="compare"><tr><th>Mắt xích</th><th>Blossom-Mania</th><th>Car Match</th></tr></table>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span> Chia việc: người và máy</h2>
+    <table id="roles"><tr><th>Việc</th><th>Ai làm</th><th>Ghi chú</th></tr></table>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span> Con số đo độ khó</h2>
+    <table id="metrics"><tr><th>Thứ tự</th><th>Con số</th><th>Đo cái gì</th><th>Dễ ↔ Khó</th></tr></table>
+
+    <h3 style="font-size:14px;margin:16px 0 6px">Ví dụ đỉnh khay</h3>
+    <table>
+      <tr><th>Lượt</th><th>Lấy xe</th><th>Khay sau lượt</th><th>Số xe</th></tr>
+      <tr><td>1</td><td>Đỏ</td><td>Đỏ</td><td>1</td></tr>
+      <tr><td>2</td><td>Xanh</td><td>Đỏ Xanh</td><td>2</td></tr>
+      <tr><td>3</td><td>Vàng</td><td>Đỏ Xanh Vàng</td><td>3</td></tr>
+      <tr class="peak"><td>4</td><td>Đỏ</td><td>Đỏ Đỏ Xanh Vàng</td><td>4 ← đỉnh</td></tr>
+      <tr><td>5</td><td>Đỏ</td><td>Xanh Vàng (3 đỏ đã xóa)</td><td>2</td></tr>
+    </table>
+    <p class="mute">Máy thử mọi thứ tự lấy xe, lấy <b>đỉnh khay thấp nhất</b> = số chỗ mà cả người chơi giỏi nhất cũng buộc phải dùng. Không thứ tự nào giữ khay dưới mức đầy = màn không giải được.</p>
+    <div class="warn"><b>Giới hạn:</b> đỉnh khay chỉ đo chỗ hẹp nhất, không đo việc <i>tìm ra</i> thứ tự đúng khó hay dễ. Vì vậy có thêm con số thứ ba: tỉ lệ thắng của bot Greedy + ε (ε = 30%, giả lập người mới).</div>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span> Quy trình làm 5 màn</h2>
+    <table id="process"><tr><th>Bước</th><th>Việc</th><th>Ai</th></tr></table>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span> Thang mục tiêu</h2>
+    <table id="ladder"><tr><th>Màn</th><th>Số màu</th><th>Đỉnh khay</th><th>Khay 7 ô</th><th>Tỉ lệ thắng (bot Greedy + ε 30%)</th></tr></table>
+    <p class="mute">Số đoán ban đầu, chỉnh sau khi chơi thử. Luật kiểm thang: màn sau không dễ hơn màn trước ở con số nào, và khó hơn ở ít nhất một con số.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span> Ví dụ: máy đo bãi và xếp vào màn</h2>
+    <table id="boards"><tr><th>Bãi</th><th>Số xe</th><th>Đỉnh khay thấp nhất – cao nhất</th><th>Hợp với màn</th></tr></table>
+    <p class="mute">Mỗi bãi có một <b>khoảng độ khó</b> tùy cách tô màu. Ô mục tiêu nằm trong khoảng của bãi nào thì bãi đó vào được màn đó.</p>
+    <div class="warn"><b>Khi không bãi nào đạt mục tiêu:</b> lỗi nằm ở hình bãi, không phải ở cách tô. Máy báo nên vẽ thế nào, ví dụ: "Chưa có bãi nào đạt đỉnh khay 6, vẽ bãi hẹp hơn, cột sâu hơn".</div>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span> Hình bãi ảnh hưởng độ khó thế nào</h2>
+    <table id="shape"><tr><th>Hình bãi</th><th>Hệ quả</th><th>Mức</th></tr></table>
+  </section>
+
+  <section>
+    <h2><span class="n">9</span> Cách ghi trong dữ liệu</h2>
+    <pre>#..CC#
+.CCCC.
+.C&gt;.C.
+.CC?C.</pre>
+    <table id="chars"><tr><th>Ký tự</th><th>Nghĩa</th></tr></table>
+    <p class="mute">Ô xe chỉ ghi "có xe"; màu do máy ghi vào lưới thứ hai cùng kích thước (<code>R G B Y…</code>). File <b>Thang màn</b> (trong <code>Resources</code>) giữ thứ tự màn và mục tiêu, trỏ tới file bãi.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">10</span> Việc còn lại</h2>
+    <table id="todo"><tr><th>Việc</th><th>Bước lộ trình</th><th>Trạng thái</th></tr></table>
+  </section>
+</main>
+
+<script>
+// ===== Dữ liệu: chỉ sửa phần này. status: done | doing | need | todo =====
+const UPDATED = "16/12/2026";
+const DECIDED = "done"; // trạng thái chung của cách kiểm soát độ khó
+
+const compare = [
+  ["Núm chỉnh", "Số loại hoa, số hoa ẩn, số chậu (đều là số)", "Số màu (số) + hình bãi (vẽ tay)"],
+  ["Vị trí có ảnh hưởng không", "Không: chậu nào thả sang chậu nào cũng được", "Có, rất nhiều: xe lấy được phụ thuộc đường ra lối thoát"],
+  ["Ai xếp nội dung", "Máy xếp hoa theo seed", "Máy tô màu xe trên bãi người vẽ"],
+  ["Máy giải thử", "PuzzleSolver", "Solver (dùng chung Lõi luật, không viết lại)"],
+  ["Con số đo", "Số nước đi để giải (3 → 6 → 19 → 26 → 47)", "Đỉnh khay + tỉ lệ thắng (bot Greedy + ε)"],
+  ["Ghim kết quả", "Seed, chọn cách xếp ở mức trung vị", "Lưới màu ghi vào file bãi"],
+  ["Kiểm cả thang", "LadderValidation", "LadderBuilder + test kiểm 5 màn"],
+  ["File màn", "Không có: bàn chơi tạo lại từ seed", "Có: bãi vẽ tay, Thang màn trỏ tới"],
+];
+
+// [việc, ai: me | pc | auto, ghi chú]
+const roles = [
+  ["Vẽ bãi: tường, đường, lối ra", "me", ""],
+  ["Đánh dấu ô có xe, đặt hộp \"?\" và hầm (hướng, số xe)", "me", "Chỉ đánh dấu \"có xe\", chưa chọn màu"],
+  ["Số xe", "auto", "Bằng số ô xe đã vẽ (cả trong hầm); máy kiểm bội số 3"],
+  ["Số màu của màn", "me", "Núm thô: thêm 1 màu là khó lên hẳn 1 bậc"],
+  ["Thang mục tiêu 5 màn", "me", "Đỉnh khay, tỉ lệ thắng cho từng màn"],
+  ["Tô màu từng xe", "pc", "Rải ngẫu nhiên rất nhiều lần"],
+  ["Giải thử, đo độ khó", "pc", ""],
+  ["Chọn cách tô trúng mục tiêu, ghim lại", "pc", "Màn chơi lúc nào cũng giống nhau"],
+  ["Xếp bãi nào vào màn mấy", "pc", ""],
+  ["Chơi thử, chỉnh con số mục tiêu", "me", "Không tô màu bằng tay"],
+];
+
+const metrics = [
+  ["1", "Số màu", "Phân bậc thô", "Ít màu ↔ nhiều màu"],
+  ["2", "Đỉnh khay", "Màn chật đến đâu (chỗ hẹp nhất)", "3–4 dễ ↔ 6–7 khó; không giữ được dưới mức đầy = không giải được"],
+  ["3", "Tỉ lệ thắng (bot Greedy + ε 30%)", "Tìm ra thứ tự đúng khó hay dễ; phân biệt hai màn cùng đỉnh khay", "Cao ↔ thấp"],
+];
+
+const process = [
+  ["1", "Vẽ 8–10 bãi, không gán trước màn nào", "me"],
+  ["2", "Tô thử nhiều lần mỗi bãi, báo khoảng độ khó (đỉnh khay thấp nhất – cao nhất)", "pc"],
+  ["3", "Xếp bãi vào 5 ô mục tiêu, ghim cách tô; ô trống thì báo nên vẽ bãi kiểu gì", "pc"],
+  ["4", "Kiểm thang: màn sau không dễ hơn màn trước", "pc"],
+  ["5", "Chơi thử; màn nào lệch thì sửa con số mục tiêu rồi cho máy tô lại", "me"],
+];
+
+// [màn, số màu, đỉnh khay, tỉ lệ thắng]
+const ladder = [
+  [1, 3, 3, "100%"],
+  [2, 4, 4, "~85%"],
+  [3, 4, 5, "~70%"],
+  [4, 5, 5, "~55%"],
+  [5, 6, 6, "~40%"],
+];
+
+const boards = [
+  ["A", 9, "3 – 3", "1"],
+  ["B", 18, "3 – 5", "2, 3"],
+  ["C", 24, "4 – 6", "3, 4"],
+  ["D", 18, "3 – 3", "1 (quá rộng, tô kiểu gì cũng dễ)"],
+  ["E", 36, "5 – 7", "5"],
+];
+
+const shape = [
+  ["Rộng, nhiều cột, lối ra rộng", "Nhiều xe mở mắt cùng lúc, nhiều lựa chọn để né", "Dễ"],
+  ["Hẹp, cột sâu, lối ra hẹp", "Chỉ 1–2 xe mở mắt mỗi lượt, gần như bị ép thứ tự", "Khó"],
+  ["Có hộp \"?\"", "Người chơi không thấy trước màu, phải tính rủi ro", "Khó hơn"],
+  ["Có hầm", "Xe xuất hiện thêm theo thứ tự cố định, kéo dài màn", "Khó hơn"],
+];
+
+const chars = [
+  [".", "Đường trống"],
+  ["C", "Có xe (chưa có màu)"],
+  ["?", "Hộp \"?\""],
+  ["#", "Ngoài bãi / tường"],
+  ["^ v < >", "Hầm, ký tự chỉ hướng miệng hầm; số xe trong hầm ghi ở danh sách riêng"],
+];
+
+const todo = [
+  ["Lõi luật dùng chung (game + máy giải thử)", "3. Lõi luật + kiểm thử", "todo"],
+  ["Công cụ kiểm màn: Solver, DifficultyMeter, ColorAssigner, LadderBuilder, LevelCheckWindow", "5. Công cụ kiểm màn", "todo"],
+  ["Vẽ 8–10 bãi", "6. 5 màn + booster", "todo"],
+  ["Chơi thử, chỉnh thang mục tiêu", "6. 5 màn + booster", "todo"],
+];
+// ===== Hết phần dữ liệu =====
+
+const LABEL = { done: "Đã chốt", doing: "Đang làm", need: "Cần bạn", todo: "Chưa" };
+const WHO = { me: "Bạn", pc: "Máy", auto: "Tự ra" };
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const tag = (s) => `<span class="tag ${s}">${LABEL[s]}</span>`;
+const who = (w) => `<span class="who ${w}">${WHO[w]}</span>`;
+
+function fill(id, rows, fmt = {}) {
+  const t = document.getElementById(id);
+  for (const r of rows) {
+    const tr = t.insertRow();
+    r.forEach((c, i) => {
+      const td = tr.insertCell();
+      td.innerHTML = fmt[i] ? fmt[i](c) : (i === 0 ? `<b>${esc(c)}</b>` : esc(c));
+    });
+  }
+}
+
+document.getElementById("updated").textContent = UPDATED;
+document.getElementById("s-all").innerHTML = tag(DECIDED);
+fill("compare", compare);
+fill("roles", roles, { 1: who });
+fill("metrics", metrics);
+fill("process", process, { 2: who });
+fill("ladder", ladder.map(([m, c, p, w]) => [m, c, p, p, w]), {
+  3: (p) => `<span class="meter">${Array.from({ length: 7 }, (_, i) =>
+        `<i class="${i < p ? (p >= 6 ? "hot" : "on") : ""}"></i>`).join("")}</span>`,
+});
+fill("boards", boards);
+fill("shape", shape);
+fill("chars", chars, { 0: (c) => `<code>${esc(c)}</code>` });
+fill("todo", todo, { 2: tag });
+</script>
+</body>
+</html>

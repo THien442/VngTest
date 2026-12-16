@@ -24,7 +24,7 @@
   **Con số đo độ khó** (ưu tiên theo thứ tự):
   1. Số màu.
   2. **Đỉnh khay**: số xe nhiều nhất từng có trong khay trong một ván; lấy mức thấp nhất trên mọi thứ tự lấy xe. Không thứ tự nào giữ được khay dưới mức đầy thì màn không giải được.
-  3. **Tỉ lệ thắng khi chơi ngẫu nhiên**: để phân biệt hai màn có cùng đỉnh khay.
+  3. **Tỉ lệ thắng của bot Greedy + ε (ε = 30%)**: để phân biệt hai màn có cùng đỉnh khay.
 
   **Quy trình**:
   1. Người vẽ 8–10 bãi, không gán trước màn nào.
@@ -33,15 +33,26 @@
   4. Máy kiểm cả thang: màn sau không được dễ hơn màn trước ở con số nào, và phải khó hơn ở ít nhất một con số.
   5. Người chơi thử. Màn nào thấy lệch thì sửa con số mục tiêu, không tô màu bằng tay.
 
+- **Đo tỉ lệ thắng: bot sàng lọc, người chơi thử kiểm chứng** (người dùng chốt 16/12).
+  - **Bot sàng lọc** (trong `DifficultyMeter`, dùng chung lõi luật `GameSession`, mỗi phương án chơi 1000 ván, có seed):
+    - **Random agent** (chọn bừa trong các xe có mắt): làm mốc so sánh giữa các màn.
+    - **Greedy + ε** (ưu tiên xe giúp đủ bộ 3, tránh mở màu mới khi khay gần đầy; ε% số lần chọn bừa để giả lập người sơ ý): gần người thật hơn. ε = 10% ("người giỏi"), 30% ("người mới").
+  - **Người chơi thử kiểm chứng**: 3–5 người chơi 5 màn đã chọn, theo thứ tự. Mỗi màn ghi **số lần thử đến khi thắng** và cảm nhận dễ / vừa / khó.
+  - **So thứ tự**: người thấy thứ tự khó dễ khác bot thì chỉnh ε hoặc mục tiêu màn đó, rồi chạy lại bot. Cần đúng thứ tự, không cần con số % khớp người.
+  - Lý do không chỉ dùng người: bot phải đo hàng trăm cách tô cho mỗi bãi trước khi chọn; người chỉ chơi được 5 màn đã chọn, ít ván nên số dao động mạnh, và người học sau mỗi lần thử.
+  - Kiểm tra bộ đo bằng EditMode test trên bãi nhỏ tính tay được: tất cả lấy được → 100%; bắt buộc đầy khay → 0%; cùng seed → cùng kết quả.
+
   **Thang mục tiêu ban đầu** (số đoán, chỉnh sau khi chơi thử):
 
-  | Màn | Số màu | Đỉnh khay | Tỉ lệ thắng ngẫu nhiên |
+  | Màn | Số màu | Đỉnh khay | Tỉ lệ thắng (bot Greedy + ε, ε = 30%) |
   |---|---|---|---|
-  | 1 | 3 | 3 | ~90% |
-  | 2 | 4 | 4 | ~60% |
-  | 3 | 4 | 5 | ~40% |
-  | 4 | 5 | 5 | ~25% |
-  | 5 | 6 | 6 | ~10% |
+  | 1 | 3 | 3 | 100% |
+  | 2 | 4 | 4 | ~85% |
+  | 3 | 4 | 5 | ~70% |
+  | 4 | 5 | 5 | ~55% |
+  | 5 | 6 | 6 | ~40% |
+
+  Tỉ lệ thắng tính trên mỗi lần thử (~40% ≈ thử 2–3 lần mới qua). Người dùng chốt cột này 16/12: bot Greedy + ε với ε = 30% ("người mới"), màn 1 = 100%. Bot chọn bừa chỉ làm mốc, không có mục tiêu.
 
   Hệ quả: trong dữ liệu màn, ô xe chỉ cần ghi "có xe"; màu do máy ghi vào khi ghim. Cần thêm công cụ giải thử (chạy trong Editor) theo đúng luật ở LUAT_CHOI.md.
 
