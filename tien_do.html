@@ -96,12 +96,12 @@ const DEADLINE = "2026-12-18T17:00:00+07:00";
 
 const roadmap = [
   ["0. Luật chơi", "Chốt luật, viết LUAT_CHOI.md", "16/12", "done"],
-  ["1. Dữ liệu màn", "Định dạng file màn; thêm màn 6 không sửa code", "16/12", "todo"],
+  ["1. Dữ liệu màn", "Định dạng file màn; thêm màn 6 không sửa code. Đã chốt toàn bộ (xem DU_LIEU_MAN_MAP.md)", "16/12", "done"],
   ["2. Cấu trúc code Unity", "Tách luật thuần / hiển thị / giao diện; cách dựng bằng CLI + Coplay", "16/12", "todo"],
   ["3. Lõi luật + kiểm thử", "Code luật theo LUAT_CHOI.md, test tự động", "16/12", "todo"],
   ["4. Hiển thị + điều khiển", "Bãi, xe, khay, xe chạy ra, rung, cảnh báo, âm thanh", "17/12", "todo"],
-  ["5. Công cụ kiểm màn", "Giải được không, số bước tối thiểu, lỗi miệng hầm", "17/12", "todo"],
-  ["6. 5 màn + booster", "Mỗi màn dạy đúng một điều mới; chốt booster", "17/12", "todo"],
+  ["5. Công cụ kiểm màn", "Giải thử, đo đỉnh khay + tỉ lệ thắng ngẫu nhiên, tự tô màu xe, xếp bãi vào màn, kiểm thang, lỗi miệng hầm", "17/12", "todo"],
+  ["6. 5 màn + booster", "Vẽ 8–10 bãi, máy xếp vào 5 màn, chơi thử chỉnh mục tiêu; mỗi màn dạy đúng một điều mới; chốt booster", "17/12", "todo"],
   ["7. Xu, mạng, menu, Debug", "Home, thắng/thua, Thêm chỗ, bảng Debug, lưu tiến độ", "sáng 18/12", "todo"],
   ["8. Build APK + chơi thử", "Cài máy thật/giả lập, chơi đủ 5 màn, sửa lỗi", "sáng 18/12", "todo"],
   ["9. File nộp", "README 1 trang, nhật ký AI, video, repo công khai", "chiều 18/12", "todo"],
@@ -112,9 +112,11 @@ const decisions = [
   ["Engine", "Unity 6000.0.37f1, dựng qua Unity CLI và Coplay", "done"],
   ["Dạng nộp", "File APK (không làm WebGL, không đăng Patch)", "done"],
   ["Luật chơi cần dựng", "Đã chốt, viết trong LUAT_CHOI.md (còn booster: bàn cùng độ khó)", "done"],
-  ["Dữ liệu màn", "—", "todo"],
+  ["Dữ liệu màn", "ScriptableObject; bãi vẽ bằng ký tự (. C ? # ^v<>), màu do máy ghi lưới riêng; một file Thang màn giữ thứ tự màn; một file Cấu hình game giữ số liệu chung", "done"],
+  ["Cách kiểm soát độ khó", "Học theo Blossom-Mania: bạn vẽ bãi (ô xe chưa có màu), chọn số màu, đặt thang mục tiêu; máy tô màu, giải thử, xếp bãi vào màn, ghim cách tô. Xem DU_LIEU_MAN_MAP.md", "done"],
+  ["Con số đo độ khó", "Số màu → đỉnh khay → tỉ lệ thắng ngẫu nhiên. Thang ban đầu: đỉnh khay 3·4·5·5·6 (số đoán, chỉnh sau chơi thử)", "done"],
   ["5 màn: mỗi màn dạy điều gì", "—", "todo"],
-  ["Công cụ kiểm màn (điểm cộng)", "—", "todo"],
+  ["Công cụ kiểm màn (điểm cộng)", "Chạy trong Unity Editor; giải thử theo LUAT_CHOI.md, đo, tự tô màu, kiểm thang tăng dần", "done"],
   ["Nội dung các file nộp", "—", "todo"],
   ["Repo git", "Car-Puzzle, commit bằng THien442 (email noreply); bản nháp cũ không vào repo", "doing"],
   ["Bản nháp web cũ", "Chuyển vào _nhap_web_cu/, chỉ để tham khảo, không nộp", "done"],
@@ -123,6 +125,8 @@ const decisions = [
 const asks = [
   ["Chơi Car Match 15–30 phút", "Đã chơi thử màn 5 (16/12) để kiểm luật; bạn nên tự chơi thêm để tự giải thích khi phỏng vấn", "doing"],
   ["Xác nhận bảng luật", "Luật quyết định mọi phần sau", "need"],
+  ["Chốt Q2–Q4 của dữ liệu màn", "Cần trước khi viết code dữ liệu màn", "done"],
+  ["Vẽ 8–10 bãi", "Máy chỉ tô màu và xếp màn; hình bãi là phần của bạn (làm ở bước 6)", "todo"],
   ["Mở Unity Editor kèm plugin Coplay khi bắt đầu dựng", "Coplay chỉ điều khiển được Unity đang mở", "todo"],
   ["Tự ghi nhật ký AI", "Tiêu chí 20%: phải là chỗ chính bạn thấy AI sai", "todo"],
 ];
@@ -131,7 +135,7 @@ const reqs = [
   ["Cơ chế chính", "Đúng luật, có thắng, có thua, có nút chơi lại; khối màu là đủ; điều khiển mượt", "todo"],
   ["5 màn tăng dần", "Màn 1 hiểu ngay; mỗi màn thêm đúng một điều mới; màn 5 khó nhưng công bằng", "todo"],
   ["Dữ liệu màn tách khỏi code", "Mỗi màn là một file/bản ghi dữ liệu; thêm màn 6 không sửa code", "todo"],
-  ["Điểm cộng", "Công cụ kiểm màn giải được không / số bước tối thiểu", "todo"],
+  ["Điểm cộng", "Công cụ kiểm màn: giải được không, đỉnh khay, tỉ lệ thắng; tự tô màu cho đúng độ khó", "todo"],
   ["Không sao chép game gốc", "Chỉ dựng lại cơ chế; asset miễn phí phải ghi nguồn", "todo"],
 ];
 
