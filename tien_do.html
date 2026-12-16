@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiến độ · Bài Builder</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2230; --mute:#6b7280; --line:#e5e7eb;
+          --done:#16a34a; --doing:#d97706; --todo:#9ca3af; --need:#dc2626; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 10px; display:flex; align-items:center; gap:8px; }
+  h2 .n { background:var(--ink); color:#fff; border-radius:6px; padding:0 7px; font-size:13px; }
+  .top { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:flex-end; margin-bottom:16px; }
+  .sub { color:var(--mute); }
+  .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:10px; margin-bottom:16px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .stat b { display:block; font-size:22px; }
+  .stat span { color:var(--mute); font-size:13px; }
+  td { overflow-wrap:anywhere; }
+  section { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  th { border-top:0; color:var(--mute); font-weight:600; font-size:13px; }
+  .tag { display:inline-block; white-space:nowrap; font-size:12px; font-weight:700; padding:1px 8px; border-radius:999px; color:#fff; }
+  .done { background:var(--done); } .doing { background:var(--doing); } .todo { background:var(--todo); } .need { background:var(--need); }
+  .bar { height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:100%; background:var(--done); }
+  .mute { color:var(--mute); }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; color:var(--mute); margin-bottom:14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Bài về nhà Builder · Car Match – Traffic Puzzle</h1>
+      <div class="sub">Unity 6000.0.37f1 · nộp APK · cập nhật <span id="updated"></span></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="countdown">—</b><span>còn đến hạn nộp 17:00 18/12</span></div>
+    <div class="stat"><b>22–24/12</b><span>phỏng vấn: tự giải thích, sửa/thêm màn tại chỗ</span></div>
+    <div class="stat"><b id="decided">—</b><span>quyết định đã chốt</span><div class="bar"><i id="decided-bar"></i></div></div>
+    <div class="stat"><b id="built">—</b><span>hạng mục đã xong</span><div class="bar"><i id="built-bar"></i></div></div>
+  </div>
+
+  <div class="legend">
+    <span><span class="tag done">Xong</span> đã chốt / đã làm</span>
+    <span><span class="tag doing">Đang làm</span></span>
+    <span><span class="tag need">Cần bạn</span> chờ bạn trả lời hoặc làm</span>
+    <span><span class="tag todo">Chưa</span></span>
+  </div>
+
+  <section>
+    <h2><span class="n">1</span> Lộ trình</h2>
+    <table id="roadmap"><tr><th>Bước</th><th>Nội dung</th><th>Dự kiến</th><th>Trạng thái</th></tr></table>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span> Quyết định</h2>
+    <table id="decisions"><tr><th>Vấn đề</th><th>Đã chốt</th><th>Trạng thái</th></tr></table>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span> Việc cần bạn</h2>
+    <table id="asks"><tr><th>Việc</th><th>Vì sao</th><th>Trạng thái</th></tr></table>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span> Yêu cầu của đề</h2>
+    <table id="reqs"><tr><th>Yêu cầu</th><th>Điều kiện đạt</th><th>Trạng thái</th></tr></table>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span> File nộp</h2>
+    <table id="deliverables"><tr><th>File</th><th>Yêu cầu</th><th>Trạng thái</th></tr></table>
+    <p class="mute">Đặt tên bài: Mã_Builder_HọTên (ví dụ LA-999999_Builder_NguyenVanA). Nộp qua link TA gửi trong email.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span> Cách chấm</h2>
+    <table id="rubric"><tr><th>Tiêu chí</th><th>Trọng số</th><th>Điểm 5 trông như thế nào</th></tr></table>
+    <p class="mute">Hai mentor chấm độc lập, thang 1–5 mỗi tiêu chí. Qua khi điểm trung bình từ 3/5.</p>
+  </section>
+</main>
+
+<script>
+// ===== Dữ liệu: chỉ sửa phần này. status: done | doing | need | todo =====
+const UPDATED = "16/12/2026";
+const DEADLINE = "2026-12-18T17:00:00+07:00";
+
+const roadmap = [
+  ["0. Luật chơi", "Chốt luật, viết LUAT_CHOI.md", "16/12", "done"],
+  ["1. Dữ liệu màn", "Định dạng file màn; thêm màn 6 không sửa code", "16/12", "todo"],
+  ["2. Cấu trúc code Unity", "Tách luật thuần / hiển thị / giao diện; cách dựng bằng CLI + Coplay", "16/12", "todo"],
+  ["3. Lõi luật + kiểm thử", "Code luật theo LUAT_CHOI.md, test tự động", "16/12", "todo"],
+  ["4. Hiển thị + điều khiển", "Bãi, xe, khay, xe chạy ra, rung, cảnh báo, âm thanh", "17/12", "todo"],
+  ["5. Công cụ kiểm màn", "Giải được không, số bước tối thiểu, lỗi miệng hầm", "17/12", "todo"],
+  ["6. 5 màn + booster", "Mỗi màn dạy đúng một điều mới; chốt booster", "17/12", "todo"],
+  ["7. Xu, mạng, menu, Debug", "Home, thắng/thua, Thêm chỗ, bảng Debug, lưu tiến độ", "sáng 18/12", "todo"],
+  ["8. Build APK + chơi thử", "Cài máy thật/giả lập, chơi đủ 5 màn, sửa lỗi", "sáng 18/12", "todo"],
+  ["9. File nộp", "README 1 trang, nhật ký AI, video, repo công khai", "chiều 18/12", "todo"],
+];
+
+const decisions = [
+  ["Game", "Car Match – Traffic Puzzle", "done"],
+  ["Engine", "Unity 6000.0.37f1, dựng qua Unity CLI và Coplay", "done"],
+  ["Dạng nộp", "File APK (không làm WebGL, không đăng Patch)", "done"],
+  ["Luật chơi cần dựng", "Đã chốt, viết trong LUAT_CHOI.md (còn booster: bàn cùng độ khó)", "done"],
+  ["Dữ liệu màn", "—", "todo"],
+  ["5 màn: mỗi màn dạy điều gì", "—", "todo"],
+  ["Công cụ kiểm màn (điểm cộng)", "—", "todo"],
+  ["Nội dung các file nộp", "—", "todo"],
+  ["Repo git", "Car-Puzzle, commit bằng THien442 (email noreply); bản nháp cũ không vào repo", "doing"],
+  ["Bản nháp web cũ", "Chuyển vào _nhap_web_cu/, chỉ để tham khảo, không nộp", "done"],
+];
+
+const asks = [
+  ["Chơi Car Match 15–30 phút", "Đã chơi thử màn 5 (16/12) để kiểm luật; bạn nên tự chơi thêm để tự giải thích khi phỏng vấn", "doing"],
+  ["Xác nhận bảng luật", "Luật quyết định mọi phần sau", "need"],
+  ["Mở Unity Editor kèm plugin Coplay khi bắt đầu dựng", "Coplay chỉ điều khiển được Unity đang mở", "todo"],
+  ["Tự ghi nhật ký AI", "Tiêu chí 20%: phải là chỗ chính bạn thấy AI sai", "todo"],
+];
+
+const reqs = [
+  ["Cơ chế chính", "Đúng luật, có thắng, có thua, có nút chơi lại; khối màu là đủ; điều khiển mượt", "todo"],
+  ["5 màn tăng dần", "Màn 1 hiểu ngay; mỗi màn thêm đúng một điều mới; màn 5 khó nhưng công bằng", "todo"],
+  ["Dữ liệu màn tách khỏi code", "Mỗi màn là một file/bản ghi dữ liệu; thêm màn 6 không sửa code", "todo"],
+  ["Điểm cộng", "Công cụ kiểm màn giải được không / số bước tối thiểu", "todo"],
+  ["Không sao chép game gốc", "Chỉ dựng lại cơ chế; asset miễn phí phải ghi nguồn", "todo"],
+];
+
+const deliverables = [
+  ["Bản chơi được", "File APK", "todo"],
+  ["Mã nguồn", "Repo GitHub công khai", "todo"],
+  ["Nhật ký dùng AI", "Theo mẫu, 5–15 dòng", "todo"],
+  ["README một trang", "Trả lời 4 câu: chọn game nào, vì sao · làm được/chưa được · màn 5 khó hơn màn 1 ở đâu · thêm 1 tuần làm gì", "todo"],
+  ["Video 1 phút (không bắt buộc)", "Quay màn hình chơi qua 5 màn", "todo"],
+];
+
+const rubric = [
+  ["Chơi được, cảm giác điều khiển", "25%", "Đúng luật, không lỗi, chạm hay kéo đều mượt, có phản hồi khi thắng hoặc thua"],
+  ["Độ khó tăng hợp lý qua 5 màn", "25%", "Mỗi màn thêm đúng một điều mới để học. Màn 5 khó nhưng công bằng"],
+  ["Dùng AI có kiểm soát", "20%", "Nhật ký cho thấy bạn biết AI làm sai ở đâu và tự kiểm lại thế nào"],
+  ["Dữ liệu màn tách khỏi code", "15%", "Thêm màn mới chỉ cần thêm dữ liệu. Có công cụ kiểm màn là điểm cộng lớn"],
+  ["README, tự đánh giá", "15%", "Thẳng thắn về chỗ còn yếu, kế hoạch tiếp theo cụ thể"],
+];
+// ===== Hết phần dữ liệu =====
+
+const LABEL = { done: "Xong", doing: "Đang làm", need: "Cần bạn", todo: "Chưa" };
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function fill(id, rows, withStatus = true) {
+  const t = document.getElementById(id);
+  for (const r of rows) {
+    const tr = t.insertRow();
+    const cells = withStatus ? r.slice(0, -1) : r;
+    cells.forEach((c, i) => { const td = tr.insertCell(); td.innerHTML = i === 0 ? `<b>${esc(c)}</b>` : esc(c); });
+    if (withStatus) { const s = r[r.length - 1]; tr.insertCell().innerHTML = `<span class="tag ${s}">${LABEL[s]}</span>`; }
+  }
+}
+fill("roadmap", roadmap);
+fill("decisions", decisions);
+fill("asks", asks);
+fill("reqs", reqs);
+fill("deliverables", deliverables);
+fill("rubric", rubric, false);
+
+const count = (rows) => rows.filter((r) => r[r.length - 1] === "done").length;
+const dDone = count(decisions), bAll = reqs.concat(deliverables), bDone = count(bAll);
+document.getElementById("decided").textContent = `${dDone}/${decisions.length}`;
+document.getElementById("decided-bar").style.width = (100 * dDone / decisions.length) + "%";
+document.getElementById("built").textContent = `${bDone}/${bAll.length}`;
+document.getElementById("built-bar").style.width = (100 * bDone / bAll.length) + "%";
+document.getElementById("updated").textContent = UPDATED;
+
+function tick() {
+  const ms = new Date(DEADLINE) - new Date();
+  const el = document.getElementById("countdown");
+  if (ms <= 0) { el.textContent = "Hết hạn"; return; }
+  const h = Math.floor(ms / 3.6e6), d = Math.floor(h / 24);
+  el.textContent = `${d} ngày ${h % 24} giờ`;
+}
+tick(); setInterval(tick, 60000);
+</script>
+</body>
+</html>
