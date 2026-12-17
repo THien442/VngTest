@@ -65,6 +65,7 @@ namespace CarMatch.Tools
     {
         public const int DefaultTries = 200;
         public const int MaxColors = 6;
+        public const int MaxThreads = 4;
 
         public static ColorAssignment Assign(string[] grid, TunnelData[] tunnels, int colorCount, int seed)
         {
@@ -109,34 +110,73 @@ namespace CarMatch.Tools
         public static ColorSearchResult Search(string[] grid, TunnelData[] tunnels, int colorCount,
                                                float targetWinRate,
                                                int tries = DefaultTries, int games = WinRateMeter.DefaultGames,
-                                               Action<int> progress = null)
+                                               Action<int> progress = null, bool parallel = true)
         {
+            // Seeds are independent, so they can run on all cores. Results are collected by seed and the best one
+            // is picked in seed order, so the outcome is identical to a sequential run.
+            var assignments = new ColorAssignment[tries];
+            var measured = new ColorTrial[tries];
+            if (parallel && tries > 1)
+            {
+                // More than ~4 threads stops helping in the Unity editor (allocation-heavy code contends on the GC).
+                int threads = Math.Max(1, Math.Min(MaxThreads, Environment.ProcessorCount));
+                var options = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = threads };
+                int done = 0;
+                var work = System.Threading.Tasks.Task.Run(() =>
+                    System.Threading.Tasks.Parallel.For(0, tries, options, seed =>
+                    {
+                        Evaluate(seed);
+                        System.Threading.Interlocked.Increment(ref done);
+                    }));
+                // `progress` is called on the caller's thread only (Unity UI needs that).
+                while (!work.IsCompleted)
+                {
+                    progress?.Invoke(System.Threading.Volatile.Read(ref done));
+                    System.Threading.Thread.Sleep(50);
+                }
+                work.Wait();
+            }
+            else
+            {
+                for (int seed = 0; seed < tries; seed++)
+                {
+                    progress?.Invoke(seed);
+                    Evaluate(seed);
+                }
+            }
+
             var trials = new List<ColorTrial>(tries);
             ColorAssignment best = null;
             ColorTrial bestTrial = default;
             float bestGap = float.MaxValue;
             for (int seed = 0; seed < tries; seed++)
             {
-                progress?.Invoke(seed);
-                var a = Assign(grid, tunnels, colorCount, seed);
-                var peak = DifficultyMeter.TrayPeak(grid, a.colors, a.tunnels);
-                if (!peak.Found)
-                {
-                    trials.Add(new ColorTrial(seed, peak.peak, float.NaN));
-                    continue;
-                }
-                float rate = WinRateMeter.WinRate(grid, a.colors, a.tunnels, BotProfile.Mixed, games);
-                var trial = new ColorTrial(seed, peak.peak, rate);
+                var trial = measured[seed];
                 trials.Add(trial);
-                float gap = Math.Abs(rate - targetWinRate);
+                if (!trial.WinRateMeasured) continue;
+                float gap = Math.Abs(trial.winRate - targetWinRate);
                 if (gap < bestGap)
                 {
                     bestGap = gap;
-                    best = a;
+                    best = assignments[seed];
                     bestTrial = trial;
                 }
             }
             return new ColorSearchResult(best, bestTrial, trials);
+
+            void Evaluate(int seed)
+            {
+                var a = Assign(grid, tunnels, colorCount, seed);
+                var peak = DifficultyMeter.TrayPeak(grid, a.colors, a.tunnels);
+                if (!peak.Found)
+                {
+                    measured[seed] = new ColorTrial(seed, peak.peak, float.NaN);
+                    return;
+                }
+                float rate = WinRateMeter.WinRate(grid, a.colors, a.tunnels, BotProfile.Mixed, games);
+                assignments[seed] = a;
+                measured[seed] = new ColorTrial(seed, peak.peak, rate);
+            }
         }
 
         public static int CountCars(string[] grid, TunnelData[] tunnels)
