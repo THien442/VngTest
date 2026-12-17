@@ -75,23 +75,28 @@ namespace CarMatch.Tools
                 return false;
             }
 
-            var result = ColorAssigner.Search(level.grid, level.tunnels, entry.colorCount, entry.trayPeak, entry.winRate,
+            var result = ColorAssigner.Search(level.grid, level.tunnels, entry.colorCount, entry.winRate,
                 progress: seed => EditorUtility.DisplayProgressBar("Color levels", $"{label}: seed {seed}",
                                                                     (float)seed / ColorAssigner.DefaultTries));
             if (!result.Found)
             {
-                report.AppendLine($"{label}: no seed out of {result.trials.Count} reaches tray peak {entry.trayPeak}, not changed");
+                report.AppendLine($"{label}: no seed out of {result.trials.Count} is winnable with a tray of {DifficultyMeter.MaxTray}, not changed");
                 return false;
             }
 
-            Undo.RecordObject(level, "Color level");
-            level.colors = result.best.colors;
-            level.tunnels = result.best.tunnels;
-            EditorUtility.SetDirty(level);
+            Apply(level, result.best);
             report.AppendLine($"{label}: seed {result.best.seed}, tray peak {result.bestTrial.peak}, " +
                               $"win rate {result.bestTrial.winRate:P1} (target {entry.winRate:P0}), " +
-                              $"{result.PeakMatches}/{result.trials.Count} seeds hit the peak");
+                              $"{result.Winnable}/{result.trials.Count} seeds winnable");
             return true;
+        }
+
+        public static void Apply(LevelData level, ColorAssignment assignment)
+        {
+            Undo.RecordObject(level, "Color level");
+            level.colors = assignment.colors;
+            level.tunnels = assignment.tunnels;
+            EditorUtility.SetDirty(level);
         }
 
         private static void Log(StringBuilder report, bool ok)

@@ -11,25 +11,20 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db21aa5bba3640019fa3ba85df6fe74c, type: 3}
   m_Name: LevelLadder
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   entries:
   - level: {fileID: 11400000, guid: 8ba7bd7db2e04af99967b34ea4fca568, type: 2}
     colorCount: 3
-    trayPeak: 3
     winRate: 1
   - level: {fileID: 11400000, guid: 718f25d0e9474f2581f1fe4189be0189, type: 2}
     colorCount: 4
-    trayPeak: 4
     winRate: 0.85
   - level: {fileID: 11400000, guid: 98aca46cce7045fe8a936c059a45803a, type: 2}
     colorCount: 4
-    trayPeak: 5
     winRate: 0.7
   - level: {fileID: 11400000, guid: a93753c8041e4d63bc7582f7b465efe4, type: 2}
     colorCount: 5
-    trayPeak: 5
     winRate: 0.55
   - level: {fileID: 11400000, guid: 5dcec4859b0142aeb501e0f1cf587a1f, type: 2}
     colorCount: 6
-    trayPeak: 6
-    winRate: 0.4
+    winRate: 0.3

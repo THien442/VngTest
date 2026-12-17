@@ -122,9 +122,11 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 - Gặp lỗi: **Editor** liệt kê mọi lỗi, màn còn lỗi thì không cho tô màu. **Trong game** chạy cùng hàm; có lỗi thì `Debug.LogError` và quay về màn chọn màn.
 
 ### 4.2 C1: thử và chọn cách tô **[chốt]**
-1. Mỗi bãi tô thử **200 lần** (seed khác nhau; số lần chỉnh sau khi đo thời gian chạy thật). Mỗi lần chỉ đo đỉnh khay (E1), ghi `(seed, đỉnh)`.
-2. Với một ô mục tiêu: chỉ lần tô có **đúng đỉnh** mới đo tỉ lệ thắng (E2, 1000 ván).
+1. Mỗi bãi tô thử **200 lần** (seed khác nhau). Mỗi lần đo đỉnh khay (E1), ghi `(seed, đỉnh)`. Đỉnh khay **chỉ để đo và lọc**, không phải mục tiêu **[chốt 17/12]**.
+2. Lần tô nào thắng được với khay 7 ô (đỉnh ≤ 7) thì đo tỉ lệ thắng (E2, 1000 ván). Lần đỉnh > 7 bỏ.
 3. Giữ lần có tỉ lệ thắng **gần mục tiêu nhất**; bằng nhau thì seed nhỏ hơn.
+4. Túi màu **chia đều theo bộ 3**, bộ dư cho các màu đầu (18 xe, 4 màu → 6, 6, 3, 3); seed chỉ đổi chỗ, không đổi số xe mỗi màu. Xe trong hầm cùng túi, tô sau cùng **[chốt 17/12]**.
+5. Công cụ Editor: menu `CarMatch/Color Levels` (tô cả thang hoặc màn đang chọn) và cửa sổ `CarMatch/Level Design/Coloring Tuner` (`ColoringTunerWindow`): xem 200 seed, so bãi, sửa mục tiêu rồi lưu vào `LevelLadder`, xem/ghi một seed tự chọn **[chốt 17/12]**.
 
 Định nghĩa đỉnh khay: [GLOSSARY.md](GLOSSARY.md). Cách dùng các con số để xếp màn: [DU_LIEU_MAN.md §3](DU_LIEU_MAN.md).
 

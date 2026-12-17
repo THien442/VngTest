@@ -72,11 +72,11 @@ namespace CarMatch.Tools.Tests
         public void SearchKeepsSmallestSeedOnTie()
         {
             var grid = new[] { "CCCCCC" };
-            var result = ColorAssigner.Search(grid, null, 2, 3, 1f, 5, 50);
+            var result = ColorAssigner.Search(grid, null, 2, 1f, 5, 50);
             Assert.IsTrue(result.Found);
             Assert.AreEqual(0, result.best.seed);
             Assert.AreEqual(1f, result.bestTrial.winRate);
-            Assert.AreEqual(5, result.PeakMatches);
+            Assert.AreEqual(5, result.Winnable);
         }
     }
 }

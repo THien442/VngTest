@@ -21,17 +21,17 @@ MonoBehaviour:
   - C#C#C#C
   - C#C#C#C
   colors:
-  - ..G....
-  - PBRBGYB
-  - R.O.G.R
-  - Y.G.P.O
-  - O.Y.Y.Y
-  - G.P.R.Y
-  - B.B.R.B
+  - ..Y....
+  - PRBGGGP
+  - P.G.B.B
+  - O.R.B.R
+  - Y.B.B.O
+  - G.R.R.Y
+  - R.Y.G.Y
   tunnels:
   - row: 0
     col: 0
-    colors: G
+    colors: Y
   - row: 0
     col: 6
-    colors: R
+    colors: O

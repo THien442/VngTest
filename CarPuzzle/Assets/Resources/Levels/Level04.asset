@@ -22,16 +22,16 @@ MonoBehaviour:
   - C#C#C
   colors:
   - ..B..
-  - BGYGR
-  - R.Y.B
-  - R.B.O
-  - R.O.G
+  - GGROG
+  - Y.O.Y
+  - R.B.G
+  - O.B.Y
   - G.R.B
-  - B.G.G
+  - B.B.R
   tunnels:
   - row: 0
     col: 0
-    colors: OR
+    colors: RG
   - row: 0
     col: 4
-    colors: Y
+    colors: R

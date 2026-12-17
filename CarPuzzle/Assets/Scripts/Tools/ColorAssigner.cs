@@ -49,7 +49,7 @@ namespace CarMatch.Tools
 
         public bool Found => best != null;
 
-        public int PeakMatches
+        public int Winnable
         {
             get
             {
@@ -107,7 +107,7 @@ namespace CarMatch.Tools
         }
 
         public static ColorSearchResult Search(string[] grid, TunnelData[] tunnels, int colorCount,
-                                               int targetPeak, float targetWinRate,
+                                               float targetWinRate,
                                                int tries = DefaultTries, int games = WinRateMeter.DefaultGames,
                                                Action<int> progress = null)
         {
@@ -120,7 +120,7 @@ namespace CarMatch.Tools
                 progress?.Invoke(seed);
                 var a = Assign(grid, tunnels, colorCount, seed);
                 var peak = DifficultyMeter.TrayPeak(grid, a.colors, a.tunnels);
-                if (!peak.Found || peak.peak != targetPeak)
+                if (!peak.Found)
                 {
                     trials.Add(new ColorTrial(seed, peak.peak, float.NaN));
                     continue;

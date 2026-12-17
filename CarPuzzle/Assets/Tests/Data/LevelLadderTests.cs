@@ -74,16 +74,6 @@ namespace CarMatch.Data.Tests
             Assert.AreEqual(0, search.deadEnds, "level can reach a state with no movable car");
         }
 
-        [TestCaseSource(nameof(Indices))]
-        public void LevelMatchesTrayPeakTarget(int index)
-        {
-            var entry = ladder[index];
-            int peak = -1;
-            for (int k = 3; k <= config.trayCapacity && peak < 0; k++)
-                if (new Search(entry.level.CreateSession(k)).winnable) peak = k;
-            Assert.AreEqual(entry.trayPeak, peak);
-        }
-
         private sealed class Search
         {
             public bool winnable;

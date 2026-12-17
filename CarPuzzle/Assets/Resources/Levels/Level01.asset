@@ -18,8 +18,8 @@ MonoBehaviour:
   - '#.C.#'
   - '#C.C#'
   colors:
-  - .BBG.
-  - .RBG.
+  - .GRB.
+  - .RRG.
   - ..G..
-  - .R.R.
+  - .B.B.
   tunnels: []

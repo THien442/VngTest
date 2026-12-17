@@ -9,7 +9,6 @@ namespace CarMatch.Data
     {
         public LevelData level;
         public int colorCount;
-        public int trayPeak;
         [Range(0f, 1f)] public float winRate;
     }
 

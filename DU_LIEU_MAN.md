@@ -34,13 +34,13 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/DU_LIEU_MAN_MAP.md](ban_d
 | Số màu của màn, thang mục tiêu 5 màn | Người |
 | Tô màu, giải thử, đo, ghim cách tô trúng mục tiêu | Máy |
 | Xếp bãi nào vào màn mấy | Máy |
-| Chơi thử, chỉnh con số mục tiêu (không tô màu bằng tay) | Người |
+| Chơi thử, chỉnh con số mục tiêu; được chọn seed khác seed máy chọn trong cửa sổ **Coloring Tuner** (không tô từng ô bằng tay) **[chốt 17/12]** | Người |
 
 ## 3. Đo độ khó
 
 Ba con số, ưu tiên theo thứ tự:
 1. **Số màu**: phân bậc thô.
-2. **Đỉnh khay** (định nghĩa: [GLOSSARY.md](GLOSSARY.md)): mức thấp nhất trên mọi thứ tự lấy xe. Màn hợp lệ khi đỉnh ≤ số ô khay. Tính bằng giải thuật E1 ([THIET_KE_CODE.md §4](THIET_KE_CODE.md)).
+2. **Đỉnh khay** (định nghĩa: [GLOSSARY.md](GLOSSARY.md)): mức thấp nhất trên mọi thứ tự lấy xe. Màn hợp lệ khi đỉnh ≤ số ô khay. Tính bằng giải thuật E1 ([THIET_KE_CODE.md §4](THIET_KE_CODE.md)). **Chỉ đo, không đặt mục tiêu [chốt 17/12]**: đỉnh khay nói về người chơi hoàn hảo; đo 200 seed thấy đỉnh thấp hơn vẫn có thể khó hơn (màn 3: seed đỉnh 4 thắng 36%, seed đỉnh 5 thắng 99,6%).
    Ví dụ một thứ tự lấy xe:
 
    | Lượt | Lấy | Lúc xe vừa vào | Sau khi xóa bộ 3 |
@@ -52,7 +52,7 @@ Ba con số, ưu tiên theo thứ tự:
    | 5 | Xanh | 2 | 2 |
    | 6 | Xanh | 3 | 0 |
 
-3. **Tỉ lệ thắng của bot trộn 70/20/10** **[chốt 17/12]**: phân biệt hai màn cùng đỉnh khay (đỉnh khay chỉ đo chỗ hẹp nhất, không đo việc tìm ra thứ tự đúng khó hay dễ). Tính bằng E2.
+3. **Tỉ lệ thắng của bot trộn 70/20/10** **[chốt 17/12]**: con số mục tiêu chính để chọn cách tô (đỉnh khay chỉ đo chỗ hẹp nhất, không đo việc tìm ra thứ tự đúng khó hay dễ). Tính bằng E2.
    - Bot dùng chung lõi luật, khay 7 ô, 1000 ván mỗi màn, ván thứ i dùng seed = seed gốc + i. Bot chỉ thấy màu xe có mắt (không nhìn trước hộp, hầm).
    - Mỗi xe có mắt thuộc 1 loại theo số xe cùng màu đang trong khay: **chốt bộ 3** (đang có 2), **thành đôi** (đang có 1), **màu mới** (đang có 0).
    - **Mỗi lượt** bot tung xúc xắc chọn cách đi:
@@ -68,20 +68,22 @@ Ba con số, ưu tiên theo thứ tự:
 
 Số đoán ban đầu, chỉnh sau khi chơi thử. Tỉ lệ thắng tính trên mỗi lần thử (~40% ≈ 2–3 lần mới qua).
 
-| Màn | Số màu | Đỉnh khay | Tỉ lệ thắng (bot trộn 70/20/10) |
-|---|---|---|---|
-| 1 | 3 | 3 | 100% |
-| 2 | 4 | 4 | ~85% |
-| 3 | 4 | 5 | ~70% |
-| 4 | 5 | 5 | ~55% |
-| 5 | 6 | 6 | ~40% |
+| Màn | Số màu | Tỉ lệ thắng (bot trộn 70/20/10) |
+|---|---|---|
+| 1 | 3 | 100% |
+| 2 | 4 | ~85% |
+| 3 | 4 | ~70% |
+| 4 | 5 | ~55% |
+| 5 | 6 | ~40% |
 
-Luật kiểm thang: màn sau không dễ hơn màn trước ở con số nào, và khó hơn ở ít nhất một con số.
+Đỉnh khay không có mục tiêu, chỉ cần ≤ 7 (thắng được) **[chốt 17/12]**.
+
+Luật kiểm thang: số màu không giảm, tỉ lệ thắng không tăng.
 
 ## 5. Quy trình làm 5 màn
 
 1. Người vẽ 8–10 bãi, không gán trước màn nào.
-2. Máy tô thử nhiều lần mỗi bãi, báo khoảng độ khó bãi đạt được (đỉnh khay thấp nhất – cao nhất).
+2. Máy tô thử nhiều lần mỗi bãi, báo khoảng độ khó bãi đạt được (tỉ lệ thắng thấp nhất – cao nhất).
 3. Máy xếp bãi vào 5 ô mục tiêu, ghim cách tô. Ô không có bãi phù hợp thì máy báo nên vẽ bãi kiểu gì.
 4. Máy kiểm cả thang (§4).
 5. Người chơi thử; màn lệch thì sửa con số mục tiêu.
