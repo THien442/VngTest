@@ -47,7 +47,7 @@ namespace CarMatch.Data.Tests
             var level = ladder[index].level;
             var errors = level.Validate();
             Assert.IsEmpty(errors, string.Join("\n", errors));
-            Assert.LessOrEqual(level.CarCount, 64);
+            Assert.LessOrEqual(level.CarCount, BoardParser.MaxCars);
             var session = level.CreateSession(config.trayCapacity);
             Assert.AreEqual(GamePhase.Playing, session.Phase);
         }
@@ -78,15 +78,15 @@ namespace CarMatch.Data.Tests
         {
             public bool winnable;
             public int deadEnds;
-            private readonly Dictionary<ulong, bool> memo = new Dictionary<ulong, bool>();
+            private readonly Dictionary<(ulong lo, ulong hi), bool> memo = new Dictionary<(ulong, ulong), bool>();
 
             public Search(GameSession start)
             {
                 start.recordEvents = false;
-                winnable = Visit(start, 0UL);
+                winnable = Visit(start, default);
             }
 
-            private bool Visit(GameSession s, ulong key)
+            private bool Visit(GameSession s, (ulong lo, ulong hi) key)
             {
                 if (memo.TryGetValue(key, out bool known)) return known;
                 bool win = false, any = false;
@@ -98,7 +98,7 @@ namespace CarMatch.Data.Tests
                         var car = s.board[r, c].car;
                         var next = s.Clone();
                         next.Pick(car);
-                        ulong nextKey = key | (1UL << car.id);
+                        var nextKey = car.id < 64 ? (key.lo | (1UL << car.id), key.hi) : (key.lo, key.hi | (1UL << (car.id - 64)));
                         if (next.Phase == GamePhase.Won) win = true;
                         else if (next.Phase == GamePhase.Playing && Visit(next, nextKey)) win = true;
                     }

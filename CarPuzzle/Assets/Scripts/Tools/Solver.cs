@@ -24,7 +24,7 @@ namespace CarMatch.Tools
         public const int DefaultMaxStates = 1_000_000;
 
         private readonly int maxStates;
-        private readonly HashSet<ulong> deadStates = new HashSet<ulong>();
+        private readonly HashSet<CarSetKey> deadStates = new HashSet<CarSetKey>();
         private readonly List<int> order = new List<int>();
         private int statesExpanded;
         private bool capReached;
@@ -47,16 +47,16 @@ namespace CarMatch.Tools
                 return new SolveResult(SolveOutcome.Lost, 0, null);
 
             var root = start.Clone();
-            bool won = Visit(root, 0UL);
+            bool won = Visit(root, default);
             if (won) return new SolveResult(SolveOutcome.Won, statesExpanded, order.ToArray());
             return new SolveResult(capReached ? SolveOutcome.StateCapReached : SolveOutcome.Lost, statesExpanded, null);
         }
 
-        private bool Visit(GameSession state, ulong key)
+        private bool Visit(GameSession state, CarSetKey key)
         {
             foreach (var car in MovableCars(state))
             {
-                ulong childKey = key | (1UL << car.id);
+                var childKey = key.With(car.id);
                 if (deadStates.Contains(childKey)) continue;
                 if (statesExpanded >= maxStates)
                 {

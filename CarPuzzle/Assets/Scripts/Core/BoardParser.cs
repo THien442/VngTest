@@ -4,7 +4,7 @@ namespace CarMatch.Core
 {
     public static class BoardParser
     {
-        public const int MaxCars = 64;
+        public const int MaxCars = 128;
 
         private static readonly int[] DR = { -1, 1, 0, 0 };
         private static readonly int[] DC = { 0, 0, -1, 1 };

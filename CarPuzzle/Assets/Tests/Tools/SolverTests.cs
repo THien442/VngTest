@@ -116,12 +116,28 @@ namespace CarMatch.Tools.Tests
         }
 
         [Test]
-        public void ValidateRejectsMoreThan64Cars()
+        public void SolverHandlesMoreThan64Cars()
         {
-            string row = new string('C', 66);
-            var errors = BoardParser.Validate(new[] { row }, new[] { new string('R', 66) }, null);
+            // 9 x 11 = 99 cars, 33 per color, colors laid out in diagonal stripes.
+            var grid = Enumerable.Repeat(new string('C', 11), 9).ToArray();
+            var colors = Enumerable.Range(0, 9)
+                .Select(r => new string(Enumerable.Range(0, 11).Select(c => "RGB"[(r + c) % 3]).ToArray())).ToArray();
+            Assert.IsEmpty(BoardParser.Validate(grid, colors, null));
+            var start = Parse(grid, colors, 5);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var result = new Solver().Solve(start);
+            UnityEngine.Debug.Log($"99 cars: {result.outcome}, {result.statesExpanded} states, {watch.ElapsedMilliseconds} ms");
+            Assert.AreNotEqual(SolveOutcome.Lost, result.outcome);
+            if (result.outcome == SolveOutcome.Won) AssertOrderWins(start, result);
+        }
+
+        [Test]
+        public void ValidateRejectsMoreThan128Cars()
+        {
+            string row = new string('C', 129);
+            var errors = BoardParser.Validate(new[] { row }, new[] { new string('R', 129) }, null);
             Assert.IsTrue(errors.Any(e => e.message.Contains("exceeds")), string.Join("\n", errors));
-            Assert.IsEmpty(BoardParser.Validate(new[] { new string('C', 63) }, new[] { new string('R', 63) }, null));
+            Assert.IsEmpty(BoardParser.Validate(new[] { new string('C', 66) }, new[] { new string('R', 66) }, null));
         }
     }
 }
