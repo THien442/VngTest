@@ -4,6 +4,8 @@ namespace CarMatch.Core
 {
     public static class BoardParser
     {
+        public const int MaxCars = 64;
+
         private static readonly int[] DR = { -1, 1, 0, 0 };
         private static readonly int[] DC = { 0, 0, -1, 1 };
 
@@ -202,6 +204,7 @@ namespace CarMatch.Core
             int total = gridCars + tunnelCars;
             if (total == 0) errors.Add(new BoardError(-1, -1, "level has no cars"));
             else if (total % 3 != 0) errors.Add(new BoardError(-1, -1, $"total car count {total} is not divisible by 3"));
+            if (total > MaxCars) errors.Add(new BoardError(-1, -1, $"total car count {total} exceeds the limit of {MaxCars}"));
 
             if (colors != null) ValidateColors(grid, colors, tunnels, errors);
             return errors;

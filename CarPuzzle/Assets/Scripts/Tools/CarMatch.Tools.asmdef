@@ -1,0 +1,19 @@
+{
+    "name": "CarMatch.Tools",
+    "rootNamespace": "CarMatch.Tools",
+    "references": [
+        "CarMatch.Core",
+        "CarMatch.Data"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
