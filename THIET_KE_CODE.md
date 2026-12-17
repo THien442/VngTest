@@ -91,7 +91,7 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 - `int[rows+1, cols] dist`: −1 = không tới được lối ra. Hàng `rows` là lối ra (ô canh), sẵn `dist = 0`, nạp vào Queue từ đầu.
   Lan BFS chỉ đi vào ô `r < rows`; chỉ bước xét ô kề mới nhìn xuống hàng `rows`; không đọc `Board.cells` ở hàng `rows`.
 - Xe có mắt khi có ô kề `dist ≥ 0`.
-- `(int,int)[] path`: chọn ô kề có `dist` nhỏ nhất, rồi mỗi bước sang ô kề có `dist` nhỏ hơn đúng 1; bằng nhau theo thứ tự trên → dưới → trái → phải. Độ dài = `dist` của ô kề được chọn (xe sát lối ra: rỗng). Lập lúc chạm, chép vào `TurnEvent` vì `Run()` sau đó ghi đè `dist`.
+- `(int,int)[] path` (không phải trường của `ExitPathFinder`; là giá trị trả về của `Path(r, c)`, `GameSession.Pick` giữ trong biến cục bộ rồi chép vào `TurnEvent.path`): chọn ô kề có `dist` nhỏ nhất, rồi mỗi bước sang ô kề có `dist` nhỏ hơn đúng 1; bằng nhau theo thứ tự trên → dưới → trái → phải. Độ dài = `dist` của ô kề được chọn (xe sát lối ra: rỗng). Lập lúc chạm, chép vào `TurnEvent` vì `Run()` sau đó ghi đè `dist`.
 
 ### Solver
 - Khóa trạng thái: `ulong` = tập xe đã lấy (bit `id`). Đủ để suy ra khay (mỗi màu còn `đã lấy mod 3` xe), hộp đã mở, hầm đã nhả bao nhiêu — với điều kiện hai hầm không chung ô trước miệng ([LUAT_CHOI.md §6](LUAT_CHOI.md)).
@@ -126,7 +126,7 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 2. Lần tô nào thắng được với khay 7 ô (đỉnh ≤ 7) thì đo tỉ lệ thắng (E2, 1000 ván). Lần đỉnh > 7 bỏ.
 3. Giữ lần có tỉ lệ thắng **gần mục tiêu nhất**; bằng nhau thì seed nhỏ hơn.
 4. Túi màu **chia đều theo bộ 3**, bộ dư cho các màu đầu (18 xe, 4 màu → 6, 6, 3, 3); seed chỉ đổi chỗ, không đổi số xe mỗi màu. Xe trong hầm cùng túi, tô sau cùng **[chốt 17/12]**.
-5. Công cụ Editor: menu `CarMatch/Color Levels` (tô cả thang hoặc màn đang chọn) và cửa sổ `CarMatch/Level Design/Coloring Tuner` (`ColoringTunerWindow`): xem 200 seed, so bãi, sửa mục tiêu rồi lưu vào `LevelLadder`, xem/ghi một seed tự chọn **[chốt 17/12]**.
+5. Công cụ Editor, 3 cửa sổ trong `CarMatch/Level Design`: `1 Ladder` (`LadderWindow`: bảng cả thang, đo tất cả, đổi thứ tự, báo màn lệch mục tiêu hoặc phá đường độ khó), `2 Level Painter` (`LevelPainterWindow`: vẽ hình bãi), `3 Difficulty Tuner` (`DifficultyTunerWindow`): chọn số seed và số ván, xem các seed, so bãi, sửa mục tiêu rồi lưu vào `LevelLadder`, xem/ghi một seed tự chọn **[chốt 17/12]**.
 
 Định nghĩa đỉnh khay: [GLOSSARY.md](GLOSSARY.md). Cách dùng các con số để xếp màn: [DU_LIEU_MAN.md §3](DU_LIEU_MAN.md).
 

@@ -13,25 +13,21 @@ MonoBehaviour:
   m_Name: Level04
   m_EditorClassIdentifier: 
   grid:
-  - v#C#v
-  - C?C?C
-  - C#C#C
-  - C#C#C
-  - C#C#C
-  - C#C#C
-  - C#C#C
+  - ...C...
+  - .CCCCC.
+  - .#####.
+  - .CCCCC.
+  - .CCCCC.
+  - .#####.
+  - .CCCCC.
+  - .......
   colors:
-  - ..B..
-  - GGROG
-  - Y.O.Y
-  - R.B.G
-  - O.B.Y
-  - G.R.B
-  - B.B.R
-  tunnels:
-  - row: 0
-    col: 0
-    colors: RG
-  - row: 0
-    col: 4
-    colors: R
+  - ...R...
+  - .OGOYG.
+  - .......
+  - .BRBOG.
+  - .GRYGR.
+  - .......
+  - .YGRRB.
+  - .......
+  tunnels: []

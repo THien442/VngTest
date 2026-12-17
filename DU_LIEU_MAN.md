@@ -23,7 +23,10 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/DU_LIEU_MAN_MAP.md](ban_d
   - Chỉ đọc. Mỗi lần vào màn, `BoardParser` dựng ván mới (xe, hầm có id) từ dữ liệu này.
 - **`LevelLadder`** (thang màn): danh sách có thứ tự, ô 1 = màn 1; mỗi ô ghi mục tiêu (§3) và trỏ tới một `LevelData`. Đặt trong `Resources`, nạp bằng `Resources.Load` lúc khởi động. Thêm màn 6 = vẽ bãi + thêm ô + chạy công cụ, không sửa code.
 - **`GameConfig`**: chứa các con số game; **giá trị** do [LUAT_CHOI.md](LUAT_CHOI.md) quy định. Công cụ giải thử đọc số ô khay từ đây.
-- Lưới bấm-để-vẽ trong Editor: làm sau nếu còn thời gian.
+- **Vẽ bãi bằng cửa sổ `CarMatch/Level Design/2 Level Painter`** **[17/12]**: chọn bút (Đường, Xe, Hộp ?, Tường, Hầm 4 hướng + số xe), kéo chuột trái để tô, chuột phải để xóa thành đường, Ctrl+Z hoàn tác. Cửa sổ báo lỗi B1 ngay (viền đỏ trên ô lỗi, tổng xe chia hết cho 3), có nút đổi kích thước (tối đa 12×12), lật ngang, tạo màn mới, thêm vào cuối thang và nút mở Difficulty Tuner. Painter chỉ lo hình bãi; tô màu và đo nằm ở Difficulty Tuner.
+- **Bộ công cụ gom thành 3 cửa sổ theo thứ tự làm việc** **[chốt 17/12]**: `1 Ladder` (bảng cả thang: thứ tự, mục tiêu, đo thật, báo lỗi đường độ khó; đổi thứ tự, thêm/bỏ màn), `2 Level Painter` (vẽ hình bãi, kiểm B1), `3 Difficulty Tuner` (tô màu và đo % thắng cho một màn, chọn số seed và số ván). Bỏ menu `Color Levels` (tô lại cả thang dễ ghi đè seed đã chọn tay) và menu `Check Levels` (thay bằng nút Measure all của Ladder).
+  - Sửa hình bãi thì **xóa màu cũ** (hầm giữ số xe, màu thành `-`), vì màu cũ không còn khớp. Phải tô lại bằng C1 trước khi chơi.
+  - Vẫn sửa được bằng cách gõ tay trong Inspector như trước.
 
 ## 2. Ai làm gì
 
@@ -34,7 +37,7 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/DU_LIEU_MAN_MAP.md](ban_d
 | Số màu của màn, thang mục tiêu 5 màn | Người |
 | Tô màu, giải thử, đo, ghim cách tô trúng mục tiêu | Máy |
 | Xếp bãi nào vào màn mấy | Máy |
-| Chơi thử, chỉnh con số mục tiêu; được chọn seed khác seed máy chọn trong cửa sổ **Coloring Tuner** (không tô từng ô bằng tay) **[chốt 17/12]** | Người |
+| Chơi thử, chỉnh con số mục tiêu; được chọn seed khác seed máy chọn trong cửa sổ **Difficulty Tuner** (không tô từng ô bằng tay) **[chốt 17/12]** | Người |
 
 ## 3. Đo độ khó
 

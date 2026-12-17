@@ -61,7 +61,7 @@
   .car.big { width:44px; height:44px; font-size:12px; padding-bottom:4px; }
   .car.big.e::before, .car.big.e::after { top:8px; width:10px; height:10px; }
   .car.big.e::before { left:9px; } .car.big.e::after { right:9px; }
-  .R { background:var(--R); } .G { background:var(--G); } .B { background:var(--B); } .Y { background:var(--Y); }
+  .R { background:var(--R); } .G { background:var(--G); } .B { background:var(--B); } .Y { background:var(--Y); } .O { background:#f97316; } .Pu { background:#a855f7; }
   .sw { display:inline-block; width:16px; height:16px; border-radius:4px; vertical-align:middle; }
   .tun { width:36px; height:36px; border-radius:7px; background:#64748b; color:#fff; display:flex; align-items:center; justify-content:center; gap:2px; font-weight:800; font-size:14px; flex:none; }
   .tun.big { width:48px; height:48px; font-size:17px; } .tun.sm { width:26px; height:26px; font-size:12px; }
@@ -116,16 +116,18 @@
 <body>
 <main>
   <h1>Cấu trúc dữ liệu, theo từng đối tượng</h1>
-  <div class="sub">Car Match – Traffic Puzzle · bước 3 · <span class="tag" style="background:var(--hi)">Đã chốt 17/12</span> · đối tượng lấy từ bước 1 (<code>doi_tuong.html</code>)</div>
+  <div class="sub">Car Match – Traffic Puzzle · bước 3 · <span class="tag" style="background:var(--hi)">Cập nhật theo code 18/12</span> · đối tượng lấy từ bước 1 (<code>doi_tuong.html</code>)</div>
   <div class="sub" style="margin-top:6px;padding:8px 12px;background:#fff7ed;border:1px solid #fdba74;border-radius:8px;color:#1d2230">Trang giải thích, <b>không phải nguồn sự thật</b>. Luật và con số: <code>LUAT_CHOI.md</code> · Dữ liệu màn, độ khó: <code>DU_LIEU_MAN.md</code> · Lớp, cấu trúc dữ liệu, giải thuật: <code>THIET_KE_CODE.md</code> · Thuật ngữ: <code>GLOSSARY.md</code>. Khác nhau thì theo các file đó.</div>
   <p style="margin:0 0 12px">Mỗi <b>dải màu đậm</b> là một đối tượng (màu theo khối). Bên trong, mỗi <b>thẻ trắng đánh số</b> là một cấu trúc dữ liệu của đối tượng đó: hình bên trái; bên phải là <b>Biểu diễn</b> → Chức năng → Lý do → Không chọn.</p>
 
+  <div class="sub" style="padding:8px 12px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;color:#1d2230"><b>Khác bản trước:</b> 6 màu (thêm Orange, Purple) · GameSession giữ <code>tunnelFront[]</code> tính sẵn · thứ tự sự kiện BoxOpened trước TunnelReleased · BoardView tra hình bằng <code>Dictionary&lt;Car, CarView&gt;</code> thay <code>CarView[]</code> · chạm tiếp được khi xe chưa chạy xong (<code>SessionController</code> có hàng chờ lượt) · Solver có trần trạng thái và dãy nước thắng · thêm Bot, LevelPainter, GameConfig · thang màn là <code>List&lt;LadderEntry&gt;</code> (6 mục) · túi màu là <code>char[]</code> · PlayerProgress chưa có trong code.</div>
+
   <nav class="toc">
     <div class="grp"><span class="gname" style="color:var(--core)">A · Lõi luật</span><a href="#board">Board</a><a href="#cell">Cell</a><a href="#car">Car</a><a href="#box">MysteryBox</a><a href="#tunnel">Tunnel</a><a href="#tray">Tray</a><a href="#session">GameSession</a><a href="#finder">ExitPathFinder</a></div>
-    <div class="grp"><span class="gname" style="color:var(--view)">D · Hiển thị</span><a href="#boardview">BoardView</a></div>
-    <div class="grp"><span class="gname" style="color:var(--tool)">E · Công cụ Editor</span><a href="#solver">Solver</a><a href="#color">ColorAssigner</a></div>
-    <div class="grp"><span class="gname" style="color:var(--data)">B · Dữ liệu</span><a href="#level">LevelData · LevelLadder</a></div>
-    <div class="grp"><span class="gname" style="color:var(--prog)">C · Tiến trình</span><a href="#progress">PlayerProgress</a></div>
+    <div class="grp"><span class="gname" style="color:var(--view)">D · Hiển thị</span><a href="#controller">SessionController</a><a href="#boardview">BoardView · TrayView</a></div>
+    <div class="grp"><span class="gname" style="color:var(--tool)">E · Công cụ Editor</span><a href="#solver">Solver · DifficultyMeter</a><a href="#bot">Bot · WinRateMeter</a><a href="#color">ColorAssigner</a><a href="#painter">LevelPainter</a></div>
+    <div class="grp"><span class="gname" style="color:var(--data)">B · Dữ liệu</span><a href="#level">LevelData · LevelLadder · GameConfig</a></div>
+    <div class="grp"><span class="gname" style="color:var(--prog)">C · Tiến trình</span><a href="#progress">PlayerProgress (chưa làm)</a></div>
   </nav>
 
   <div class="layer" style="color:var(--core)">A · LÕI LUẬT (C# thuần, không dính Unity)</div>
@@ -141,7 +143,7 @@
           <div class="exit">LỐI RA ▼</div>
         </div>
       </div>
-      <div class="what">Cả bãi: lưới ô chữ nhật, không đổi kích thước trong suốt ván. Lối ra là cạnh dưới.
+      <div class="what">Cả bãi: lưới ô chữ nhật, không đổi kích thước trong suốt ván. Lối ra là cạnh dưới. Bên ngoài chỉ đọc qua indexer <code>board[r, c]</code>; constructor và <code>Clone()</code> đều chép mảng (<code>cells.Clone()</code>).
         <div class="list"><span>Cell[,] cells</span></div>
         <div class="mute" style="font-size:13px;margin-top:6px">Bãi mẫu này dùng chung cho Board, Car và ExitPathFinder bên dưới. Số trên xe là id.</div>
       </div>
@@ -175,7 +177,7 @@
         <div class="mute" style="font-size:12px">đường · ngoài bãi · xe · hộp · hầm</div>
       </div>
       <div class="what">Một ô của bãi. Mỗi ô thuộc đúng một loại; ô xe, hộp, hầm giữ thêm đối tượng tương ứng.
-        <div class="list"><span>CellType type</span></div>
+        <div class="list"><span>CellType type</span><span>Car car</span><span>Tunnel tunnel</span><span>MysteryBox box</span></div>
         <div class="mute" style="font-size:13px;margin-top:6px">Đã chốt 17/12 (theo Clone): <code>Cell</code> là <b>struct</b> giữ trường chung <code>{ type, car, tunnel, box }</code>, để <code>cells.Clone()</code> chép thật từng ô.</div>
       </div>
     </div>
@@ -202,8 +204,8 @@
         <div class="row"><div class="car big R e">#0</div><div class="car big R e">#4</div></div>
         <div class="mute" style="font-size:12px">hai xe đỏ giống hệt nhau</div>
       </div>
-      <div class="what">Một xe. Mọi xe, kể cả xe còn trong hộp và trong hầm, được tạo một lần lúc đọc màn.
-        <div class="list"><span>int id</span><span>CarColor color</span></div>
+      <div class="what">Một xe. Mọi xe, kể cả xe còn trong hộp và trong hầm, được <code>BoardParser</code> tạo một lần lúc đọc màn. Hai trường đều <code>readonly</code>; xe không có trường vị trí.
+        <div class="list"><span>readonly int id</span><span>readonly CarColor color</span></div>
       </div>
     </div>
     <div class="dsg">
@@ -213,24 +215,26 @@
         <div class="vis">
           <table class="mp"><tr><th>id = vị trí bit</th><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td></tr><tr><th>đã lấy?</th><td>0</td><td>0</td><td class="h">1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></table>
           <div class="cb">ván gốc ─┐<br>         ├─► Car{<b>id=4</b>} (dùng chung, chỉ đọc)<br>bản sao ─┘</div>
-          <div class="cap">Lấy xe #4 → bật bit 4 (dùng ở Solver). Clone không tạo xe mới: mọi bản sao dùng chung xe; id, màu là <code>readonly</code>, xe không có trường vị trí.</div>
+          <div class="cap">Lấy xe #4 → bật bit 4 (Solver). Cấp id theo thứ tự đọc: ô xe và ô hộp từ trên xuống, trái sang phải, rồi tới xe trong hầm.</div>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Làm vị trí bit khi Solver nén "xe nào đã lấy". Dùng chung giữa các bản sao ván (Car chỉ đọc). Làm chỉ số mảng <code>CarView[]</code> ở BoardView.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> số nguyên liên tục ánh xạ thẳng sang chỉ số mảng hoặc vị trí bit; là kiểu giá trị nên sao chép vẫn giữ nguyên.<br><b>Khớp nhu cầu:</b> chỉ để phân biệt hai xe thì không cần id (hai đối tượng đã khác nhau). id cần cho Solver (bit, bản sao) và cho <code>CarView[]</code>.</div>
-          <div class="k not">Không chọn</div><div>Chỉ dùng tham chiếu đối tượng: không nén thành bit được, không khớp sau khi sao chép. id ngẫu nhiên hoặc chỉ cấp khi xe lộ ra: không dùng thẳng làm chỉ số được.</div>
+          <div class="k fn">Chức năng</div><div>Làm vị trí bit khi Solver nén "xe nào đã lấy". Ghi lại cách thắng của Solver (<code>winningOrder</code> là dãy id). Dùng chung giữa các bản sao ván.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> số nguyên liên tục ánh xạ thẳng sang vị trí bit; là kiểu giá trị nên sao chép vẫn giữ nguyên.<br><b>Khớp nhu cầu:</b> chỉ để phân biệt hai xe thì không cần id (hai đối tượng đã khác nhau). id cần cho Solver: khóa trạng thái và dãy nước đi.</div>
+          <div class="k not">Không chọn</div><div>Chỉ dùng tham chiếu đối tượng: không nén thành bit được. id ngẫu nhiên hoặc chỉ cấp khi xe lộ ra: không dùng thẳng làm vị trí bit được.</div>
+          <div class="k open">Ghi chú</div><div>Phần hình (<code>BoardView</code>) tra hình xe bằng chính đối tượng <code>Car</code>, không bằng id (xem phần D).</div>
         </div>
       </div>
       <div class="ds">
-        <h3>CarColor color <span class="tag" style="background:var(--ink)">enum</span></h3>
+        <h3>CarColor color <span class="tag" style="background:var(--ink)">enum, 6 màu</span></h3>
         <div class="rep"><b>Biểu diễn:</b> màu của xe.</div>
         <div class="vis">
-          <table class="mp"><tr><th>màu</th><td><span class="sw R"></span></td><td><span class="sw G"></span></td><td><span class="sw B"></span></td><td><span class="sw Y"></span></td></tr><tr><th>tên</th><td>Red</td><td>Green</td><td>Blue</td><td>Yellow</td></tr><tr><th>số</th><td>0</td><td>1</td><td>2</td><td>3</td></tr></table>
+          <table class="mp"><tr><th>màu</th><td><span class="sw R"></span></td><td><span class="sw G"></span></td><td><span class="sw B"></span></td><td><span class="sw Y"></span></td><td><span class="sw O"></span></td><td><span class="sw Pu"></span></td></tr><tr><th>tên</th><td>Red</td><td>Green</td><td>Blue</td><td>Yellow</td><td>Orange</td><td>Purple</td></tr><tr><th>ký tự</th><td>R</td><td>G</td><td>B</td><td>Y</td><td>O</td><td>P</td></tr><tr><th>số</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr></table>
+          <div class="cap"><code>CarColors.TryParse(ký tự)</code> và <code>ToChar(màu)</code> đổi qua lại giữa file màn và enum.</div>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>So "cùng màu không?". Làm chỉ số cho mảng đếm màu của Tray.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> tập giá trị hữu hạn có tên; bên dưới là số nguyên nên so sánh O(1) và dùng làm chỉ số mảng được.<br><b>Khớp nhu cầu:</b> số màu ít và cố định; Tray cần <code>count[(int)color]</code>.</div>
-          <div class="k not">Không chọn</div><div>Chuỗi <code>"R"</code>: gõ nhầm <code>"r"</code> vẫn chạy nhưng sai. Ký tự <code>R G B Y</code> chỉ có trong file màn.</div>
+          <div class="k fn">Chức năng</div><div>So "cùng màu không?" (Tray, Bot). ColorAssigner lấy màu thứ k bằng <code>(CarColor)k</code> để chia túi màu.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> tập giá trị hữu hạn có tên; bên dưới là số nguyên nên so sánh O(1) và đếm từ 0 được.<br><b>Khớp nhu cầu:</b> số màu ít và cố định (tối đa 6, <code>ColorAssigner.MaxColors</code>).</div>
+          <div class="k not">Không chọn</div><div>Chuỗi <code>"R"</code>: gõ nhầm <code>"r"</code> vẫn chạy nhưng sai. Ký tự <code>R G B Y O P</code> chỉ có trong file màn.</div>
         </div>
       </div>
     </div>
@@ -243,7 +247,7 @@
         <div class="row"><div class="box big">?</div><span class="arr">xe kề rời đi →</span><div class="car big B">#7</div></div>
       </div>
       <div class="what">Chiếm một ô, che một xe. Khi xe sát bên được lấy đi, hộp mở ra thành xe thường.
-        <div class="list"><span>Car hidden</span></div>
+        <div class="list"><span>readonly Car hidden</span></div>
       </div>
     </div>
     <div class="dsg">
@@ -251,7 +255,7 @@
         <h3>Car hidden <span class="tag" style="background:var(--ink)">một tham chiếu</span></h3>
         <div class="rep"><b>Biểu diễn:</b> chiếc xe đang nằm dưới hộp.</div>
         <div class="vis"><div class="cb">MysteryBox { hidden = Car{<b>id=7</b>, Blue} }
-mở: ô đổi thành ô xe, xe = hidden; hộp không bị sửa → dùng chung khi Clone</div></div>
+mở: ô đổi thành Cell.OfCar(hidden); hộp không bị sửa → dùng chung khi Clone</div></div>
         <div class="rows">
           <div class="k fn">Chức năng</div><div>Giữ xe bị che; khi mở thì trả xe đó ra để đặt vào ô.</div>
           <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> một tham chiếu giữ đúng một đối tượng đã có sẵn id, màu.<br><b>Khớp nhu cầu:</b> mỗi hộp che đúng một xe. Hộp không tạo xe mới mà nhả đúng chiếc đã có id từ lúc đọc màn.</div>
@@ -268,36 +272,36 @@ mở: ô đổi thành ô xe, xe = hidden; hộp không bị sửa → dùng chu
         <div class="bd" style="grid-template-columns:repeat(2,36px)"><div class="c me"></div><div class="c"><div class="tun">◀3</div></div></div>
         <div class="mute" style="font-size:12px">quay trái, còn 3 xe; ô cam vừa trống</div>
       </div>
-      <div class="what">Chiếm một ô, quay về 1 trong 4 hướng, chứa một hàng xe. Ô trước miệng trống thì nhả 1 xe.
-        <div class="list"><span>Car[] cars + int index</span><span>Dir dir</span></div>
+      <div class="what">Chiếm một ô, quay về 1 trong 4 hướng, chứa một hàng xe. Ô trước miệng trống thì nhả 1 xe. Tunnel <b>không bao giờ đổi</b>; tiến độ nhả và ô trước miệng nằm ở <code>GameSession</code>.
+        <div class="list"><span>readonly int index</span><span>Car[] cars</span><span>Dir dir</span></div>
       </div>
     </div>
     <div class="dsg">
       <div class="ds">
-        <h3>Car[] cars + <code>GameSession.tunnelNext[index]</code> <span class="tag" style="background:var(--ink)">mảng chỉ đọc + con trỏ nằm ngoài</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> <code>cars</code> = các xe nằm trong <b>riêng hầm này</b> lúc bắt đầu màn, theo thứ tự ra (tạo mới mỗi ván từ <code>TunnelData</code>); <code>index</code> = số thứ tự hầm; chỉ số xe sẽ ra tiếp nằm ở <code>GameSession.tunnelNext[index]</code> (chốt 17/12), nên Tunnel không bao giờ đổi.</div>
+        <h3>Car[] cars + <code>GameSession.tunnelNext[index]</code> <span class="tag" style="background:var(--ink)">danh sách cố định + 1 con số đếm</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> mỗi hầm có một danh sách xe <code>cars</code>, xếp đúng thứ tự sẽ ra, và <b>không bao giờ bị sửa</b>. Hầm nhớ "xe nào ra tiếp" bằng một con số <code>tunnelNext[số thứ tự hầm]</code> nằm trong <code>GameSession</code>.<br>Ví dụ hầm có 3 xe <code>[#15, #16, #17]</code>: số đếm = 0 thì xe ra tiếp là #15; = 1 thì #16; = 3 thì hết xe.</div>
         <div class="vis">
           <span class="arr">◀ cars[tunnelNext[i]++]</span>
           <div class="slot new"><div class="car Y">15</div><span class="i">next = 0</span></div>
           <div class="slot"><div class="car R">16</div></div>
           <div class="slot"><div class="car G">17</div></div>
-          <div class="cap" style="margin-top:12px">Nhả xe #15 vào ô trước miệng, <code>tunnelNext[i]</code> thành 1. Số in trên hầm = <code>cars.Length − tunnelNext[i]</code>. Hầm không bao giờ đổi; chỉ số trong GameSession tăng.</div>
+          <div class="cap" style="margin-top:12px">Nhả xe #15 ra ô trước miệng, số đếm tăng từ 0 lên 1. Số in trên hầm = số xe còn lại = <code>cars.Length − tunnelNext[i]</code> (ví dụ 3 − 1 = 2).</div>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Mỗi lần ô trước miệng trống và còn xe: đặt <code>cars[tunnelNext[i]]</code> vào ô đó, tăng <code>tunnelNext[i]</code>. Cho biết còn mấy xe. Xe đã ra thuộc về Board.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> mảng chỉ đọc, đọc theo chỉ số O(1); toàn bộ trạng thái thay đổi là một số nguyên, nên sao chép O(1), không cấp phát.<br><b>Khớp nhu cầu:</b> thứ tự xe trong hầm cố định từ dữ liệu màn, chỉ tiến độ nhả đổi. <code>GameSession.Clone()</code> (Solver, bot) chạy hàng trăm nghìn lần: các bản sao dùng chung cả Tunnel, chỉ chép mảng số <code>tunnelNext</code>. Bên ngoài chỉ đọc qua <code>IReadOnlyList&lt;Car&gt;</code>.</div>
-          <div class="k not">Không chọn</div><div><code>Queue&lt;Car&gt;</code> (đề xuất cũ): đúng FIFO nhưng mỗi lần Clone phải tạo hàng đợi mới, chép từng xe. <code>List</code> + xóa phần tử đầu: dời cả danh sách, không thấy ngay ý "lấy đầu hàng". <code>Stack</code>: lấy chiếc cuối trước, sai thứ tự. <code>Queue&lt;CarColor&gt;</code>: chỉ giữ màu, xe nhả ra phải tạo mới.</div>
+          <div class="k fn">Chức năng</div><div>Khi ô trước miệng trống và hầm còn xe: lấy xe <code>cars[tunnelNext[i]]</code> đặt vào ô đó, rồi tăng số đếm lên 1. Danh sách <code>cars</code> không bị xóa gì; xe đã ra thì thuộc về bàn chơi (Board). Code bên ngoài chỉ được đọc danh sách (<code>IReadOnlyList&lt;Car&gt; Cars</code>), không sửa được.</div>
+          <div class="k why">Lý do</div><div><b>Lấy xe nhanh:</b> đọc <code>cars[3]</code> là có ngay, không phải đếm từ đầu.<br><b>Sao chép ván rẻ:</b> Solver thử nước đi bằng cách sao chép cả ván (<code>GameSession.Clone()</code>), hàng trăm nghìn lần. Trong hầm chỉ có đúng một thứ thay đổi là con số đếm, nên mọi bản sao dùng chung danh sách xe và chỉ chép con số đó. Không phải tạo hay chép thêm xe nào.</div>
+          <div class="k not">Không chọn</div><div><code>Queue&lt;Car&gt;</code> (hàng đợi, đề xuất cũ): đúng thứ tự vào trước ra trước, nhưng lấy xe là xóa xe khỏi hàng, nên mỗi lần sao chép ván phải tạo hàng mới và chép từng xe. <code>Stack</code> (ngăn xếp): lấy xe cuối trước, sai thứ tự. <code>Queue&lt;CarColor&gt;</code>: chỉ giữ màu, mà xe nhả ra cần có <code>id</code> nên phải tạo xe mới mỗi lần.</div>
         </div>
       </div>
       <div class="ds">
         <h3>Dir dir <span class="tag" style="background:var(--ink)">enum</span></h3>
         <div class="rep"><b>Biểu diễn:</b> hướng miệng hầm.</div>
-        <div class="vis"><div class="tun">▲</div><div class="tun">▼</div><div class="tun">◀</div><div class="tun">▶</div><div class="cb">Up   (−1, 0)   Down (+1, 0)
-Left ( 0,−1)   Right( 0,+1)</div></div>
+        <div class="vis"><div class="tun">▲</div><div class="tun">▼</div><div class="tun">◀</div><div class="tun">▶</div><div class="cb">'^' Up    (−1, 0)   'v' Down  (+1, 0)
+'&lt;' Left  ( 0,−1)   '&gt;' Right ( 0,+1)</div></div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Tính ô trước miệng = ô hầm + một bước theo hướng.</div>
+          <div class="k fn">Chức năng</div><div>Lúc đọc màn, <code>BoardParser.Front(hàng, cột, dir)</code> tính ô trước miệng = ô hầm + một bước theo hướng, rồi lưu vào <code>GameSession.tunnelFront[i]</code>. Phần hình dùng <code>dir</code> để xoay hình hầm.</div>
           <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> tập 4 giá trị cố định, có tên, kiểm kiểu.<br><b>Khớp nhu cầu:</b> hầm chỉ quay 4 hướng; mỗi hướng ứng với một bước (hàng, cột).</div>
-          <div class="k not">Không chọn</div><div>Lưu thẳng tọa độ ô trước miệng: trùng lặp với vị trí hầm, dời hầm là phải sửa hai chỗ.</div>
+          <div class="k not">Không chọn</div><div>Chỉ lưu tọa độ ô trước miệng trong dữ liệu màn: người vẽ phải tự tính, dời hầm là sửa hai chỗ. (Trong ván thì ô trước miệng được tính sẵn một lần, xem GameSession.)</div>
         </div>
       </div>
     </div>
@@ -309,8 +313,8 @@ Left ( 0,−1)   Right( 0,+1)</div></div>
       <div class="pic"><div class="t">TRONG GAME</div>
         <div class="row"><div class="slot"><div class="car G e"></div></div><div class="slot"><div class="car G e"></div></div><div class="slot"><div class="car Y e"></div></div><div class="slot"><div class="car R e"></div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
       </div>
-      <div class="what">Hàng 7 ô chứa xe đã chọn. Xe mới đứng sau xe cùng màu; đủ 3 cùng màu thì xóa, còn lại dồn trái. Mua "Thêm chỗ" thì thành 8 ô (<code>int capacity</code>).
-        <div class="list"><span>List&lt;Car&gt; cars</span><span>int capacity</span></div>
+      <div class="what">Hàng ô chứa xe đã chọn. Xe mới đứng sau xe cùng màu; đủ 3 cùng màu thì xóa, còn lại dồn trái. <code>capacity</code> cố định trong ván: game dùng 7 (<code>GameConfig.trayCapacity</code>), Solver thử 3…7. Nút "Thêm chỗ" chưa làm.
+        <div class="list"><span>List&lt;Car&gt; cars</span><span>readonly int capacity</span></div>
       </div>
     </div>
     <div class="dsg">
@@ -318,15 +322,16 @@ Left ( 0,−1)   Right( 0,+1)</div></div>
         <h3>List&lt;Car&gt; cars <span class="tag" style="background:var(--ink)">danh sách có thứ tự</span></h3>
         <div class="rep"><b>Biểu diễn:</b> các xe đang đứng trong khay, từ trái sang phải.</div>
         <div class="vis" style="flex-direction:column;gap:14px">
-          <div class="row"><span class="arr" style="width:92px">① Insert(2)</span><div class="slot"><div class="car G"></div><span class="i">0</span></div><div class="slot"><div class="car G"></div><span class="i">1</span></div><div class="slot new"><div class="car G"></div><span class="i">2</span></div><div class="slot"><div class="car Y"></div><span class="i">3</span></div><div class="slot"><div class="car R"></div><span class="i">4</span></div><div class="slot"></div><div class="slot"></div></div>
-          <div class="row"><span class="arr" style="width:92px">② xóa 0..2</span><div class="slot del"><div class="car G" style="opacity:.3"></div></div><div class="slot del"><div class="car G" style="opacity:.3"></div></div><div class="slot del"><div class="car G" style="opacity:.3"></div></div><div class="slot"><div class="car Y"></div></div><div class="slot"><div class="car R"></div></div><div class="slot"></div><div class="slot"></div></div>
-          <div class="row"><span class="arr" style="width:92px">③ tự dồn trái</span><div class="slot"><div class="car Y"></div></div><div class="slot"><div class="car R"></div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+          <div class="row"><span class="arr" style="width:120px">① Insert(2, xe)</span><div class="slot"><div class="car G"></div><span class="i">0</span></div><div class="slot"><div class="car G"></div><span class="i">1</span></div><div class="slot new"><div class="car G"></div><span class="i">2</span></div><div class="slot"><div class="car Y"></div><span class="i">3</span></div><div class="slot"><div class="car R"></div><span class="i">4</span></div><div class="slot"></div><div class="slot"></div></div>
+          <div class="row"><span class="arr" style="width:120px">② RemoveRange(0, 3)</span><div class="slot del"><div class="car G" style="opacity:.3"></div></div><div class="slot del"><div class="car G" style="opacity:.3"></div></div><div class="slot del"><div class="car G" style="opacity:.3"></div></div><div class="slot"><div class="car Y"></div></div><div class="slot"><div class="car R"></div></div><div class="slot"></div><div class="slot"></div></div>
+          <div class="row"><span class="arr" style="width:120px">③ tự dồn trái</span><div class="slot"><div class="car Y"></div></div><div class="slot"><div class="car R"></div></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+          <div class="cap"><code>Add(xe)</code> trả về <code>slot</code> (ô đích, đưa vào sự kiện <code>CarToTray</code>) và cờ <code>tripleCleared</code>. Bộ 3 luôn là <code>slot−2 .. slot</code>.</div>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Chèn xe ngay sau xe cùng màu, xóa 3 xe, dồn trái, đọc xe ở chỗ thứ i để vẽ.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> mảng động <b>có thứ tự</b>; truy cập theo chỉ số O(1); <code>Insert</code>/<code>RemoveAt</code> ở giữa O(n) và tự dời phần tử phía sau.<br><b>Khớp nhu cầu:</b> khay cần đúng thứ tự, chèn giữa, xóa giữa. n ≤ 8 nên O(n) không đáng kể.</div>
-          <div class="k fn">Đếm màu</div><div>Không giữ mảng đếm riêng (bỏ <code>int[] countByColor</code>, chốt 17/12): một vòng quét ≤ 8 xe vừa tìm chỗ chèn (sau xe cùng màu cuối) vừa đếm số xe cùng màu, vì xe cùng màu luôn đứng liền nhau. Một nguồn dữ liệu nên không thể lệch; <code>Clone()</code> chỉ chép <code>cars</code>.</div>
-          <div class="k not">Không chọn</div><div>Mảng <code>Car[7]</code>: phải tự viết dời trái, dời phải. <code>LinkedList</code>: không lấy thẳng chỗ thứ i, mà 7 phần tử thì cũng không nhanh hơn.</div>
+          <div class="k fn">Chức năng</div><div>Chèn xe ngay sau xe cùng màu, xóa 3 xe, dồn trái, đọc xe ở chỗ thứ i để vẽ (<code>IReadOnlyList&lt;Car&gt; Cars</code>). <code>IsFull</code> → GameSession đặt <code>Lost</code>.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> mảng động <b>có thứ tự</b>; truy cập theo chỉ số O(1); <code>Insert</code>/<code>RemoveRange</code> ở giữa O(n) và tự dời phần tử phía sau.<br><b>Khớp nhu cầu:</b> khay cần đúng thứ tự, chèn giữa, xóa giữa. n ≤ 7 nên O(n) không đáng kể.</div>
+          <div class="k fn">Đếm màu</div><div>Không giữ mảng đếm riêng: một vòng quét ≤ 7 xe vừa tìm chỗ chèn (sau xe cùng màu cuối) vừa đếm số xe cùng màu, vì xe cùng màu luôn đứng liền nhau. Một nguồn dữ liệu nên không thể lệch; <code>Clone()</code> chỉ chép <code>cars</code>.</div>
+          <div class="k not">Không chọn</div><div>Mảng <code>Car[7]</code>: phải tự viết dời trái, dời phải. <code>LinkedList</code>: không lấy thẳng chỗ thứ i, mà 7 phần tử thì cũng không nhanh hơn. <code>int[] countByColor</code>: nguồn thứ hai, dễ lệch với <code>cars</code>.</div>
         </div>
       </div>
     </div>
@@ -339,24 +344,48 @@ Left ( 0,−1)   Right( 0,+1)</div></div>
         <div class="row"><div class="car big R e">#4</div><span class="arr">← chạm</span></div>
         <div class="mute" style="font-size:12px">một cú chạm gây ra cả chuỗi chuyện</div>
       </div>
-      <div class="what">Ghép Board + Tray. Nhận cú chạm, tính xong cả lượt, báo thắng/thua, cho phần hình biết đã xảy ra gì. Giữ thêm <code>GamePhase phase</code> (Playing · Won · Lost; khay đầy → Lost) và cờ <code>recordEvents</code> (bot đặt false để chỉ chạy luật) — đã chốt 17/12.
-        <div class="list"><span>List&lt;TurnEvent&gt;</span></div>
+      <div class="what">Ghép Board + Tray + các hầm. <code>Pick(xe)</code> tính xong cả lượt (8 bước), báo thắng/thua, trả danh sách sự kiện cho phần hình. Giữ <code>GamePhase Phase</code> (Playing · Won · Lost; khay đầy → Lost) và cờ <code>recordEvents</code> (bot, Solver đặt false để chỉ chạy luật). Mỗi ván có <code>ExitPathFinder</code> riêng.
+        <div class="list"><span>int[] tunnelNext</span><span>Tunnel[] tunnels + (int,int)[] tunnelFront</span><span>List&lt;TurnEvent&gt;</span></div>
       </div>
     </div>
     <div class="dsg">
       <div class="ds">
-        <h3>List&lt;TurnEvent&gt; <span class="tag" style="background:var(--ink)">danh sách có thứ tự</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> những chuyện xảy ra trong một lượt, theo thứ tự.</div>
-        <div class="vis"><div style="display:flex;flex-direction:column;gap:4px;min-width:260px">
-          <div class="ev"><span class="num">0</span><code>CarToTray(#4, path, slotIndex)</code></div>
-          <div class="ev"><span class="num">1</span><code>TunnelReleased(#15)</code></div>
-          <div class="ev"><span class="num">2</span><code>BoxOpened(#7)</code></div>
-          <div class="ev"><span class="num">3</span><code>TripleCleared(…)</code></div>
-        </div><div class="cap">Lõi tính xong cả lượt rồi trả danh sách; phần hình diễn 0 → 3</div></div>
+        <h3>int[] tunnelNext <span class="tag" style="background:var(--ink)">mảng số, theo index hầm</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> mỗi hầm đã nhả bao nhiêu xe; ô thứ <code>i</code> ứng với <code>tunnels[i]</code>.</div>
+        <div class="vis"><table class="mp"><tr><th>hầm i</th><td>0</td><td>1</td><td>2</td></tr><tr><th>cars.Length</th><td>3</td><td>2</td><td>4</td></tr><tr><th>tunnelNext[i]</th><td>1</td><td class="h">2</td><td>0</td></tr><tr><th>còn lại</th><td>2</td><td class="h">0</td><td>4</td></tr></table>
+          <div class="cap">Hầm 1 đã nhả hết. <code>BoardEmpty()</code> chỉ đúng khi mọi hầm có <code>tunnelNext[i] = cars.Length</code> và bãi hết xe, hộp.</div></div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Ghi lại chuyện trong lượt để phần hình diễn lần lượt. Diễn xong mới nhận cú chạm tiếp.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> thêm vào cuối, độ dài không cần biết trước; đọc tuần tự hoặc theo chỉ số <b>mà không làm mất phần tử</b>.<br><b>Khớp nhu cầu:</b> nhiều chỗ cùng đọc một danh sách: phần hình diễn lại, test kiểm <code>events[0]</code>, nhật ký lỗi.</div>
-          <div class="k not">Không chọn</div><div><code>Queue</code>: cũng FIFO, nhưng <code>Dequeue()</code> đọc xong là xóa, chỗ đọc sau không còn gì. Mảng: không biết trước một lượt có mấy sự kiện.</div>
+          <div class="k fn">Chức năng</div><div>Phần duy nhất của hầm thay đổi trong ván. Riêng tư; bên ngoài đọc qua <code>TunnelRemaining(i)</code>.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> mảng số nhỏ, <code>Clone()</code> chép bằng <code>tunnelNext.Clone()</code>, không đụng tới xe.<br><b>Khớp nhu cầu:</b> nhờ đó mọi <code>Tunnel</code> dùng chung được giữa ván gốc và hàng trăm nghìn bản sao của Solver.</div>
+          <div class="k not">Không chọn</div><div>Để con trỏ trong <code>Tunnel</code>: hầm thành đối tượng thay đổi, mỗi bản sao phải tạo hầm mới.</div>
+        </div>
+      </div>
+      <div class="ds">
+        <h3>(int,int)[] tunnelFront <span class="tag" style="background:var(--ink)">mảng tọa độ, tính sẵn</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> ô trước miệng của từng hầm, tính một lần lúc đọc màn (<code>BoardParser.Front</code>).</div>
+        <div class="vis"><div class="cb">hầm 0 '&lt;' ở (1,3) → tunnelFront[0] = <b>(1,2)</b>
+Pick xe ở (1,2): ô vừa trống trùng tunnelFront[0]
+→ TryRelease(0): đặt cars[tunnelNext[0]++] vào (1,2)</div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Sau khi gỡ xe khỏi ô P, tìm hầm có ô trước miệng là P để nhả xe (bước 5). Lúc tạo ván, hầm nào có ô trước miệng trống thì nhả ngay 1 xe.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> đọc O(1) theo index; không đổi nên mọi bản sao dùng chung (cùng mảng <code>tunnels</code>).<br><b>Khớp nhu cầu:</b> Tunnel không biết mình nằm ở đâu; lưu sẵn ô trước miệng thì mỗi lượt khỏi phải dò bãi tìm hầm rồi cộng hướng.</div>
+          <div class="k not">Không chọn</div><div>Mỗi lượt quét cả bãi tìm ô hầm: tốn O(hàng×cột) trong vòng lặp nóng của Solver.</div>
+        </div>
+      </div>
+      <div class="ds">
+        <h3>List&lt;TurnEvent&gt; <span class="tag" style="background:var(--ink)">danh sách có thứ tự</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> những chuyện xảy ra trong một lượt, theo đúng thứ tự các bước của <code>Pick</code>.</div>
+        <div class="vis"><div style="display:flex;flex-direction:column;gap:4px;min-width:300px">
+          <div class="ev"><span class="num">0</span><code>CarToTray(#4, từ (1,1), path, slot)</code></div>
+          <div class="ev"><span class="num">1</span><code>BoxOpened((2,1), #7)</code> <span class="mute">0..3 cái</span></div>
+          <div class="ev"><span class="num">2</span><code>TunnelReleased(hầm 0, #15 → (1,1))</code> <span class="mute">0..1</span></div>
+          <div class="ev"><span class="num">3</span><code>TripleCleared(Red)</code> <span class="mute">0..1</span></div>
+        </div><div class="cap">Ô 0 được giữ chỗ trước (<code>events.Add(null)</code>), điền sau khi khay trả <code>slot</code>.</div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Ghi lại chuyện trong lượt để phần hình diễn lần lượt. <code>TurnEvent</code> là một lớp chỉ đọc có trường <code>type</code> (enum 4 loại) và các trường dùng tùy loại: <code>car, path, slotIndex, row, col, tunnel, color</code>.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> thêm vào cuối, độ dài không cần biết trước; đọc tuần tự hoặc theo chỉ số <b>mà không làm mất phần tử</b>; gán lại được <code>events[0]</code>.<br><b>Khớp nhu cầu:</b> nhiều chỗ cùng đọc một danh sách: phần hình diễn lại, test kiểm <code>events[0]</code>, nhật ký lỗi. <code>CarToTray</code> mang ô xuất phát vì khi <code>path</code> rỗng mà hầm lấp ngay ô vừa trống thì phần hình vẫn biết xe đi từ đâu.</div>
+          <div class="k not">Không chọn</div><div><code>Queue</code>: <code>Dequeue()</code> đọc xong là xóa, chỗ đọc sau không còn gì. Mảng: không biết trước một lượt có mấy sự kiện. Mỗi loại sự kiện một lớp con: phải ép kiểu khi đọc, 4 loại thì một lớp đủ.</div>
+          <div class="k open">Ghi chú</div><div><code>recordEvents = false</code>: không tạo sự kiện, không lập <code>path</code>; <code>Pick</code> trả danh sách rỗng. <code>Pick</code> trả <code>null</code> khi bị từ chối (xe không có mắt hoặc ván đã xong).</div>
         </div>
       </div>
     </div>
@@ -374,24 +403,24 @@ Left ( 0,−1)   Right( 0,+1)</div></div>
         </div>
       </div>
       <div class="what">Trả lời hai câu sau mỗi lượt: <b>xe nào có mắt?</b> và <b>xe được chạm chạy đường nào ra?</b> Cách làm: đổ nước từ lối ra, nước lan qua ô trống từng lớp (BFS). Dùng bãi mẫu của Board.
-        <div class="list"><span>Queue → mép nước</span><span>int[,] dist → số bước tới lối ra</span><span>mảng → lộ trình xe</span></div>
-        <div class="mute" style="font-size:13px;margin-top:6px">Hai cấu trúc đầu được tạo một lần khi vào màn rồi dùng lại mỗi lượt (chỉ xóa trắng), để bot chơi hàng nghìn ván mà không sinh rác bộ nhớ.</div>
+        <div class="list"><span>Queue → mép nước</span><span>int[,] dist → số bước tới lối ra</span><span>(int,int)[] → lộ trình xe (kết quả của <code>Path()</code>, không phải trường)</span></div>
+        <div class="mute" style="font-size:13px;margin-top:6px">Mỗi <code>GameSession</code> giữ một máy riêng. <code>frontier</code> và <code>dist</code> tạo một lần rồi dùng lại mỗi lượt (chỉ xóa trắng). <code>Clone()</code> chép luôn <code>dist</code>, không chạy lại BFS.</div>
       </div>
     </div>
     <div class="dsg">
       <div class="ds">
         <h3>Queue&lt;(int,int)&gt; frontier <span class="tag" style="background:var(--ink)">hàng đợi</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> <b>mép nước</b>: các ô trống nước vừa tới, đang chờ lan tiếp sang ô kề.</div>
-        <div class="vis"><div class="cb">bắt đầu: các ô trống sát lối ra
-  [ <b>(2,1) (2,2) (2,3)</b> ]
-lấy (2,1): không có ô trống mới kề nó
-  [ (2,2) (2,3) ]
-lấy (2,2): kề (1,2) trống → thêm vào cuối
-  [ (2,3) <b>(1,2)</b> ]
-lấy (2,3), rồi (1,2) → hàng rỗng → xong</div></div>
+        <div class="rep"><b>Biểu diễn:</b> <b>mép nước</b>: các ô nước vừa tới, đang chờ lan tiếp sang ô kề.</div>
+        <div class="vis"><div class="cb">bắt đầu: cả hàng lối ra ảo (hàng 3), dist = 0
+  [ <b>(3,0) (3,1) (3,2) (3,3)</b> ]
+lấy (3,0): ô trên (2,0) là xe → bỏ
+lấy (3,1): ô trên (2,1) trống → dist 1, thêm vào cuối
+  … sau hàng ảo: [ (2,1) (2,2) (2,3) ]
+lấy (2,2): kề (1,2) trống → dist 2, thêm vào cuối
+  [ (2,3) <b>(1,2)</b> ] … → hàng rỗng → xong</div></div>
         <div class="rows">
           <div class="k fn">Chức năng</div><div>Quyết định ô nào được lan nước tiếp theo.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> <b>FIFO</b>: ô vào trước được lan trước, nên nước lan đúng từng lớp (lớp 1 xong mới tới lớp 2). Thêm, lấy O(1).<br><b>Khớp nhu cầu:</b> lan theo lớp thì mỗi ô được tới bằng đường ít ô nhất, nên đường xe chạy là ngắn nhất.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> <b>FIFO</b>: ô vào trước được lan trước, nên nước lan đúng từng lớp (lớp 1 xong mới tới lớp 2). Thêm, lấy O(1).<br><b>Khớp nhu cầu:</b> lan theo lớp thì mỗi ô được tới bằng đường ít ô nhất, nên đường xe chạy là ngắn nhất. Nạp sẵn cả hàng ảo thì không cần code riêng cho "ô sát lối ra".</div>
           <div class="k not">Không chọn</div><div><code>Stack</code> (vào sau ra trước): thành DFS, nước chui sâu một nhánh trước. Vẫn tìm đúng xe có mắt nhưng đường xe có thể vòng vèo.</div>
         </div>
       </div>
@@ -403,19 +432,20 @@ lấy (2,3), rồi (1,2) → hàng rỗng → xong</div></div>
             <div class="c"></div><div class="c"></div><div class="c"></div><div class="c w"></div>
             <div class="c"></div><div class="c me">#4</div><div class="c ok">2</div><div class="c me">#5</div>
             <div class="c me">#6</div><div class="c ok">1</div><div class="c ok">1</div><div class="c ok">1</div>
+            <div class="c ok">0</div><div class="c ok">0</div><div class="c ok">0</div><div class="c ok">0</div>
           </div>
-          <div class="cap">Ô có số = có nước. Xe #4, #5 kề ô có số → có mắt; #6 ở hàng cuối kề lối ra (hàng ảo, dist 0) → có mắt. Xe #3 không kề ô có số → không mắt.</div>
+          <div class="cap">Hàng dưới cùng là hàng ảo (lối ra, dist 0). Xe #4, #5 kề ô có số → có mắt; #6 kề hàng ảo → có mắt. Xe #3 không kề ô có số → không mắt.</div>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Lúc nạp ô <code>n</code> từ <code>cur</code>: <code>dist[n] = dist[cur] + 1</code>. Ba việc dùng chung một mảng: (1) <code>dist[n] ≥ 0</code> nghĩa là đã nạp, không nạp lại; (2) xe có mắt khi có ô kề <code>dist ≥ 0</code>, kể cả hàng ảo của lối ra, nên không cần nhánh riêng cho hàng cuối; (3) lập đường: chọn ô kề có <code>dist</code> nhỏ nhất, rồi mỗi bước sang ô kề có <code>dist</code> nhỏ hơn 1.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> cùng chỉ số với <code>Board.cells</code> và <b>thêm 1 hàng ô canh</b> (hàng <code>rows</code> = lối ra, sẵn 0), đọc ghi O(1); nhờ ô canh, xe hàng cuối dùng chung luật mắt và path, không cần if riêng (chốt 17/12). Lan BFS chỉ đi vào ô <code>r &lt; rows</code>; không đọc <code>Board.cells</code> ở hàng <code>rows</code>; một con số vừa cho biết <b>có nước hay không</b> vừa cho <b>khoảng cách tối thiểu</b> để so sánh.<br><b>Khớp nhu cầu:</b> xe có thể có nhiều ô kề có nước; phải so khoảng cách mới chọn được đường ngắn nhất. <code>dist</code> trả lời cả "xe nào có mắt" lẫn "đi đường nào" từ cùng một lần BFS.</div>
-          <div class="k not">Không chọn</div><div><code>bool[,] visited</code> + <code>(int,int)[,] parent</code> (phương án A cũ): lấy ô kề có nước đầu tiên rồi đi theo mũi tên → <b>có thể đi vòng</b> (video 7: 8 ô thay vì 2), vì không có khoảng cách để so; muốn sửa vẫn phải thêm <code>dist</code>. Chạy BFS riêng từ xe khi chạm: tính hai lần mỗi lượt.</div>
+          <div class="k fn">Chức năng</div><div>Lúc nạp ô <code>n</code> từ <code>cur</code>: <code>dist[n] = dist[cur] + 1</code>. Ba việc dùng chung một mảng: (1) <code>dist[n] ≠ −1</code> nghĩa là đã nạp, không nạp lại; (2) xe có mắt khi có ô kề <code>dist ≥ 0</code>, kể cả hàng ảo; (3) lập đường: chọn ô kề có <code>dist</code> nhỏ nhất, rồi mỗi bước sang ô kề có <code>dist</code> nhỏ hơn 1. GameSession mở ra <code>Dist(r,c)</code> và <code>HasEyes</code> cho phần hình, bot, Solver.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> cùng chỉ số với <code>Board.cells</code> và <b>thêm 1 hàng ô canh</b> (hàng <code>rows</code> = lối ra), đọc ghi O(1); nhờ ô canh, xe hàng cuối dùng chung luật mắt và path. Lan BFS chỉ đi vào ô <code>r &lt; rows</code>, không đọc <code>Board.cells</code> ở hàng <code>rows</code>; một con số vừa cho biết <b>có nước hay không</b> vừa cho <b>khoảng cách</b> để so sánh.<br><b>Khớp nhu cầu:</b> xe có thể có nhiều ô kề có nước; phải so khoảng cách mới chọn được đường ngắn nhất. <code>dist</code> trả lời cả "xe nào có mắt" lẫn "đi đường nào" từ cùng một lần BFS.</div>
+          <div class="k not">Không chọn</div><div><code>bool[,] visited</code> + <code>(int,int)[,] parent</code> (phương án A cũ): lấy ô kề có nước đầu tiên rồi đi theo mũi tên → <b>có thể đi vòng</b> (video 7: 8 ô thay vì 2), vì không có khoảng cách để so. Chạy BFS riêng từ xe khi chạm: tính hai lần mỗi lượt.</div>
           <div class="k open">Quy ước</div><div>Hai ô kề bằng <code>dist</code>: chọn theo thứ tự cố định trên → dưới → trái → phải, để kết quả luôn giống nhau (bot, test lặp lại được).</div>
         </div>
       </div>
       <div class="ds">
-        <h3>(int,int)[] path <span class="tag" style="background:var(--ink)">mảng cố định</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> <b>lộ trình xe được chạm</b>: các ô xe chạy qua, từ ô kề xe tới ô sát lối ra, theo thứ tự.</div>
+        <h3>(int,int)[] path <span class="tag" style="background:var(--ink)">mảng cố định, giá trị trả về</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> <b>lộ trình xe được chạm</b>: các ô xe chạy qua, từ ô kề xe tới ô sát lối ra, theo thứ tự.<br><b>Nằm ở đâu:</b> <code>ExitPathFinder</code> <b>không có trường</b> <code>path</code>. Hàm <code>ExitPathFinder.Path(r, c)</code> tạo mảng rồi trả về; <code>GameSession.Pick</code> giữ nó trong biến cục bộ <code>path</code> rồi chép vào <code>TurnEvent.path</code> (sự kiện <code>CarToTray</code>). Phần hình đọc <code>move.path</code> ở <code>SessionController</code>.</div>
         <div class="vis">
           <div class="bd" style="grid-template-columns:repeat(4,36px)">
             <div class="c"></div><div class="c"></div><div class="c"></div><div class="c w"></div>
@@ -430,9 +460,9 @@ path = { <b>(2,1)</b> }
 xe #6 ở hàng sát lối ra → path rỗng</div>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Lập lúc người chơi chạm xe, chép vào sự kiện <code>CarToTray</code> cùng <code>slotIndex</code> (ô đích trong khay, do Tray quyết). Phần hình cho xe chạy theo <code>path</code> tới lối ra, rồi tự vẽ đoạn trên đường lớn tới ô <code>slotIndex</code> (đoạn này không có luật chặn nên lõi không tính).</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> mảng có độ dài cố định, đọc theo chỉ số; tạo đúng một lần, không phải nới rộng. Độ dài <b>biết trước</b> = <code>dist</code> của ô kề được chọn.<br><b>Khớp nhu cầu:</b> sự kiện phải <b>giữ riêng</b> lộ trình, vì ngay sau khi xe rời bãi, <code>Run()</code> chạy lại và ghi đè <code>dist</code> trước khi phần hình kịp diễn.</div>
-          <div class="k not">Không chọn</div><div><code>List</code>: hợp khi chưa biết độ dài; ở đây đã biết nên mảng gọn hơn. Chỉ trỏ vào <code>dist</code> thay vì chép: sai, vì <code>dist</code> bị ghi đè trong cùng lượt. Dãy hướng (lên/xuống/trái/phải): nhẹ hơn nhưng phải giải mã; chỉ xét nếu đo thấy chậm.</div>
+          <div class="k fn">Chức năng</div><div>Lập lúc người chơi chạm xe (chỉ khi <code>recordEvents</code>), chép vào sự kiện <code>CarToTray</code> cùng <code>slotIndex</code>. Phần hình cho xe chạy theo <code>path</code> tới lối ra, rồi tự vẽ đoạn trên đường lớn tới ô <code>slotIndex</code>.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> mảng có độ dài cố định, đọc theo chỉ số; tạo đúng một lần. Độ dài <b>biết trước</b> = <code>dist</code> của ô kề được chọn.<br><b>Khớp nhu cầu:</b> sự kiện phải <b>giữ riêng</b> lộ trình, vì cuối lượt <code>Run()</code> chạy lại và ghi đè <code>dist</code> trước khi phần hình kịp diễn.</div>
+          <div class="k not">Không chọn</div><div><code>List</code>: hợp khi chưa biết độ dài; ở đây đã biết nên mảng gọn hơn. Chỉ trỏ vào <code>dist</code> thay vì chép: sai, vì <code>dist</code> bị ghi đè trong cùng lượt.</div>
         </div>
       </div>
     </div>
@@ -440,29 +470,89 @@ xe #6 ở hàng sát lối ra → path rỗng</div>
 
   <div class="layer" style="color:var(--view)">D · HIỂN THỊ (MonoBehaviour)</div>
 
+  <section class="obj" id="controller" style="--c:var(--view)">
+    <h2><code>SessionController</code> <span class="s">· nối lõi luật với phần hình</span></h2>
+    <div class="head">
+      <div class="pic"><div class="t">TRONG GAME</div>
+        <div class="row"><div class="car big R e">#4</div><span class="arr">chạm</span><div class="car big G e">#5</div><span class="arr">chạm tiếp</span></div>
+        <div class="mute" style="font-size:12px">xe #4 chưa chạy xong đã chạm #5: không phải chờ</div>
+      </div>
+      <div class="what">Một cho mỗi màn. Nhận cú chạm từ <code>BoardView</code>, gọi <code>GameSession.Pick</code> <b>ngay</b>, cất kết quả vào hàng chờ; một coroutine diễn lần lượt từng lượt. Không tự tính luật.
+        <div class="list"><span>Queue&lt;Turn&gt; pending</span><span>HashSet&lt;Car&gt; eyes</span></div>
+      </div>
+    </div>
+    <div class="dsg">
+      <div class="ds">
+        <h3>Queue&lt;Turn&gt; pending <span class="tag" style="background:var(--ink)">hàng đợi</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> các lượt <b>đã tính xong</b> nhưng <b>chưa diễn</b>. Mỗi <code>Turn</code> = <code>{ events, eyes, phase }</code> chụp ngay sau <code>Pick</code>.</div>
+        <div class="vis"><div class="cb">chạm #4 → Pick → Enqueue(Turn#4)   [ <b>#4</b> ]
+đang diễn #4, chạm #5 → Pick → Enqueue   [ #4 <b>#5</b> ]
+diễn xong #4 → Dequeue → diễn #5 (nhanh hơn, pace 0.6)</div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Cho người chơi chạm liên tục; lõi luật luôn đi trước phần hình. Còn lượt đang chờ thì diễn nhanh hơn (<code>pace = 0.6</code>) để đuổi kịp. Lượt có <code>phase</code> khác Playing thì báo <code>Finished</code>.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> FIFO, lấy ra là xong việc (diễn một lần là đủ), thêm/lấy O(1).<br><b>Khớp nhu cầu:</b> lượt phải diễn đúng thứ tự đã chạm; sự kiện của mỗi lượt được giữ trong <code>Turn</code> nên không cần đọc lại sau khi diễn.</div>
+          <div class="k not">Không chọn</div><div>Khóa chạm tới khi diễn xong (thiết kế cũ "diễn xong mới nhận cú chạm tiếp"): chơi chậm, khó chịu khi xe chạy dài. <code>List</code>: phải tự xóa đầu danh sách.</div>
+        </div>
+      </div>
+      <div class="ds">
+        <h3>HashSet&lt;Car&gt; eyes <span class="tag" style="background:var(--ink)">tập, chụp mỗi lượt</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> ảnh chụp <b>các xe có mắt</b> ngay sau một lượt (<code>EyeSnapshot()</code> quét bãi, gọi <code>HasEyes</code>).</div>
+        <div class="vis"><div class="cb">Turn#4.eyes = { #5, #6, #3 }
+diễn xong lượt #4 → board.ApplyEyes(eyes): bật mắt #3</div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Khi diễn xong một lượt mới bật/tắt mắt xe theo đúng lúc đó, không theo trạng thái lõi (có thể đã đi trước vài lượt).</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> <code>Contains</code> O(1), không trùng.<br><b>Khớp nhu cầu:</b> phần hình hỏi từng xe "có mắt không?"; lõi đã đi tiếp nên phải chụp lại tại thời điểm của lượt.</div>
+          <div class="k not">Không chọn</div><div>Hỏi thẳng <code>Session.HasEyes</code> lúc diễn: sai khi còn lượt chờ, vì lõi đã ở lượt sau.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="obj" id="boardview" style="--c:var(--view)">
-    <h2><code>BoardView</code> <span class="s">· phần hình của bãi</span></h2>
+    <h2><code>BoardView</code> · <code>TrayView</code> <span class="s">· phần hình của bãi và khay</span></h2>
     <div class="head">
       <div class="pic"><div class="t">TRONG GAME</div>
         <div class="row"><div class="car big R e">#0</div><div class="box big">?</div><div class="car big R e" style="outline:3px solid var(--hi)">#2</div><div class="tun big">◀1</div><div class="car big G e">#4</div></div>
         <div class="mute" style="font-size:12px">xe #1 còn trong hộp, xe #3 còn trong hầm</div>
       </div>
-      <div class="what">Vẽ bãi, nhận sự kiện từ GameSession và cho đúng hình xe chạy.
-        <div class="list"><span>CarView[] views</span></div>
+      <div class="what">Vẽ bãi, khay; nhận sự kiện và cho đúng hình chạy. Mọi tra cứu hình đều theo khóa lấy thẳng từ sự kiện.
+        <div class="list"><span>Dictionary&lt;Car, CarView&gt; cars</span><span>Dictionary&lt;(int,int), RectTransform&gt; boxes</span><span>Dictionary&lt;int, TunnelSign&gt; tunnels</span><span>List&lt;CarView&gt; (TrayView)</span></div>
       </div>
     </div>
     <div class="dsg">
       <div class="ds">
-        <h3>CarView[] views <span class="tag" style="background:var(--ink)">mảng theo id</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> hình của từng xe trên màn hình; ô thứ <code>id</code> là hình của xe <code>#id</code>.</div>
+        <h3>Dictionary&lt;Car, CarView&gt; cars <span class="tag" style="background:var(--ink)">bảng băm, khóa là xe</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> hình của từng xe <b>đang có trên bãi</b>. Xe trong hộp, trong hầm chưa có mục; xe rời bãi thì bị gỡ khỏi bảng.</div>
         <div class="vis">
-          <div class="cb">CarToTray(<b>#2</b>)</div><span class="arrow-b">→ views[2] →</span>
-          <table class="mp"><tr><th>id</th><th>CarView</th></tr><tr><td>0</td><td>hình xe đỏ</td></tr><tr><td>1</td><td style="color:var(--mute)">null (trong hộp)</td></tr><tr><td class="h">2</td><td class="h">hình xe đỏ</td></tr><tr><td>3</td><td style="color:var(--mute)">null (trong hầm)</td></tr><tr><td>4</td><td>hình xe xanh</td></tr></table>
+          <div class="cb">CarToTray(<b>Car#2</b>)</div><span class="arrow-b">→ cars[Car#2] →</span>
+          <table class="mp"><tr><th>khóa Car</th><th>CarView</th></tr><tr><td>#0</td><td>hình xe đỏ</td></tr><tr><td class="h">#2</td><td class="h">hình xe đỏ → gỡ ra, chạy</td></tr><tr><td>#4</td><td>hình xe xanh</td></tr><tr><td style="color:var(--mute)">#1, #3</td><td style="color:var(--mute)">chưa có (hộp, hầm)</td></tr></table>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Nhận sự kiện có id thì lấy <code>views[id]</code> cho chạy. Hộp mở, hầm nhả xe thì điền hình vào ô đang <code>null</code>.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> truy cập theo chỉ số O(1), không phải băm; kích thước cố định; chỉ số liên tục từ 0.<br><b>Khớp nhu cầu:</b> id là số liên tục 0..n−1, số xe biết ngay lúc đọc màn, nên mảng tạo một lần, không co giãn.</div>
-          <div class="k not">Không chọn</div><div><code>Dictionary&lt;int, CarView&gt;</code>: bảng băm chỉ lợi khi khóa thưa; ở đây khóa liên tục. Cho <code>Car</code> giữ hình: lõi phụ thuộc Unity, bot và test không chạy thuần C# được.</div>
+          <div class="k fn">Chức năng</div><div><code>TryGetValue(xe)</code> lấy hình rồi <code>Remove</code> khi xe rời bãi. <code>BoxOpened</code>, <code>TunnelReleased</code> thì tạo hình mới và thêm <code>cars[xe] = view</code>.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> tra, thêm, gỡ O(1) trung bình; khóa là tham chiếu nên không cần id.<br><b>Khớp nhu cầu:</b> sự kiện mang sẵn đối tượng <code>Car</code>; bảng chỉ chứa xe đang hiện, gỡ đi là hết, không để lại ô <code>null</code>.</div>
+          <div class="k not">Không chọn</div><div><code>CarView[]</code> theo id (thiết kế cũ): nhanh hơn chút nhưng có ô <code>null</code> cho xe trong hộp/hầm và xe đã đi. Cho <code>Car</code> giữ hình: lõi phụ thuộc Unity, bot và test không chạy thuần C# được.</div>
+        </div>
+      </div>
+      <div class="ds">
+        <h3>boxes · tunnels <span class="tag" style="background:var(--ink)">bảng băm theo ô / theo index</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> <code>boxes[(hàng,cột)]</code> = hình hộp tại ô đó; <code>tunnels[index]</code> = <code>TunnelSign { rect, count, remaining }</code> (hình hầm và số in trên hầm).</div>
+        <div class="vis"><div class="cb">BoxOpened((2,1), #7)  → boxes[(2,1)] : xóa hình hộp, thêm cars[#7]
+TunnelReleased(hầm 0, #15) → tunnels[0].remaining−−, cập nhật số</div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Sự kiện chỉ cho tọa độ ô hộp và <code>tunnel.index</code>; hai bảng này tìm đúng hình cần đổi.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> tra O(1) theo đúng khóa mà sự kiện mang.<br><b>Khớp nhu cầu:</b> ít hộp, ít hầm, khóa thưa trên bãi (bảng băm hợp hơn mảng cỡ cả bãi).</div>
+          <div class="k not">Không chọn</div><div>Mảng 2 chiều cỡ bãi cho hộp: đa số ô rỗng.</div>
+        </div>
+      </div>
+      <div class="ds">
+        <h3>TrayView: List&lt;CarView&gt; cars + Image[] slots <span class="tag" style="background:var(--ink)">danh sách theo khay</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> hình các xe đang đứng trong khay, cùng thứ tự với <code>Tray.cars</code>; <code>slots</code> là các ô nền cố định.</div>
+        <div class="vis"><div class="cb">CarToTray(…, slot = 2) → cars.Insert(2, view)
+TripleCleared → gỡ 3 hình liền nhau, dồn trái</div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Chèn hình đúng ô <code>slotIndex</code>, xóa bộ 3, dồn các hình còn lại; báo động khi khay sắp đầy.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> cùng kiểu với <code>Tray.cars</code> nên mỗi sự kiện ánh xạ 1-1 (Insert, RemoveRange).<br><b>Khớp nhu cầu:</b> ≤ 7 phần tử, chèn giữa.</div>
+          <div class="k not">Không chọn</div><div>Vẽ lại cả khay từ <code>Tray.Cars</code> mỗi lượt: mất hiệu ứng trượt, và lõi có thể đã đi trước.</div>
         </div>
       </div>
     </div>
@@ -471,108 +561,197 @@ xe #6 ở hàng sát lối ra → path rỗng</div>
   <div class="layer" style="color:var(--tool)">E · CÔNG CỤ EDITOR (chỉ chạy trong Unity Editor)</div>
 
   <section class="obj" id="solver" style="--c:var(--tool)">
-    <h2><code>Solver</code> <span class="s">· máy giải thử, đo đỉnh khay</span></h2>
+    <h2><code>Solver</code> · <code>DifficultyMeter</code> <span class="s">· giải thử, đo đỉnh khay</span></h2>
     <div class="head">
       <div class="pic"><div class="t">LÚC LÀM MÀN</div>
         <div class="row"><div class="cb">lấy A rồi B</div><span class="arr">↘</span></div>
         <div class="row"><div class="bd" style="grid-template-columns:repeat(3,30px)"><div class="c s"></div><div class="c s"></div><div class="c s"><div class="car Y sm"></div></div></div></div>
         <div class="row"><div class="cb">lấy B rồi A</div><span class="arr">↗</span></div>
       </div>
-      <div class="what">Thử mọi thứ tự lấy xe để tìm <b>đỉnh khay thấp nhất</b> của màn. Thử khay 3, 4, … 7 ô; khay nhỏ nhất thắng được là đỉnh. Nhiều thứ tự dẫn tới cùng một trạng thái, nên nhớ các trạng thái đã thua để không giải lại.
-        <div class="list"><span>ulong state (bitmask)</span><span>HashSet&lt;ulong&gt; deadStates</span></div>
+      <div class="what"><code>Solver.Solve(ván)</code>: DFS + quay lui, trả <code>Won / Lost / StateCapReached</code>. <code>DifficultyMeter.TrayPeak</code> gọi Solver với khay 3, 4, … 7 ô; khay nhỏ nhất thắng được là <b>đỉnh khay</b>. Nhiều thứ tự dẫn tới cùng một trạng thái, nên nhớ các trạng thái đã thua để không giải lại.
+        <div class="list"><span>ulong key (bitmask)</span><span>HashSet&lt;ulong&gt; deadStates</span><span>List&lt;int&gt; order</span><span>int maxStates</span></div>
       </div>
     </div>
     <div class="dsg">
       <div class="ds">
-        <h3>ulong state <span class="tag" style="background:var(--ink)">bitmask</span></h3>
+        <h3>ulong key <span class="tag" style="background:var(--ink)">bitmask</span></h3>
         <div class="rep"><b>Biểu diễn:</b> <b>một trạng thái ván</b> = tập xe đã lấy. Bit thứ <code>id</code> = 1 nghĩa là xe đó đã lấy.</div>
         <div class="vis">
           <table class="mp"><tr><th>id</th><td>3</td><td>2</td><td>1</td><td>0</td></tr><tr><th>đã lấy?</th><td>0</td><td>0</td><td class="h">1</td><td class="h">1</td></tr></table>
-          <div class="cb">state = 0b0011 = <b>3</b>
-lấy thêm xe #2:  state |= 1 &lt;&lt; 2  → 0b0111</div>
+          <div class="cb">key = 0b0011 = <b>3</b>
+lấy thêm xe #2:  childKey = key | (1UL &lt;&lt; 2) → 0b0111</div>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Nén cả ván thành một con số để làm khóa nhớ kết quả.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> một tập hợp nằm gọn trong một số; thêm và kiểm tra phần tử bằng phép OR, AND, O(1); so sánh, băm một số rất rẻ.<br><b>Khớp nhu cầu:</b> tập xe đã lấy quyết định cả ván: số xe mỗi màu trong khay = số đã lấy chia 3 lấy dư; hộp mở chưa, hầm nhả mấy xe cũng tính ra từ tập này (hai hầm không chung ô miệng, đã chốt). Nút "Thêm chỗ" và xu không cần vào khóa.</div>
+          <div class="k fn">Chức năng</div><div>Nén cả ván thành một con số để làm khóa nhớ kết quả. Không lưu trong <code>GameSession</code>; được truyền theo lời gọi đệ quy <code>Visit(state, key)</code>.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> một tập hợp nằm gọn trong một số; thêm và kiểm tra phần tử bằng phép OR, AND, O(1); so sánh, băm một số rất rẻ.<br><b>Khớp nhu cầu:</b> tập xe đã lấy quyết định cả ván: số xe mỗi màu trong khay = số đã lấy chia 3 lấy dư; hộp mở chưa, hầm nhả mấy xe cũng tính ra từ tập này (hai hầm không chung ô miệng).</div>
           <div class="k not">Không chọn</div><div>Lưu bản sao cả bãi làm trạng thái: tốn bộ nhớ gấp nhiều lần, so sánh chậm.</div>
-          <div class="k open">Chưa chốt</div><div>Một số <code>ulong</code> (tối đa 64 xe mỗi màn) hay hai số (tối đa 128 xe).</div>
+          <div class="k open">Đã chốt</div><div>Một <code>ulong</code> chỉ chứa 64 xe mỗi màn. B1 (<code>BoardParser.Validate</code>) đã báo lỗi khi tổng xe &gt; <code>BoardParser.MaxCars</code> = 64. Cần nhiều hơn thì đổi sang 2 số (128 xe).</div>
         </div>
       </div>
       <div class="ds">
         <h3>HashSet&lt;ulong&gt; deadStates <span class="tag" style="background:var(--ink)">tập băm</span></h3>
         <div class="rep"><b>Biểu diễn:</b> tập các trạng thái <b>đã thử với khay k ô và thua</b>.</div>
         <div class="vis"><div class="cb">deadStates (k = 4):  { 5, 12, 40 }
-đi đường khác lại tới state 5
-Contains(5) → <b>có</b> → bỏ qua, không giải lại</div></div>
+đi đường khác lại tới khóa 5
+Contains(5) → <b>có</b> → bỏ qua, <b>không Clone</b>, không giải lại</div></div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Với từng k = 3, 4, …, 7: tìm theo chiều sâu xem khay k ô có thắng được không; gặp trạng thái đã thua thì bỏ qua. k đầu tiên thắng được = đỉnh khay; tìm được một cách thắng là dừng. Mỗi k dùng một tập mới.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> tập băm: từ khóa tính ra vị trí, <code>Contains</code> và <code>Add</code> O(1) trung bình, không lưu trùng, chỉ lưu khóa.<br><b>Khớp nhu cầu:</b> chỉ cần biết "trạng thái này đã thua chưa", không cần kèm con số. Khóa thưa (chỉ gặp một phần nhỏ trong 2<sup>n</sup> trạng thái) nên không dùng mảng đánh dấu.</div>
-          <div class="k not">Không chọn</div><div><code>Dictionary&lt;ulong,int&gt;</code> (giải một lần, nhớ đỉnh nhỏ nhất từ mỗi trạng thái): phải đi hết mọi trạng thái mới biết chắc nhỏ nhất, không dừng sớm được; lưu thêm số thừa. <code>List</code>: mỗi lần hỏi phải duyệt hết. <code>bool[]</code>: 2<sup>64</sup> ô, không tạo nổi.</div>
-          <div class="k open">Chưa chốt</div><div>Trần số trạng thái (vượt trần → "không kết luận được") và giới hạn số xe mỗi màn: chốt sau khi đo trên bãi thật. Định nghĩa đã chốt: đỉnh khay = số ô khay ít nhất để thắng = số xe nhiều nhất từng có trong khay, tính cả lúc xe vừa vào chưa xóa bộ 3.</div>
+          <div class="k fn">Chức năng</div><div>Trong <code>Visit</code>: với mỗi xe có mắt, tính khóa con, tra tập <b>trước</b> khi Clone ván. Nhánh con thua thì <code>Add</code>. Mỗi lần <code>Solve</code> (mỗi k) xóa tập (<code>Clear()</code>), dùng lại cùng đối tượng.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> tập băm: <code>Contains</code> và <code>Add</code> O(1) trung bình, không lưu trùng, chỉ lưu khóa.<br><b>Khớp nhu cầu:</b> chỉ cần biết "trạng thái này đã thua chưa". Khóa thưa (chỉ gặp một phần nhỏ trong 2<sup>n</sup> trạng thái) nên không dùng mảng đánh dấu.</div>
+          <div class="k not">Không chọn</div><div><code>Dictionary&lt;ulong,int&gt;</code> (giải một lần, nhớ đỉnh nhỏ nhất từ mỗi trạng thái): phải đi hết mọi trạng thái, không dừng sớm được. <code>List</code>: mỗi lần hỏi phải duyệt hết. <code>bool[]</code>: 2<sup>64</sup> ô, không tạo nổi.</div>
+        </div>
+      </div>
+      <div class="ds">
+        <h3>List&lt;int&gt; order + int maxStates <span class="tag" style="background:var(--ink)">ngăn xếp nước đi + trần</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> <code>order</code> = dãy id xe trên nhánh đang thử (thêm khi đi xuống, bỏ phần tử cuối khi quay lui). <code>maxStates</code> = số trạng thái tối đa được mở (mặc định 1 000 000).</div>
+        <div class="vis"><div class="cb">order: [3, 0, 5]  thử #2 → [3, 0, 5, <b>2</b>]
+thua → RemoveAt(cuối) → [3, 0, 5]
+thắng → winningOrder = order.ToArray()
+statesExpanded ≥ maxStates → <b>StateCapReached</b></div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Trả về một cách thắng (<code>SolveResult.winningOrder</code>) để kiểm tra, và chặn Solver chạy mãi trên bãi lớn. <code>TrayPeakResult</code> gom <code>peak</code>, <code>capReached</code>, tổng số trạng thái đã mở.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> thêm/bỏ ở cuối O(1); cùng nhịp với đệ quy.<br><b>Khớp nhu cầu:</b> vượt trần thì báo "không kết luận được" thay vì treo Editor.</div>
+          <div class="k open">Chưa chốt</div><div>Con số trần 1 000 000 là mặc định trong code, chưa đo trên bãi thật để chốt.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="obj" id="bot" style="--c:var(--tool)">
+    <h2><code>Bot</code> · <code>WinRateMeter</code> <span class="s">· đo tỉ lệ thắng</span></h2>
+    <div class="head">
+      <div class="pic"><div class="t">LÚC LÀM MÀN</div>
+        <div class="cb">1000 ván × bot trộn 70/20/10
+thắng 620 → winRate = <b>0.62</b></div>
+      </div>
+      <div class="what">Bot chơi tới (không Clone, <code>recordEvents = false</code>) cho tới khi thắng, thua hoặc hết xe có mắt. Mỗi lượt tung xác suất chọn kiểu: tham (ưu tiên xe làm đủ bộ 3 rồi xe làm thành cặp), thận trọng (chỉ ưu tiên cặp khi khay còn ≤ 3 chỗ), ngẫu nhiên.
+        <div class="list"><span>BotProfile (struct)</span><span>List&lt;Car&gt; movable, best</span><span>System.Random(seed + i)</span></div>
+      </div>
+    </div>
+    <div class="dsg">
+      <div class="ds">
+        <h3>BotProfile <span class="tag" style="background:var(--ink)">readonly struct</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> tỉ trọng ba kiểu chơi và ngưỡng "khay sắp đầy".</div>
+        <div class="vis"><table class="mp"><tr><th>hồ sơ</th><th>greedy</th><th>cautious</th><th>random</th><th>nearFullSlots</th></tr><tr><td class="h">Mixed</td><td>0.7</td><td>0.2</td><td>0.1</td><td>3</td></tr><tr><td>Random</td><td>0</td><td>0</td><td>1</td><td>3</td></tr></table></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Truyền vào <code>Bot</code> và <code>WinRateMeter.WinRate</code>. ColorAssigner luôn đo bằng <code>Mixed</code>.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> struct chỉ đọc, vài số, sao chép rẻ; hai hồ sơ dựng sẵn là <code>static readonly</code>.<br><b>Khớp nhu cầu:</b> đổi kiểu bot mà không sửa code bot.</div>
+          <div class="k not">Không chọn</div><div>Mỗi kiểu bot một lớp: ba lớp gần giống nhau, khó trộn tỉ lệ.</div>
+        </div>
+      </div>
+      <div class="ds">
+        <h3>List&lt;Car&gt; movable, best <span class="tag" style="background:var(--ink)">danh sách dùng lại</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> <code>movable</code> = xe có mắt lượt này; <code>best</code> = các xe cùng hạng tốt nhất (hạng 0: khay đã có 2 xe cùng màu, 1: có 1, 2: còn lại).</div>
+        <div class="vis"><div class="cb">movable = [#3 R, #5 G, #6 Y]   khay: R R G
+hạng:      #3→0     #5→1     #6→2
+best = [#3] → chọn #3 (rng nếu nhiều xe)</div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Gom ứng viên rồi chọn ngẫu nhiên trong nhóm tốt nhất, để bot không luôn đi cùng một nước.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> tạo một lần trong Bot, mỗi lượt <code>Clear()</code> rồi dùng lại: không sinh rác.<br><b>Khớp nhu cầu:</b> đo 1000 ván × 200 seed mỗi màn.</div>
+          <div class="k not">Không chọn</div><div>Tạo list mới mỗi lượt: hàng triệu lần cấp phát khi đo.</div>
         </div>
       </div>
     </div>
   </section>
 
   <section class="obj" id="color" style="--c:var(--tool)">
-    <h2><code>ColorAssigner</code> <span class="s">· tô màu (Bot dùng cùng kiểu số ngẫu nhiên)</span></h2>
+    <h2><code>ColorAssigner</code> <span class="s">· tô màu, chọn seed</span></h2>
     <div class="head">
       <div class="pic"><div class="t">LÚC LÀM MÀN</div>
         <div class="bd" style="grid-template-columns:repeat(3,36px)"><div class="c">C</div><div class="c">C</div><div class="c">C</div><div class="c">C</div><div class="c">C</div><div class="c">C</div></div>
         <div class="mute" style="font-size:12px">bãi mới vẽ: 6 ô xe chưa có màu</div>
       </div>
-      <div class="what">Gán màu cho các ô xe, thử rất nhiều cách tô, ghim cách tô có số đo trúng mục tiêu.
-        <div class="list"><span>List&lt;CarColor&gt; colors</span><span>System.Random(seed)</span></div>
+      <div class="what"><code>Assign(grid, tunnels, số màu, seed)</code> tô một cách. <code>Search</code> thử seed 0..199: đo đỉnh khay, cách nào thắng được với khay 7 thì đo tỉ lệ thắng, giữ seed có tỉ lệ <b>gần mục tiêu nhất</b>.
+        <div class="list"><span>char[] pool</span><span>System.Random(seed)</span><span>ColorAssignment / ColorTrial</span></div>
       </div>
     </div>
     <div class="dsg">
       <div class="ds">
-        <h3>List&lt;CarColor&gt; colors <span class="tag" style="background:var(--ink)">danh sách</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> <b>túi màu</b> sẽ chia cho các ô xe (mỗi màu bội số 3).</div>
+        <h3>char[] pool <span class="tag" style="background:var(--ink)">mảng ký tự màu</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> <b>túi màu</b>, mỗi phần tử là ký tự màu (<code>R G B …</code>), dài đúng bằng số xe.</div>
         <div class="vis">
           <div class="row"><span class="cb">trước xáo</span><span class="sw R"></span><span class="sw R"></span><span class="sw R"></span><span class="sw G"></span><span class="sw G"></span><span class="sw G"></span></div>
           <div class="row"><span class="cb">sau xáo  </span><span class="sw G"></span><span class="sw R"></span><span class="sw G"></span><span class="sw R"></span><span class="sw R"></span><span class="sw G"></span></div>
-          <div class="cap">Xáo bằng Fisher–Yates, rồi gán lần lượt vào các ô xe</div>
+          <div class="cap">Chia đều theo bộ 3, bộ dư cho các màu đầu (18 xe, 4 màu → 6, 6, 3, 3). Xáo Fisher–Yates, rồi phát lần lượt: ô xe/hộp theo hàng, xe hầm sau cùng.</div>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Chứa đủ màu, xáo tại chỗ, phát lần lượt cho từng ô xe.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> truy cập và hoán đổi theo chỉ số O(1), nên Fisher–Yates xáo tại chỗ trong O(n), mọi hoán vị có khả năng như nhau.<br><b>Khớp nhu cầu:</b> cần tô màu ngẫu nhiên công bằng, rất nhiều lần cho mỗi bãi.</div>
-          <div class="k not">Không chọn</div><div>Chọn màu ngẫu nhiên cho từng ô: không bảo đảm mỗi màu đúng bội số 3.</div>
+          <div class="k fn">Chức năng</div><div>Chứa đủ màu, xáo tại chỗ, phát thẳng thành chuỗi <code>colors[]</code> và <code>TunnelData.colors</code> (đúng định dạng của <code>LevelData</code>).</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> hoán đổi theo chỉ số O(1), Fisher–Yates O(n), mọi hoán vị như nhau; <code>new string(pool, start, len)</code> cắt ra chuỗi hầm không cần vòng lặp.<br><b>Khớp nhu cầu:</b> đầu ra là chuỗi ký tự nên giữ ký tự luôn, khỏi đổi enum → ký tự.</div>
+          <div class="k not">Không chọn</div><div><code>List&lt;CarColor&gt;</code> (thiết kế cũ): phải đổi sang ký tự lúc ghi. Chọn màu ngẫu nhiên cho từng ô: không bảo đảm mỗi màu bội số 3.</div>
         </div>
       </div>
       <div class="ds">
         <h3>System.Random(seed) <span class="tag" style="background:var(--ink)">bộ sinh số tất định</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> <b>mã của một cách tô</b>: cùng seed là cùng cách tô.</div>
+        <div class="rep"><b>Biểu diễn:</b> <b>mã của một cách tô</b>: cùng seed là cùng cách tô. Bot cũng dùng: ván thứ i của một lần đo dùng <code>seed + i</code>.</div>
         <div class="vis">
           <div class="row"><span class="cb">seed 42</span><span class="sw G"></span><span class="sw R"></span><span class="sw G"></span><span class="sw R"></span><span class="sw R"></span><span class="sw G"></span></div>
           <div class="row"><span class="cb">seed 42</span><span class="sw G"></span><span class="sw R"></span><span class="sw G"></span><span class="sw R"></span><span class="sw R"></span><span class="sw G"></span><span class="arr">giống hệt</span></div>
         </div>
         <div class="rows">
           <div class="k fn">Chức năng</div><div>Cấp số ngẫu nhiên cho việc xáo và cho bot chọn xe.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> sinh số giả ngẫu nhiên <b>tất định</b>: cùng seed thì cùng dãy số; mỗi đối tượng có bộ sinh riêng.<br><b>Khớp nhu cầu:</b> ghim được cách tô đã đo chỉ bằng một số; test kiểm được "cùng seed → cùng kết quả".</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> sinh số giả ngẫu nhiên <b>tất định</b>: cùng seed thì cùng dãy số; mỗi đối tượng có bộ sinh riêng.<br><b>Khớp nhu cầu:</b> ghim được cách tô đã đo chỉ bằng một số; đo lại cho đúng con số cũ; test kiểm được "cùng seed → cùng kết quả".</div>
           <div class="k not">Không chọn</div><div><code>UnityEngine.Random</code>: dùng chung cho cả game nên khó ghim, cần Unity đang chạy.</div>
+        </div>
+      </div>
+      <div class="ds">
+        <h3>ColorAssignment · ColorTrial · ColorSearchResult <span class="tag" style="background:var(--ink)">kết quả</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> <code>ColorAssignment { seed, colors[], tunnels[] }</code> = một cách tô; <code>ColorTrial { seed, peak, winRate }</code> = số đo của một seed (<code>winRate = NaN</code> khi đỉnh &gt; 7); <code>ColorSearchResult { best, bestTrial, trials }</code>.</div>
+        <div class="vis"><table class="mp"><tr><th>seed</th><th>peak</th><th>winRate</th></tr><tr><td>0</td><td>5</td><td>0.91</td></tr><tr><td>1</td><td>−1</td><td style="color:var(--mute)">NaN (bỏ)</td></tr><tr><td class="h">2</td><td class="h">6</td><td class="h">0.71 ← gần 0.70 nhất</td></tr></table></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Difficulty Tuner hiện bảng <code>trials</code>, cho người chọn seed khác; <code>Winnable</code> đếm số seed đo được.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> <code>ColorTrial</code> là struct chỉ đọc, 200 phần tử nhẹ.<br><b>Khớp nhu cầu:</b> giữ cả bảng để người xem, không chỉ seed thắng.</div>
+          <div class="k not">Không chọn</div><div>Chỉ trả seed tốt nhất: người không so được, không chọn tay được.</div>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="layer" style="color:var(--data)">B · DỮ LIỆU (ScriptableObject, đã chốt ở bước Dữ liệu màn)</div>
-
-  <section class="obj" id="level" style="--c:var(--data)">
-    <h2><code>LevelData</code> · <code>LevelLadder</code></h2>
+  <section class="obj" id="painter" style="--c:var(--tool)">
+    <h2><code>LevelPainter</code> <span class="s">· vẽ hình bãi (cửa sổ 2 Level Painter)</span></h2>
     <div class="head">
-      <div class="pic"><div class="t">TRONG INSPECTOR</div>
-        <div class="cb">grid:   "#CC#"  "C?C&lt;"  "C..."
-colors: "#RG#"  "YBR&lt;"  "G..."</div>
+      <div class="pic"><div class="t">TRONG EDITOR</div>
+        <div class="cb">bút "Hầm ◀, 3 xe" tô (1,3)
+grid[1]: "C?C." → "C?C<b>&lt;</b>"
+tunnels += (1,3,"<b>---</b>")</div>
       </div>
-      <div class="what">Màn chơi do người vẽ bằng chữ, và thang 5 màn. (<code>GameConfig</code> chỉ gồm vài số: khay 7, xu, mạng.)
-        <div class="list"><span>string[] grid, colors</span><span>List&lt;LevelSlot&gt;</span></div>
+      <div class="what">Các phép sửa thuần (không Unity): mỗi phép <b>trả mảng mới</b>, không sửa mảng cũ, nên cửa sổ giữ được hoàn tác. Màu xe hầm thành ký tự chờ <code>'-'</code>, phải tô lại bằng ColorAssigner.
+        <div class="list"><span>string[] grid → string[] mới</span><span>TunnelData[] (sắp theo hàng, cột)</span></div>
       </div>
     </div>
     <div class="dsg">
       <div class="ds">
-        <h3>string[] grid, colors <span class="tag" style="background:var(--ink)">mảng chuỗi</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> bãi vẽ bằng chữ, <b>mỗi chuỗi là một hàng</b>; lưới thứ hai là màu do máy ghi.</div>
+        <h3>string[] grid + TunnelData[] tunnels <span class="tag" style="background:var(--ink)">bản sao mỗi lần sửa</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> đúng định dạng của <code>LevelData</code>: <code>Paint</code>, <code>Resize</code> (tối đa 12×12, ô mới là tường), <code>Mirror</code> (lật ngang, đổi <code>&lt;</code>↔<code>&gt;</code>), <code>Uncolor</code>.</div>
+        <div class="vis"><div class="cb">Paint(grid, tunnels, r, c, bút) → (grid mới, tunnels mới)
+ô đó có hầm cũ → bỏ TunnelData cũ
+bút là hầm      → thêm TunnelData(r, c, "---")
+tunnels luôn OrderBy(row).ThenBy(col)</div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Cửa sổ gọi các hàm này khi kéo chuột, rồi chạy B1 (<code>BoardParser.Validate</code>) để viền đỏ ô lỗi. <code>IsColored</code> cho biết màn đã tô đủ chưa.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> chuỗi là bất biến; trả bản mới thì hàm không có tác dụng phụ, test được bằng EditMode test thuần.<br><b>Khớp nhu cầu:</b> dùng lại thẳng định dạng của <code>LevelData</code>, không cần cấu trúc trung gian; sắp hầm cố định để file màn không đổi lung tung khi lưu.</div>
+          <div class="k not">Không chọn</div><div>Sửa thẳng <code>Cell[,]</code> rồi ghi ngược ra chuỗi: hai định dạng phải đồng bộ. Giữ màu cũ sau khi sửa hình: màu không còn khớp số xe.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="layer" style="color:var(--data)">B · DỮ LIỆU (ScriptableObject)</div>
+
+  <section class="obj" id="level" style="--c:var(--data)">
+    <h2><code>LevelData</code> · <code>LevelLadder</code> · <code>GameConfig</code></h2>
+    <div class="head">
+      <div class="pic"><div class="t">TRONG INSPECTOR</div>
+        <div class="cb">grid:    "#CC#"  "C?C&lt;"  "C..."
+colors:  "#RG#"  "YBR&lt;"  "G..."
+tunnels: { row 1, col 3, colors "BGR" }</div>
+      </div>
+      <div class="what">Màn chơi vẽ bằng chữ; thang màn ghi thứ tự và mục tiêu; <code>GameConfig</code> giữ các con số game. Game, Solver, test đều đưa chuỗi cho <code>BoardParser.Parse</code> để dựng <code>GameSession</code>.
+        <div class="list"><span>string[] grid, colors</span><span>TunnelData[] tunnels</span><span>List&lt;LadderEntry&gt; entries</span><span>GameConfig (số)</span></div>
+      </div>
+    </div>
+    <div class="dsg">
+      <div class="ds">
+        <h3>string[] grid, colors + TunnelData[] tunnels <span class="tag" style="background:var(--ink)">mảng chuỗi</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> bãi vẽ bằng chữ, <b>mỗi chuỗi là một hàng</b>; <code>colors</code> cùng cỡ, do máy ghi. Xe trong hầm ở <code>TunnelData { row, col, colors }</code>, ký tự đầu ra trước.</div>
         <div class="vis">
           <div class="cb">"#CC#"
 "C?C&lt;"
@@ -584,34 +763,50 @@ colors: "#RG#"  "YBR&lt;"  "G..."</div>
           </div>
         </div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Lưu bãi để người vẽ, sửa trong Inspector. Lúc vào màn đọc một lần thành <code>Board.cells</code>. Màu xe trong hầm lưu riêng ở <code>TunnelData[] tunnels</code> (<code>row, col, colors</code>; ký tự đầu là xe ra trước), ghép theo tọa độ (đã chốt 17/12).</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> Unity <b>tuần tự hóa</b> được <code>string[]</code> và <code>List</code>, còn mảng 2 chiều thì không; ký tự lấy bằng <code>grid[r][c]</code>.<br><b>Khớp nhu cầu:</b> vẽ bằng chữ là nhìn ra hình bãi; đổi sang <code>Cell[,]</code> trực tiếp.</div>
+          <div class="k fn">Chức năng</div><div>Lưu bãi để vẽ bằng Level Painter hoặc gõ tay trong Inspector. <code>Validate()</code> chạy B1; <code>CreateSession(khay)</code> dựng ván; <code>CarCount</code> đếm xe.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> Unity <b>tuần tự hóa</b> được <code>string[]</code> và mảng lớp <code>[Serializable]</code>, còn mảng 2 chiều thì không; ký tự lấy bằng <code>grid[r][c]</code>.<br><b>Khớp nhu cầu:</b> vẽ bằng chữ là nhìn ra hình bãi; lõi luật chỉ nhận chuỗi thuần nên test gõ tay được.</div>
           <div class="k not">Không chọn</div><div><code>Cell[,]</code> trong ScriptableObject: Unity không lưu được. File JSON riêng: không sửa được trong Inspector.</div>
         </div>
       </div>
       <div class="ds">
-        <h3>List&lt;LevelSlot&gt; <span class="tag" style="background:var(--ink)">danh sách có thứ tự</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> thang màn: ô 1 = màn 1, mỗi ô ghi mục tiêu và trỏ tới bãi.</div>
-        <div class="vis"><table class="mp"><tr><th>chỉ số</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>màn</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>số màu</th><td>3</td><td>4</td><td>4</td><td>5</td><td>6</td></tr></table></div>
+        <h3>List&lt;LadderEntry&gt; entries <span class="tag" style="background:var(--ink)">danh sách có thứ tự</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> thang màn: phần tử 0 = màn 1. Mỗi <code>LadderEntry { level, colorCount, winRate }</code> trỏ tới một <code>LevelData</code> và ghi mục tiêu (số màu, tỉ lệ thắng 0..1).</div>
+        <div class="vis"><table class="mp"><tr><th>chỉ số</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>colorCount</th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>winRate</th><td>1</td><td>0.95</td><td>0.9</td><td>0.85</td><td>0.62</td><td>0.3</td></tr></table>
+          <div class="cap">Giá trị lấy từ <code>LevelLadder.asset</code> hiện tại (6 mục).</div></div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Game lấy màn thứ i; thêm màn 6 chỉ cần thêm một ô.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> dãy có thứ tự, truy cập theo chỉ số O(1), Unity lưu được, kéo thả trong Inspector.<br><b>Khớp nhu cầu:</b> màn chơi theo thứ tự 1, 2, 3…; đã chốt "thêm màn không sửa code".</div>
+          <div class="k fn">Chức năng</div><div>Game lấy màn thứ i (<code>ladder[i]</code>). Cửa sổ <code>1 Ladder</code> đổi thứ tự, thêm/bỏ màn, đo tất cả; Difficulty Tuner ghi mục tiêu vào đây. Nạp bằng <code>Resources.Load</code>.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> dãy có thứ tự, truy cập theo chỉ số O(1), Unity lưu được, kéo thả trong Inspector.<br><b>Khớp nhu cầu:</b> màn chơi theo thứ tự; "thêm màn không sửa code". Mục tiêu nằm ở thang (không ở <code>LevelData</code>) để cùng một bãi đặt vào chỗ khác được.</div>
           <div class="k not">Không chọn</div><div>Mỗi màn một file tách rời, tìm theo tên: dễ sai thứ tự, phải sửa code khi thêm màn.</div>
+        </div>
+      </div>
+      <div class="ds">
+        <h3>GameConfig <span class="tag" style="background:var(--ink)">vài số nguyên</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> các con số game, giá trị do <code>LUAT_CHOI.md</code> quy định.</div>
+        <div class="vis"><div class="cb">trayCapacity     = <b>7</b>
+maxLives         = <b>5</b>
+lifeRegenSeconds = <b>60</b>
+startCoins       = <b>100</b>
+winCoins         = <b>50</b>
+loseCoins        = <b>20</b></div></div>
+        <div class="rows">
+          <div class="k fn">Chức năng</div><div>Game đọc số ô khay khi gọi <code>CreateSession</code>; phần tiến trình đọc mạng, xu.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> trường số thuần, sửa trong Inspector không cần build lại code.<br><b>Khớp nhu cầu:</b> chỉnh cân bằng mà không đụng code.</div>
+          <div class="k not">Không chọn</div><div>Hằng số trong code: đổi một con số phải sửa và biên dịch lại.</div>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="layer" style="color:var(--prog)">C · TIẾN TRÌNH</div>
+  <div class="layer" style="color:var(--prog)">C · TIẾN TRÌNH (thiết kế, chưa có trong code)</div>
 
   <section class="obj" id="progress" style="--c:var(--prog)">
-    <h2><code>PlayerProgress</code> <span class="s">· xu, mạng, màn đã mở</span></h2>
+    <h2><code>PlayerProgress</code> <span class="s">· xu, mạng, màn đã mở</span> <span class="tag" style="background:#9ca3af">chưa làm</span></h2>
     <div class="head">
       <div class="pic"><div class="t">TRONG GAME</div>
         <div class="row"><span class="heart">♥♥♥♡♡</span><span style="margin-left:10px"><span class="coin"></span> <b>270</b></span></div>
         <div class="row"><span class="tag" style="background:var(--ok)">Màn 1 ✓</span><span class="tag" style="background:var(--ok)">Màn 2 ✓</span><span class="tag" style="background:var(--hi)">Màn 3</span><span class="tag" style="background:#9ca3af">Màn 4 🔒</span></div>
       </div>
-      <div class="what">Những gì còn lại giữa các lần mở game. Lưu bằng <code>SaveSystem</code>, lấy giờ qua <code>IClock</code>.
+      <div class="what">Những gì còn lại giữa các lần mở game. Dự kiến lưu bằng <code>SaveSystem</code>, lấy giờ qua <code>IClock</code>. Hiện code chưa có lớp nào của khối C; con số lấy từ <code>GameConfig</code>.
         <div class="list"><span>int coins, lives, highestUnlocked</span><span>long lastLifeTicks</span></div>
       </div>
     </div>
@@ -632,14 +827,15 @@ highestUnlocked = <b>3</b>
       <div class="ds">
         <h3>long lastLifeTicks <span class="tag" style="background:var(--ink)">mốc thời gian</span></h3>
         <div class="rep"><b>Biểu diễn:</b> thời điểm bắt đầu tính hồi mạng.</div>
-        <div class="vis"><div class="cb">lastLifeTicks = <b>10:00</b>
+        <div class="vis"><div class="cb">lastLifeTicks = <b>10:00</b>   (lifeRegenSeconds = 60)
 mở game lúc 10:02:
-hồi   = (10:02 − 10:00) / 1 phút = <b>2</b>
-lives = min(3 + 2, 5) = <b>5</b></div></div>
+hồi   = (10:02 − 10:00) / 60 giây = <b>2</b>
+lives = min(3 + 2, maxLives 5) = <b>5</b></div></div>
         <div class="rows">
           <div class="k fn">Chức năng</div><div>Khi mở game, tính lại số mạng đã hồi trong lúc tắt game.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> thời điểm lưu thành một số, lấy hiệu hai số ra khoảng thời gian đã trôi qua.<br><b>Khớp nhu cầu:</b> tắt game vẫn hồi mạng đúng; lấy giờ qua <code>IClock</code> nên test giả được giờ, không phải chờ.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> thời điểm lưu thành một số, lấy hiệu hai số ra khoảng thời gian đã trôi qua.<br><b>Khớp nhu cầu:</b> tắt game vẫn hồi mạng đúng; lấy giờ qua <code>IClock</code> nên test giả được giờ.</div>
           <div class="k not">Không chọn</div><div>Đồng hồ đếm ngược chạy trong game: đóng game là mất.</div>
+          <div class="k open">Chưa chốt</div><div>Khi cộng mạng phải dời mốc thời gian để giữ phần lẻ.</div>
         </div>
       </div>
     </div>

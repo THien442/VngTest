@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db21aa5bba3640019fa3ba85df6fe74c, type: 3}
+  m_Name: OriginalLadder
+  m_EditorClassIdentifier: 
+  entries:
+  - level: {fileID: 11400000, guid: 85c844947f2df874ca302e073ea18ca5, type: 2}
+    colorCount: 3
+    winRate: 1
+  - level: {fileID: 11400000, guid: addbd5027ab76be49b2330770de62156, type: 2}
+    colorCount: 3
+    winRate: 1
+  - level: {fileID: 11400000, guid: 9ca4a3b9a34c86843a63552a8b638aa6, type: 2}
+    colorCount: 3
+    winRate: 1
+  - level: {fileID: 11400000, guid: ab8e10bc6026a5b4fb5a891e7a3af97e, type: 2}
+    colorCount: 6
+    winRate: 0.97
+  - level: {fileID: 11400000, guid: fba89d441634d78469f86d9bca82a35c, type: 2}
+    colorCount: 6
+    winRate: 0.62

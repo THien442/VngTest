@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: Level02
   m_EditorClassIdentifier: 
   grid:
-  - '#CCCC#'
-  - '#CCCC#'
-  - '#C..C#'
-  - '#C..C#'
+  - CC#CC
+  - CCCCC
+  - CCCCC
+  - CCCCC
+  - CCCCC
   colors:
-  - .YRBY.
-  - .GBYR.
-  - .B..G.
-  - .G..R.
+  - RB.RR
+  - RGBGR
+  - GRBRG
+  - BGRBG
+  - RGGBG
   tunnels: []

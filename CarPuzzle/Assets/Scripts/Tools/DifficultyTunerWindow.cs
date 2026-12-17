@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace CarMatch.Tools
 {
-    public sealed class ColoringTunerWindow : EditorWindow
+    public sealed class DifficultyTunerWindow : EditorWindow
     {
         private const float ListWidth = 330f;
         private const float ChartWidth = 340f;
@@ -27,6 +27,8 @@ namespace CarMatch.Tools
         private static readonly Color Selected = new Color(0.24f, 0.49f, 0.91f, 0.35f);
 
         private LevelLadder ladder;
+        [SerializeField] private string ladderPath;
+        private readonly Dictionary<int, (int peak, float rate)> assetStats = new Dictionary<int, (int, float)>();
         private int levelIndex;
         private readonly Dictionary<int, ColorSearchResult> results = new Dictionary<int, ColorSearchResult>();
         private bool onlyWinnable = true;
@@ -36,6 +38,11 @@ namespace CarMatch.Tools
         private float selectedRate = float.NaN;
         private int seedInput;
         private int tries = ColorAssigner.DefaultTries;
+        private int games = WinRateMeter.DefaultGames;
+        private const int MinGames = 50, MaxGames = 10000;
+        // Pref keys keep the old "ColoringTuner" name so saved settings survive the rename.
+        private const string GamesPref = "CarMatch.ColoringTuner.Games";
+        private readonly Dictionary<int, int> searchedGames = new Dictionary<int, int>();
         private const int MaxTries = 2000;
         private readonly Dictionary<int, LadderEntry> drafts = new Dictionary<int, LadderEntry>();
         private readonly Dictionary<int, (int colors, float rate)> searchedWith = new Dictionary<int, (int, float)>();
@@ -44,13 +51,15 @@ namespace CarMatch.Tools
         private GUIStyle center;
         private GUIStyle bigBold;
 
-        private const string Title = "Coloring Tuner";
+        private const string Title = "Difficulty Tuner";
         private const string KeepResultsPref = "CarMatch.ColoringTuner.KeepResults";
 
         [Serializable]
         private sealed class SavedRun
         {
+            public string ladder;
             public int level;
+            public int games = WinRateMeter.DefaultGames;
             public int colors;
             public float rate;
             public int bestSeed = -1;
@@ -62,17 +71,32 @@ namespace CarMatch.Tools
         [SerializeField] private List<SavedRun> savedRuns = new List<SavedRun>();
         private bool keepResults;
 
-        [MenuItem("CarMatch/Level Design/Coloring Tuner")]
+        [MenuItem("CarMatch/Level Design/3 Difficulty Tuner", priority = 3)]
         public static void Open()
         {
-            var window = GetWindow<ColoringTunerWindow>(Title);
+            var window = GetWindow<DifficultyTunerWindow>(Title);
             window.minSize = new Vector2(1100, 600);
+        }
+
+        public static void Open(int levelIndex)
+        {
+            Open();
+            var window = GetWindow<DifficultyTunerWindow>(Title);
+            var game = LevelLadder.Load();
+            if (game != null && window.ladder != game) window.SwitchLadder(game);
+            if (window.ladder == null || levelIndex < 0 || levelIndex >= window.ladder.Count) return;
+            window.levelIndex = levelIndex;
+            window.drafts.Remove(levelIndex);
+            window.SelectSeed(-1);
         }
 
         private void OnEnable()
         {
             ladder = LevelLadder.Load();
+            ladderPath = ladder != null ? AssetDatabase.GetAssetPath(ladder) : null;
+            if (ladder != null && levelIndex >= ladder.Count) levelIndex = 0;
             keepResults = EditorPrefs.GetBool(KeepResultsPref, true);
+            games = Mathf.Clamp(EditorPrefs.GetInt(GamesPref, WinRateMeter.DefaultGames), MinGames, MaxGames);
             if (keepResults) RestoreRuns();
             else savedRuns.Clear();
             if (selectedSeed >= 0 && ladder != null) SelectSeed(selectedSeed);
@@ -83,6 +107,7 @@ namespace CarMatch.Tools
             if (ladder == null) return;
             foreach (var run in savedRuns)
             {
+                if (run.ladder != ladderPath) continue;
                 if (run.level < 0 || run.level >= ladder.Count || ladder[run.level].level == null) continue;
                 var level = ladder[run.level].level;
                 var trials = new List<ColorTrial>(run.seeds.Length);
@@ -96,16 +121,19 @@ namespace CarMatch.Tools
                 var best = run.bestSeed >= 0 ? ColorAssigner.Assign(level.grid, level.tunnels, run.colors, run.bestSeed) : null;
                 results[run.level] = new ColorSearchResult(best, bestTrial, trials);
                 searchedWith[run.level] = (run.colors, run.rate);
+                searchedGames[run.level] = run.games;
             }
         }
 
         private void SaveRun(int level, int colors, float rate, ColorSearchResult result)
         {
-            savedRuns.RemoveAll(r => r.level == level);
+            savedRuns.RemoveAll(r => r.level == level && r.ladder == ladderPath);
             if (!keepResults) return;
             savedRuns.Add(new SavedRun
             {
+                ladder = ladderPath,
                 level = level,
+                games = searchedGames.TryGetValue(level, out int g) ? g : games,
                 colors = colors,
                 rate = rate,
                 bestSeed = result.Found ? result.best.seed : -1,
@@ -146,7 +174,8 @@ namespace CarMatch.Tools
             {
                 var draft = Draft;
                 return Result != null && draft != null && searchedWith.TryGetValue(levelIndex, out var used) &&
-                       (used.colors != draft.colorCount || !Mathf.Approximately(used.rate, draft.winRate));
+                       (used.colors != draft.colorCount || !Mathf.Approximately(used.rate, draft.winRate) ||
+                        (searchedGames.TryGetValue(levelIndex, out int g) && g != games));
             }
         }
 
@@ -157,11 +186,13 @@ namespace CarMatch.Tools
             if (ladder == null)
             {
                 EditorGUILayout.HelpBox("LevelLadder not found in Resources.", MessageType.Error);
-                if (GUILayout.Button("Reload")) ladder = LevelLadder.Load();
+                if (GUILayout.Button("Reload")) SwitchLadder(LevelLadder.Load());
                 return;
             }
 
             DrawToolbar();
+            // if (ladderPath != null && !ladderPath.Contains("/Resources/"))
+            //     EditorGUILayout.HelpBox("Test ladder (not in the game). \"Write … seed\" replaces the colors stored in these levels.", MessageType.Warning);
             var entry = Entry;
             if (entry == null || entry.level == null)
             {
@@ -186,6 +217,37 @@ namespace CarMatch.Tools
             DrawFooter(draft);
         }
 
+        private void SwitchLadder(LevelLadder next)
+        {
+            if (next == null) return;
+            ladder = next;
+            ladderPath = AssetDatabase.GetAssetPath(next);
+            levelIndex = 0;
+            results.Clear();
+            drafts.Clear();
+            searchedWith.Clear();
+            searchedGames.Clear();
+            assetStats.Clear();
+            if (keepResults) RestoreRuns();
+            SelectSeed(-1);
+            GUI.FocusControl(null);
+        }
+
+        /// <summary>Tray peak and mixed-bot win rate of the colors stored in the level asset (cached).</summary>
+        private (int peak, float rate)? AssetStats(LevelData level)
+        {
+            if (!LevelPainter.IsColored(level.grid, level.colors, level.tunnels)) return null;
+            if (BoardParser.Validate(level.grid, level.colors, level.tunnels).Count > 0) return null;
+            if (!assetStats.TryGetValue(levelIndex, out var stats))
+            {
+                int peak = DifficultyMeter.TrayPeak(level).peak;
+                float rate = WinRateMeter.WinRate(level.grid, level.colors, level.tunnels, BotProfile.Mixed, games);
+                stats = (peak, rate);
+                assetStats[levelIndex] = stats;
+            }
+            return stats;
+        }
+
         private void DrawToolbar()
         {
             EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
@@ -206,7 +268,7 @@ namespace CarMatch.Tools
             {
                 keepResults = keep;
                 EditorPrefs.SetBool(KeepResultsPref, keep);
-                savedRuns.Clear();
+                savedRuns.RemoveAll(r => r.ladder == ladderPath);
                 if (keep)
                     foreach (var pair in results)
                         SaveRun(pair.Key, searchedWith[pair.Key].colors, searchedWith[pair.Key].rate, pair.Value);
@@ -216,6 +278,17 @@ namespace CarMatch.Tools
             {
                 GUILayout.Label("Seeds", EditorStyles.miniLabel, GUILayout.Width(36));
                 tries = Mathf.Clamp(EditorGUILayout.IntField(tries, EditorStyles.toolbarTextField, GUILayout.Width(50)), 1, MaxTries);
+                GUILayout.Label(new GUIContent("Games", "Games the mixed bot plays per coloring. More games = steadier win rate, slower run."),
+                                EditorStyles.miniLabel, GUILayout.Width(40));
+                int nextGames = Mathf.Clamp(EditorGUILayout.DelayedIntField(games, EditorStyles.toolbarTextField, GUILayout.Width(55)), MinGames, MaxGames);
+                if (nextGames != games)
+                {
+                    games = nextGames;
+                    EditorPrefs.SetInt(GamesPref, games);
+                    assetStats.Clear();
+                    if (preview != null) SelectSeed(selectedSeed);
+                }
+                GUILayout.Label($"= {tries * games:N0} games", EditorStyles.miniLabel, GUILayout.Width(95));
                 if (GUILayout.Button($"Run {tries} seeds", EditorStyles.toolbarButton, GUILayout.Width(110)))
                     Run(Draft);
             }
@@ -228,14 +301,14 @@ namespace CarMatch.Tools
             GUILayout.Label("Targets", bigBold, GUILayout.Width(60));
             int maxColors = Mathf.Clamp(entry.level.CarCount / 3, 1, ColorAssigner.MaxColors);
             EditorGUIUtility.labelWidth = 48;
-            int colors = EditorGUILayout.IntSlider("Colors", draft.colorCount, 1, maxColors, GUILayout.Width(190));
+            int colors = Mathf.Clamp(EditorGUILayout.IntField("Colors", draft.colorCount, GUILayout.Width(110)), 1, maxColors);
             if (colors != draft.colorCount)
             {
                 draft.colorCount = colors;
                 if (preview != null) SelectSeed(selectedSeed);
             }
             EditorGUIUtility.labelWidth = 62;
-            int percent = EditorGUILayout.IntSlider("Win rate", Mathf.RoundToInt(draft.winRate * 100), 0, 100, GUILayout.Width(230));
+            int percent = Mathf.Clamp(EditorGUILayout.IntField("Win rate", Mathf.RoundToInt(draft.winRate * 100), GUILayout.Width(120)), 0, 100);
             draft.winRate = percent / 100f;
             EditorGUIUtility.labelWidth = 0;
             GUILayout.Label("%", GUILayout.Width(14));
@@ -244,6 +317,7 @@ namespace CarMatch.Tools
             {
                 if (GUILayout.Button("Save targets", GUILayout.Width(90)))
                 {
+                    LevelBackup.Snapshot("before-save-targets");
                     Undo.RecordObject(ladder, "Edit ladder targets");
                     entry.colorCount = draft.colorCount;
                     entry.winRate = draft.winRate;
@@ -277,7 +351,7 @@ namespace CarMatch.Tools
             var watch = System.Diagnostics.Stopwatch.StartNew();
             try
             {
-                results[levelIndex] = ColorAssigner.Search(level.grid, level.tunnels, entry.colorCount, entry.winRate, tries,
+                results[levelIndex] = ColorAssigner.Search(level.grid, level.tunnels, entry.colorCount, entry.winRate, tries, games,
                     progress: seed => EditorUtility.DisplayProgressBar(Title, $"Level {levelIndex + 1}: seed {seed}",
                                                                         (float)seed / tries));
             }
@@ -286,6 +360,7 @@ namespace CarMatch.Tools
                 EditorUtility.ClearProgressBar();
             }
             searchedWith[levelIndex] = (entry.colorCount, entry.winRate);
+            searchedGames[levelIndex] = games;
             SaveRun(levelIndex, entry.colorCount, entry.winRate, results[levelIndex]);
             Debug.Log($"{Title}: level {levelIndex + 1} searched in {watch.ElapsedMilliseconds} ms");
             var result = Result;
@@ -315,7 +390,7 @@ namespace CarMatch.Tools
                     selectedPeak = DifficultyMeter.TrayPeak(draft.level.grid, preview.colors, preview.tunnels).peak;
                 }
                 if (float.IsNaN(selectedRate))
-                    selectedRate = WinRateMeter.WinRate(draft.level.grid, preview.colors, preview.tunnels, BotProfile.Mixed);
+                    selectedRate = WinRateMeter.WinRate(draft.level.grid, preview.colors, preview.tunnels, BotProfile.Mixed, games);
             }
             Repaint();
         }
@@ -332,7 +407,7 @@ namespace CarMatch.Tools
                 return;
             }
             if (Stale)
-                EditorGUILayout.HelpBox("Targets changed since this run. Press Run again.", MessageType.Warning);
+                EditorGUILayout.HelpBox("Targets or games changed since this run. Press Run again.", MessageType.Warning);
             onlyWinnable = EditorGUILayout.ToggleLeft($"Only winnable seeds, tray peak ≤ {DifficultyMeter.MaxTray} ({result.Winnable})", onlyWinnable);
 
             IEnumerable<ColorTrial> rows = result.trials;
@@ -419,13 +494,20 @@ namespace CarMatch.Tools
                 : string.Join(", ", tunnels.Select(t => $"({t.row},{t.col}) {t.colors}"));
             GUILayout.Label("Tunnels: " + tunnelText, EditorStyles.wordWrappedMiniLabel);
             GUILayout.Label("Cars per color: " + CountText(grid, colors, tunnels), EditorStyles.wordWrappedMiniLabel);
+            if (compare == null)
+            {
+                var stats = AssetStats(ladder[levelIndex].level);
+                GUILayout.Label(stats == null ? "Not colored (or colors invalid)"
+                                : $"Tray peak {(stats.Value.peak > 0 ? stats.Value.peak.ToString() : "> 7")} · win rate {stats.Value.rate:P1}",
+                                EditorStyles.miniBoldLabel);
+            }
             if (compare != null)
             {
                 string peak = selectedPeak > 0 ? selectedPeak.ToString() : "> 7";
                 GUILayout.Label($"Tray peak {peak} · win rate {selectedRate:P1}", EditorStyles.miniBoldLabel);
                 GUILayout.Label($"Red outline = differs from asset ({Differences(grid, colors, compare)} cells)", EditorStyles.wordWrappedMiniLabel);
             }
-            var errors = BoardParser.Validate(grid, colors, tunnels);
+            var errors = BoardParser.Validate(grid, LevelPainter.IsColored(grid, colors, tunnels) ? colors : null, tunnels);
             if (errors.Count == 0) GUILayout.Label("B1: valid ✓", EditorStyles.miniBoldLabel);
             else EditorGUILayout.HelpBox($"B1: {errors.Count} error(s)\n{errors[0]}", MessageType.Error);
             EditorGUILayout.EndVertical();
@@ -591,7 +673,9 @@ namespace CarMatch.Tools
                         $"Overwrite colors of {entry.level.name} with seed {result.best.seed} ({result.bestTrial.winRate:P1})?",
                         "Write", "Cancel"))
                 {
-                    ColorLevelsMenu.Apply(entry.level, result.best);
+                    LevelBackup.Snapshot($"before-write-colors-{entry.level.name}");
+                    ApplyColors(entry.level, result.best);
+                    assetStats.Remove(levelIndex);
                     AssetDatabase.SaveAssets();
                     Debug.Log($"{Title}: wrote seed {result.best.seed} to {entry.level.name}");
                 }
@@ -603,11 +687,22 @@ namespace CarMatch.Tools
                         "This is a manual pick, not the seed chosen by C1.",
                         "Write", "Cancel"))
                 {
-                    ColorLevelsMenu.Apply(entry.level, preview);
+                    LevelBackup.Snapshot($"before-write-colors-{entry.level.name}");
+                    ApplyColors(entry.level, preview);
+                    assetStats.Remove(levelIndex);
                     AssetDatabase.SaveAssets();
                     Debug.Log($"{Title}: wrote manually picked seed {preview.seed} to {entry.level.name}");
                 }
             EditorGUILayout.EndHorizontal();
+        }
+
+        /// <summary>Writes a coloring into the level asset (undoable).</summary>
+        public static void ApplyColors(LevelData level, ColorAssignment assignment)
+        {
+            Undo.RecordObject(level, "Color level");
+            level.colors = assignment.colors;
+            level.tunnels = assignment.tunnels;
+            EditorUtility.SetDirty(level);
         }
     }
 }
