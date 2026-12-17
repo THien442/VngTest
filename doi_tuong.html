@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bước 1 · Đối tượng · Car Match</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2230; --mute:#6b7280; --line:#e5e7eb;
+          --ok:#16a34a; --no:#9ca3af; --hi:#ea580c; --hibg:#ffedd5;
+          --core:#2563eb; --data:#0891b2; --prog:#7c3aed; --view:#ea580c; --tool:#475569;
+          --R:#e74c3c; --G:#2eaa5a; --B:#348cdc; --Y:#f1be14; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-size: 18px; margin: 0 0 12px; display:flex; align-items:center; gap:8px; }
+  h2 .n { background:var(--ink); color:#fff; border-radius:6px; padding:0 8px; font-size:14px; }
+  .sub { color:var(--mute); margin-bottom:18px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; overflow-x:auto; }
+  code { font:13px Consolas, monospace; background:#f1f5f9; padding:1px 5px; border-radius:4px; }
+  .mute { color:var(--mute); }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:1px 9px; border-radius:999px; color:#fff; background:var(--ok); }
+
+  /* lộ trình */
+  .road { display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; }
+  .road div { flex:1; min-width:120px; border:2px solid var(--line); border-radius:12px; padding:10px; text-align:center; background:#fff; }
+  .road b { display:block; font-size:22px; color:var(--mute); }
+  .road .on { border-color:var(--hi); background:var(--hibg); }
+  .road .on b { color:var(--hi); }
+
+  video { width:100%; border-radius:10px; border:1px solid var(--line); display:block; }
+
+  /* gạch danh từ */
+  .para { font-size:19px; line-height:2; background:#fafafa; border:1px solid var(--line); border-radius:10px; padding:12px 16px; }
+  .para u { text-decoration:none; background:var(--hibg); border-bottom:3px solid var(--hi); padding:0 3px; border-radius:4px; }
+
+  /* lọc */
+  .filter { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .col h3 { margin:0 0 8px; font-size:15px; }
+  .col.ok h3 { color:var(--ok); } .col.no h3 { color:var(--mute); }
+  .row { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:8px; margin-bottom:6px; }
+  .col.ok .row { background:#f0fdf4; border:1px solid #bbf7d0; }
+  .col.no .row { background:#f3f4f6; border:1px solid var(--line); }
+  .row .w { font-weight:700; min-width:90px; }
+  .row .c { font-weight:700; }
+  .row .why { color:var(--mute); font-size:13.5px; }
+  .question { text-align:center; font-weight:700; background:var(--ink); color:#fff; border-radius:999px; padding:8px 14px; margin:0 auto 14px; max-width:520px; }
+
+  /* bãi minh họa */
+  .scene { display:grid; grid-template-columns: auto 1fr; gap:24px; align-items:start; }
+  .board { display:grid; grid-template-columns:repeat(5,52px); gap:4px; background:#d6dbe4; padding:8px; border-radius:12px; }
+  .cell { width:52px; height:52px; border-radius:8px; background:#eceff4; position:relative; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff; }
+  .wall { background:#474e5f; }
+  .car { margin:5px; width:42px; height:42px; border-radius:9px; position:relative; }
+  .car.eyes::before, .car.eyes::after { content:""; position:absolute; top:9px; width:9px; height:9px; border-radius:50%; background:#fff; box-shadow: inset 0 0 0 2.5px #fff, inset 0 0 0 9px #000; }
+  .car.eyes::before { left:9px; } .car.eyes::after { right:9px; }
+  .box { background:#8b5cf6; margin:5px; width:42px; height:42px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .tun { background:#64748b; margin:3px; width:46px; height:46px; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:4px; font-size:18px; }
+  .mark { outline:3px solid var(--core); outline-offset:1px; }
+  .exit { grid-column:1/-1; background:#fdba74; color:#7c2d12; text-align:center; font-weight:700; font-size:12px; border-radius:6px; padding:2px; }
+  .tray { display:flex; gap:6px; margin-top:12px; }
+  .tray span { width:44px; height:44px; border-radius:9px; border:2px solid #9ca3af; background:#fff; display:flex; align-items:center; justify-content:center; }
+  .tray .car { margin:0; width:36px; height:36px; }
+  .legend .row { background:#eff6ff; border:1px solid #bfdbfe; }
+  .legend .c { color:var(--core); min-width:120px; }
+  .steps { margin:12px 0 0; padding-left:20px; }
+  .steps li { margin-bottom:4px; }
+
+  /* 5 khối */
+  .groups { display:grid; grid-template-columns: repeat(auto-fit, minmax(290px,1fr)); gap:12px; }
+  .g { border:2px solid; border-radius:12px; padding:12px 14px; }
+  .g h3 { margin:0 0 4px; font-size:15px; }
+  .g .note { color:var(--mute); font-size:13px; margin-bottom:8px; }
+  .g ul { margin:0; padding:0; list-style:none; }
+  .g li { padding:4px 0; border-top:1px dashed var(--line); font-size:14px; }
+  .g li b { font-family:Consolas, monospace; font-size:13.5px; }
+
+  /* quyết định */
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .vs > div { border:2px solid; border-radius:10px; padding:10px 12px; }
+  .vs .bad { border-color:#fca5a5; } .vs .good { border-color:#86efac; background:#f0fdf4; }
+  .vs h4 { margin:0 0 6px; display:flex; justify-content:space-between; align-items:center; }
+  pre { margin:0; font:13px/1.5 Consolas, monospace; background:#f8fafc; border-radius:6px; padding:8px 10px; overflow-x:auto; }
+  .d + .d { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
+  @media (max-width:700px) { .filter, .vs, .scene { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bước 1 · Tìm đối tượng</h1>
+  <div class="sub">Car Match – Traffic Puzzle · chốt 16/12/2026 · lý do: <code>ban_do/CAU_TRUC_CODE_MAP.md</code> (V2.1)</div>
+  <div class="sub" style="margin-top:6px;padding:8px 12px;background:#fff7ed;border:1px solid #fdba74;border-radius:8px;color:#1d2230">Trang giải thích, <b>không phải nguồn sự thật</b>. Luật và con số: <code>LUAT_CHOI.md</code> · Dữ liệu màn, độ khó: <code>DU_LIEU_MAN.md</code> · Lớp, cấu trúc dữ liệu, giải thuật: <code>THIET_KE_CODE.md</code> · Thuật ngữ: <code>GLOSSARY.md</code>. Khác nhau thì theo các file đó.</div>
+
+  <section>
+    <h2>Lộ trình từ luật chơi đến code</h2>
+    <div class="road">
+      <div class="on"><b>1</b>Đối tượng</div>
+      <div><b>2</b>OOP</div>
+      <div><b>3</b>Cấu trúc dữ liệu</div>
+      <div><b>4</b>Thuật toán</div>
+      <div><b>5</b>Code</div>
+    </div>
+    <p class="mute" style="margin:10px 0 0">Mỗi bước chốt xong mới sang bước sau. Bước 1 trả lời: trò chơi có những "vật" nào?</p>
+  </section>
+
+  <section>
+    <h2>Video tóm tắt</h2>
+    <video src="video_cau_truc/1_doi_tuong.mp4" controls preload="metadata"></video>
+  </section>
+
+  <section>
+    <h2><span class="n">1</span> Gạch danh từ trong luật chơi</h2>
+    <div class="para">
+      <u>Bãi</u> là lưới <u>ô</u>. Mỗi ô là <u>đường trống</u>, <u>xe</u>, <u>hộp "?"</u>, <u>hầm</u> hoặc <u>tường</u>.
+      Mỗi xe có một <u>màu</u>. Chạm xe có <u>mắt</u> thì xe chạy ra <u>lối ra</u> rồi vào <u>khay</u>.
+      Đủ <u>bộ 3</u> cùng màu trong khay thì biến mất. Khay đầy 7 xe mà không có bộ 3 thì thua.
+    </div>
+    <p class="mute" style="margin:10px 0 0">Mỗi danh từ là một ứng viên, được 12 ứng viên. Bước sau quyết định cái nào thành lớp.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span> Lọc: cái nào thành lớp?</h2>
+    <div class="question">Có trạng thái riêng hoặc hành vi riêng?</div>
+    <div class="filter">
+      <div class="col ok">
+        <h3>CÓ → thành lớp (7)</h3>
+        <div class="row"><span class="w">Bãi</span><div><span class="c">Board</span><div class="why">Giữ lưới ô, thay đổi khi xe rời đi.</div></div></div>
+        <div class="row"><span class="w">Ô</span><div><span class="c">Cell</span><div class="why">Mỗi ô có loại và nội dung riêng.</div></div></div>
+        <div class="row"><span class="w">Xe</span><div><span class="c">Car</span><div class="why">Có màu, vị trí, id; chạy được.</div></div></div>
+        <div class="row"><span class="w">Hộp "?"</span><div><span class="c">MysteryBox</span><div class="why">Tự mở khi xe sát bên bị lấy đi.</div></div></div>
+        <div class="row"><span class="w">Hầm</span><div><span class="c">Tunnel</span><div class="why">Giữ hàng xe bên trong, tự nhả từng chiếc.</div></div></div>
+        <div class="row"><span class="w">Khay</span><div><span class="c">Tray</span><div class="why">Chèn xe theo màu, xóa bộ 3, biết khi nào đầy.</div></div></div>
+        <div class="row"><span class="w">Ván chơi <span class="tag" style="background:var(--hi)">thêm</span></span><div><span class="c">GameSession</span><div class="why">Không có trong luật nhưng cần một lớp nhận cú chạm rồi gọi Board, Tray.</div></div></div>
+      </div>
+      <div class="col no">
+        <h3>KHÔNG → không thành lớp (5)</h3>
+        <div class="row"><span class="w">Màu</span><div><span class="c">enum CarColor</span><div class="why">Chỉ là nhãn, tự nó không làm gì.</div></div></div>
+        <div class="row"><span class="w">Đường trống, tường</span><div><span class="c">loại ô (CellType)</span><div class="why">Một giá trị của ô.</div></div></div>
+        <div class="row"><span class="w">Lối ra</span><div><span class="c">thuộc tính của Board</span><div class="why">Chỉ là cạnh dưới của bãi.</div></div></div>
+        <div class="row"><span class="w">Mắt</span><div><span class="c">tính ra bằng BFS</span><div class="why">Suy ra lại từ bãi sau mỗi lượt, không cần lưu.</div></div></div>
+        <div class="row"><span class="w">Bộ 3</span><div><span class="c">sự kiện</span><div class="why">Xảy ra một lần rồi biến mất, không phải vật.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span> Các đối tượng trên một bãi</h2>
+    <div class="scene">
+      <div>
+        <div class="board">
+          <div class="cell wall"></div><div class="cell"><div class="car" style="background:var(--R)"></div></div><div class="cell"><div class="car eyes" style="background:var(--G)"></div></div><div class="cell"><div class="car" style="background:var(--B)"></div></div><div class="cell wall"></div>
+          <div class="cell"><div class="car" style="background:var(--Y)"></div></div><div class="cell"><div class="box mark">?</div></div><div class="cell"><div class="car eyes" style="background:var(--G)"></div></div><div class="cell"><div class="car" style="background:var(--R)"></div></div><div class="cell wall"></div>
+          <div class="cell"><div class="car eyes" style="background:var(--B)"></div></div><div class="cell"></div><div class="cell"></div><div class="cell"><div class="car eyes mark" style="background:var(--R)"></div></div><div class="cell"><div class="tun mark">◀ 3</div></div>
+          <div class="cell"><div class="car eyes" style="background:var(--G)"></div></div><div class="cell mark"></div><div class="cell"><div class="car eyes" style="background:var(--R)"></div></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"><div class="car eyes" style="background:var(--B)"></div></div><div class="cell"></div><div class="cell"></div>
+          <div class="exit">LỐI RA ▼</div>
+        </div>
+        <div class="tray">
+          <span><div class="car eyes" style="background:var(--G)"></div></span><span><div class="car eyes" style="background:var(--G)"></div></span><span><div class="car eyes" style="background:var(--Y)"></div></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="mute" style="font-size:13px;margin-top:4px">Khay 7 ô (viền xanh = ô được chú thích)</div>
+      </div>
+      <div class="legend">
+        <div class="row"><span class="c">Board</span><span>Cả bãi 5×5. Lối ra là cạnh dưới.</span></div>
+        <div class="row"><span class="c">Cell</span><span>Một ô; ô viền xanh là đường trống.</span></div>
+        <div class="row"><span class="c">Car</span><span>Xe có mắt = chọn được (xe đỏ viền xanh).</span></div>
+        <div class="row"><span class="c">MysteryBox</span><span>Hộp "?" che một xe.</span></div>
+        <div class="row"><span class="c">Tunnel</span><span>Hầm quay trái, còn 3 xe bên trong.</span></div>
+        <div class="row"><span class="c">Tray</span><span>Khay 7 ô, đang có 2 xanh lá + 1 vàng.</span></div>
+        <div class="row"><span class="c">GameSession</span><span>Nhận cú chạm, gọi các lớp trên.</span></div>
+        <ol class="steps">
+          <li>Chạm <b>xe đỏ</b>: Board cho xe rời ô, xe chạy ra lối ra, vào Tray.</li>
+          <li>Ô trước miệng hầm vừa trống → <b>Tunnel</b> nhả 1 xe vàng, số 3 → 2.</li>
+          <li>Chạm <b>xe xanh lá</b> cạnh hộp: xe rời đi → <b>MysteryBox</b> mở, lộ xe xanh dương.</li>
+          <li><b>Tray</b> chèn xanh lá sau 2 xanh lá → đủ bộ 3 → xóa, xe còn lại dồn trái.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span> Gom thành 5 khối</h2>
+    <div class="groups">
+      <div class="g" style="border-color:var(--core)">
+        <h3 style="color:var(--core)">A · Lõi luật</h3>
+        <div class="note">C# thuần, không dính Unity. Game, bot giải thử và test dùng chung một bản.</div>
+        <ul>
+          <li><b>Board</b> · lưới ô, ô nào trống</li>
+          <li><b>Cell</b> · loại ô + nội dung</li>
+          <li><b>Car</b> · id, màu, vị trí</li>
+          <li><b>MysteryBox</b> · che xe, mở khi xe kề rời đi</li>
+          <li><b>Tunnel</b> · hướng, hàng xe, nhả xe</li>
+          <li><b>Tray</b> · 7 ô, chèn theo màu, xóa bộ 3</li>
+          <li><b>GameSession</b> · nhận chạm, báo thắng/thua</li>
+        </ul>
+      </div>
+      <div class="g" style="border-color:var(--data)">
+        <h3 style="color:var(--data)">B · Dữ liệu</h3>
+        <div class="note">ScriptableObject (đã chốt ở bước Dữ liệu màn).</div>
+        <ul>
+          <li><b>LevelData</b> · bãi vẽ bằng ký tự</li>
+          <li><b>LevelLadder</b> · thang màn, ô 1 = màn 1</li>
+          <li><b>GameConfig</b> · khay 7, xu, mạng</li>
+        </ul>
+      </div>
+      <div class="g" style="border-color:var(--prog)">
+        <h3 style="color:var(--prog)">C · Tiến trình</h3>
+        <div class="note">Những gì còn lại giữa các lần mở game.</div>
+        <ul>
+          <li><b>PlayerProgress</b> · xu, mạng, màn đã qua</li>
+          <li><b>SaveSystem</b> · lưu / đọc</li>
+          <li><b>IClock</b> · đồng hồ, giả được khi test hồi mạng</li>
+        </ul>
+      </div>
+      <div class="g" style="border-color:var(--view)">
+        <h3 style="color:var(--view)">D · Hiển thị</h3>
+        <div class="note">MonoBehaviour. Chỉ vẽ và nhận chạm, không chứa luật.</div>
+        <ul>
+          <li><b>BoardView</b>, <b>CarView</b>, <b>TrayView</b></li>
+          <li><b>HUD</b> · xu, mạng, số màn</li>
+          <li>Bảng Thắng / Thua / Thêm chỗ / Home / Debug</li>
+        </ul>
+      </div>
+      <div class="g" style="border-color:var(--tool)">
+        <h3 style="color:var(--tool)">E · Công cụ Editor</h3>
+        <div class="note">Chỉ chạy trong Unity Editor, dùng để làm màn.</div>
+        <ul>
+          <li><b>BoardParser</b> · đọc + kiểm bãi</li>
+          <li><b>ColorAssigner</b> · tô màu xe</li>
+          <li><b>Solver</b> · giải thử (DFS)</li>
+          <li><b>DifficultyMeter</b> + <b>RandomBot</b>, <b>GreedyBot</b> · đo độ khó</li>
+        </ul>
+      </div>
+    </div>
+    <p class="mute" style="margin:12px 0 0">Khối nào gọi khối nào là việc của bước 2 (OOP).</p>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span> Hai quyết định</h2>
+    <div class="d">
+      <b>Hộp "?" và Hầm: gộp vào Cell hay lớp riêng?</b>
+      <div class="vs" style="margin-top:8px">
+        <div class="bad"><h4>Gộp vào Cell</h4>
+<pre>class Cell {
+  CellType type; Color color;
+  bool hidden;        // hộp
+  Dir dir;            // hầm
+  List&lt;Color&gt; queue;  // hầm
+  void OnNeighborRemoved() {
+    switch (type) {
+      case Box:    ...
+      case Tunnel: ...
+      case Car:    ...</pre>
+          <div class="mute" style="font-size:13px;margin-top:6px">Một lớp ôm mọi trường, đầy switch. Sửa hầm dễ làm hỏng hộp.</div>
+        </div>
+        <div class="good"><h4>Lớp riêng <span class="tag">Đã chốt</span></h4>
+<pre>class MysteryBox {
+  Color hidden;
+  Car Open();
+}
+class Tunnel {
+  Dir dir;
+  Queue&lt;Color&gt; cars;
+  Car Release();
+}</pre>
+          <div class="mute" style="font-size:13px;margin-top:6px">Mỗi lớp lo đúng việc của nó.</div>
+        </div>
+      </div>
+    </div>
+    <div class="d">
+      <b>Xe là đối tượng có id, hay chỉ là màu trong ô?</b>
+      <div class="vs" style="margin-top:8px">
+        <div class="bad"><h4>Ô chỉ lưu màu</h4>
+          <div>Bãi có hai xe đỏ giống hệt nhau. Một chiếc chạy vào khay → View không biết chiếc nào để làm hoạt hình.</div>
+        </div>
+        <div class="good"><h4>Car có id <span class="tag">Đã chốt</span></h4>
+          <div>Xe <code>#3</code> và <code>#8</code> cùng màu đỏ. <code>#8</code> chạy → <code>CarView #8</code> bám theo đúng chiếc đó từ bãi vào khay.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

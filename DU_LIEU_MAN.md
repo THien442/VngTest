@@ -1,0 +1,96 @@
+# Dữ liệu màn và độ khó
+
+**Nguồn sự thật duy nhất** cho: định dạng file màn, thang màn, cách đo và kiểm soát độ khó.
+Luật và con số game: [LUAT_CHOI.md](LUAT_CHOI.md). Lớp, cấu trúc dữ liệu, giải thuật: [THIET_KE_CODE.md](THIET_KE_CODE.md). Thuật ngữ (đỉnh khay…): [GLOSSARY.md](GLOSSARY.md).
+Vì sao chọn, đã loại gì, ngày chốt: [ban_do/DU_LIEU_MAN_MAP.md](ban_do/DU_LIEU_MAN_MAP.md).
+
+## 1. Định dạng file màn
+
+- Lưu bằng **ScriptableObject**; sửa trong Inspector. Công cụ kiểm màn chạy trong Unity Editor.
+- **`LevelData`** (một bãi):
+  - `string[] grid`: mỗi chuỗi là một hàng, người vẽ.
+
+    | Ký tự | Nghĩa |
+    |---|---|
+    | `.` | Đường trống |
+    | `C` | Có xe (chưa có màu) |
+    | `?` | Hộp "?" |
+    | `#` | Ngoài bãi / tường |
+    | `^ v < >` | Hầm, ký tự chỉ hướng miệng |
+
+  - `string[] colors`: lưới cùng kích thước, máy ghi màu (`R G B Y…`) cho ô xe và ô hộp; người không sửa tay.
+  - `TunnelData[] tunnels`: mỗi hầm một phần tử `{ int row, col; string colors }`, ghép với ô hầm theo **tọa độ**. Ký tự đầu = xe ra trước; độ dài = số xe. Người tạo mục và đặt độ dài, máy tô màu.
+  - Chỉ đọc. Mỗi lần vào màn, `BoardParser` dựng ván mới (xe, hầm có id) từ dữ liệu này.
+- **`LevelLadder`** (thang màn): danh sách có thứ tự, ô 1 = màn 1; mỗi ô ghi mục tiêu (§3) và trỏ tới một `LevelData`. Đặt trong `Resources`, nạp bằng `Resources.Load` lúc khởi động. Thêm màn 6 = vẽ bãi + thêm ô + chạy công cụ, không sửa code.
+- **`GameConfig`**: chứa các con số game; **giá trị** do [LUAT_CHOI.md](LUAT_CHOI.md) quy định. Công cụ giải thử đọc số ô khay từ đây.
+- Lưới bấm-để-vẽ trong Editor: làm sau nếu còn thời gian.
+
+## 2. Ai làm gì
+
+| Việc | Ai |
+|---|---|
+| Vẽ bãi: tường, đường, ô có xe (chưa màu), hộp "?", hầm (hướng, số xe) | Người |
+| Số xe | Tự ra từ số ô xe (cả hộp, hầm); máy kiểm bội số 3 |
+| Số màu của màn, thang mục tiêu 5 màn | Người |
+| Tô màu, giải thử, đo, ghim cách tô trúng mục tiêu | Máy |
+| Xếp bãi nào vào màn mấy | Máy |
+| Chơi thử, chỉnh con số mục tiêu (không tô màu bằng tay) | Người |
+
+## 3. Đo độ khó
+
+Ba con số, ưu tiên theo thứ tự:
+1. **Số màu**: phân bậc thô.
+2. **Đỉnh khay** (định nghĩa: [GLOSSARY.md](GLOSSARY.md)): mức thấp nhất trên mọi thứ tự lấy xe. Màn hợp lệ khi đỉnh ≤ số ô khay. Tính bằng giải thuật E1 ([THIET_KE_CODE.md §4](THIET_KE_CODE.md)).
+   Ví dụ một thứ tự lấy xe:
+
+   | Lượt | Lấy | Lúc xe vừa vào | Sau khi xóa bộ 3 |
+   |---|---|---|---|
+   | 1 | Đỏ | 1 | 1 |
+   | 2 | Xanh | 2 | 2 |
+   | 3 | Đỏ | 3 | 3 |
+   | 4 | Đỏ | **4** ← đỉnh của thứ tự này | 1 |
+   | 5 | Xanh | 2 | 2 |
+   | 6 | Xanh | 3 | 0 |
+
+3. **Tỉ lệ thắng của bot Greedy + ε (ε = 30%)**: phân biệt hai màn cùng đỉnh khay (đỉnh khay chỉ đo chỗ hẹp nhất, không đo việc tìm ra thứ tự đúng khó hay dễ). Tính bằng E2.
+   - Bot (dùng chung lõi luật, 1000 ván mỗi phương án, có seed): **Random** làm mốc; **Greedy + ε** ưu tiên xe giúp đủ bộ 3, tránh mở màu mới khi khay gần đầy, ε% số lần chọn bừa (10% "người giỏi", 30% "người mới").
+   - **Người chơi thử kiểm chứng**: 3–5 người chơi 5 màn theo thứ tự, ghi số lần thử đến khi thắng và cảm nhận dễ / vừa / khó. Thứ tự khó dễ khác bot thì chỉnh ε hoặc mục tiêu rồi chạy lại. Cần đúng thứ tự, không cần khớp %.
+   - Kiểm bộ đo bằng EditMode test trên bãi nhỏ tính tay được: tất cả lấy được → 100%; bắt buộc đầy khay → 0%; cùng seed → cùng kết quả.
+
+## 4. Thang mục tiêu 5 màn
+
+Số đoán ban đầu, chỉnh sau khi chơi thử. Tỉ lệ thắng tính trên mỗi lần thử (~40% ≈ 2–3 lần mới qua).
+
+| Màn | Số màu | Đỉnh khay | Tỉ lệ thắng (Greedy + ε 30%) |
+|---|---|---|---|
+| 1 | 3 | 3 | 100% |
+| 2 | 4 | 4 | ~85% |
+| 3 | 4 | 5 | ~70% |
+| 4 | 5 | 5 | ~55% |
+| 5 | 6 | 6 | ~40% |
+
+Luật kiểm thang: màn sau không dễ hơn màn trước ở con số nào, và khó hơn ở ít nhất một con số.
+
+## 5. Quy trình làm 5 màn
+
+1. Người vẽ 8–10 bãi, không gán trước màn nào.
+2. Máy tô thử nhiều lần mỗi bãi, báo khoảng độ khó bãi đạt được (đỉnh khay thấp nhất – cao nhất).
+3. Máy xếp bãi vào 5 ô mục tiêu, ghim cách tô. Ô không có bãi phù hợp thì máy báo nên vẽ bãi kiểu gì.
+4. Máy kiểm cả thang (§4).
+5. Người chơi thử; màn lệch thì sửa con số mục tiêu.
+
+## 6. Hình bãi ảnh hưởng độ khó
+
+| Hình bãi | Hệ quả | Mức |
+|---|---|---|
+| Rộng, nhiều cột, lối ra rộng | Nhiều xe có mắt cùng lúc, nhiều lựa chọn để né | Dễ |
+| Hẹp, cột sâu, lối ra hẹp | 1–2 xe có mắt mỗi lượt, gần như bị ép thứ tự | Khó |
+| Có hộp "?" | Không thấy trước màu, phải tính rủi ro | Khó hơn |
+| Có hầm | Xe xuất hiện thêm theo thứ tự cố định, kéo dài màn | Khó hơn |
+
+Không bãi nào đạt mục tiêu thì lỗi ở hình bãi, không ở cách tô.
+
+## 7. Chưa chốt
+
+- Giới hạn số xe mỗi màn: [THIET_KE_CODE.md §5](THIET_KE_CODE.md).
+- Booster: [LUAT_CHOI.md — Chưa chốt](LUAT_CHOI.md).

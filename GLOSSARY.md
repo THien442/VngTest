@@ -1,17 +1,19 @@
 # Thuật ngữ
 
-**Bãi**: lưới ô vuông chứa xe; mỗi ô là đường trống, xe, tường hoặc chướng ngại.
+**Nguồn sự thật duy nhất** cho nghĩa của thuật ngữ. Luật cụ thể và con số: [LUAT_CHOI.md](LUAT_CHOI.md).
 
-**Lối ra**: cạnh dưới của bãi, nơi xe được chọn chạy ra để vào khay.
+**Bãi**: lưới ô vuông chứa xe; mỗi ô là đường trống, xe, hộp "?", hầm hoặc ngoài bãi.
 
-**Xe chọn được**: xe kề một ô trống có đường đi (qua các ô trống) tới lối ra.
+**Lối ra**: đường lớn dọc cạnh dưới của bãi, nơi xe được chọn chạy ra để vào khay. Coi như một hàng ô đường trống ảo ngay dưới hàng cuối.
+
+**Xe chọn được** (xe **có mắt**): xe kề một ô trống có đường đi (qua các ô trống) tới lối ra, hoặc kề thẳng lối ra.
 _Tránh_: "xe có cạnh trống" (thiếu điều kiện thông ra lối ra).
 
-**Khay**: hàng 7 ô chứa xe đã chọn.
+**Khay**: hàng ô chứa xe đã chọn (số ô: LUAT_CHOI §3). Tên lớp: `Tray`.
 
 **Bộ 3**: ba xe cùng màu trong khay; xuất hiện là biến mất ngay.
 
-**Thua**: khay đủ 7 xe mà không có bộ 3.
+**Khay đầy**: khay hết ô mà không có bộ 3. Dẫn tới thua.
 
 **Cảnh báo khay**: ô trống cuối cùng của khay đỏ lên khi khay chỉ còn 1 chỗ.
 
@@ -20,6 +22,11 @@ _Tránh_: "xe có cạnh trống" (thiếu điều kiện thông ra lối ra).
 **Tường**: các ô ngoài bãi nằm lọt giữa bãi.
 _Tránh_: coi tường là một loại vật cản riêng.
 
-**Hầm**: ô chắn đường, quay 1 trong 4 hướng, chứa sẵn một hàng xe; nhả 1 xe khi ô trước miệng trống.
+**Hầm**: ô chắn đường, quay 1 trong 4 hướng, chứa sẵn một hàng xe; nhả 1 xe khi ô trước miệng trống. Tên lớp: `Tunnel`.
 
-**Hộp "?"**: ô chắn đường che một xe; mở ra khi xe sát bên được lấy đi.
+**Hộp "?"**: ô chắn đường che một xe; mở ra khi xe sát bên được lấy đi. Tên lớp: `MysteryBox`.
+
+**Đỉnh khay**: số ô khay ít nhất để thắng một màn = số xe nhiều nhất từng có trong khay, **tính cả lúc xe vừa vào chưa xóa bộ 3**, lấy mức thấp nhất trên mọi thứ tự lấy xe. Nhỏ nhất có thể là 3.
+_Tránh_: đếm số xe nằm lại sau khi xóa (nhỏ hơn đúng 1).
+
+**Tỉ lệ thắng**: phần trăm ván bot Greedy + ε thắng một màn (cách đo: DU_LIEU_MAN §3).
