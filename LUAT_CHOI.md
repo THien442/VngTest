@@ -41,13 +41,15 @@ Bằng chứng, lý do và ngày chốt: [ban_do/LUAT_CHOI_MAP.md](ban_do/LUAT_C
 
 - Chiếm một ô, chắn đường, không chạm lấy được.
 - Khi một xe sát bên (trên, dưới, trái, phải) được lấy đi, hộp mở ra thành xe thường (màu ghi trong dữ liệu màn), từ đó theo luật chọn xe bình thường.
+- Điều kiện mở là **việc lấy xe kề**, không phải "ô kề đang trống": ô kề trống sẵn từ đầu không làm hộp mở; ô vừa trống mà có xe khác lấp vào ngay (hầm nhả) thì hộp vẫn mở.
+- Hộp mở ra thành xe không làm mở hộp khác (không có phản ứng dây chuyền).
 
 ## 6. Hầm
 
 - Chiếm một ô bất kỳ trong bãi, chắn đường như xe.
 - Quay về 1 trong 4 hướng; trên hầm có mũi tên chỉ hướng và số xe còn bên trong.
 - Dữ liệu màn ghi hướng và danh sách màu các xe bên trong (theo thứ tự ra).
-- Ô ngay trước miệng hầm trống thì hầm nhả ngay 1 xe vào ô đó, số giảm 1.
+- Ô ngay trước miệng hầm trống thì hầm nhả ngay 1 xe vào ô đó, số giảm 1. Áp dụng cả lúc vào màn: ô đó trống sẵn thì hầm nhả luôn 1 xe trước lượt đầu.
 - Hết xe (số 0): hầm vẫn nằm đó và vẫn chắn đường.
 - Ràng buộc thiết kế: ô trước miệng hầm phải thuộc bãi, và khi dọn hết các vật cản thì ô đó phải thông được ra lối ra.
 - Ràng buộc thiết kế: hai hầm không được chung một ô trước miệng, để thứ tự nhả xe luôn rõ ràng.

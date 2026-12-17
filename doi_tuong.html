@@ -193,6 +193,7 @@
           <li><b>Tunnel</b> · hướng, hàng xe, nhả xe</li>
           <li><b>Tray</b> · 7 ô, chèn theo màu, xóa bộ 3</li>
           <li><b>GameSession</b> · nhận chạm, báo thắng/thua</li>
+          <li><b>BoardParser</b> · đọc chữ của bãi → dựng ván, kiểm bãi (game và Editor dùng chung; chốt 17/12)</li>
         </ul>
       </div>
       <div class="g" style="border-color:var(--data)">
@@ -217,6 +218,7 @@
         <h3 style="color:var(--view)">D · Hiển thị</h3>
         <div class="note">MonoBehaviour. Chỉ vẽ và nhận chạm, không chứa luật.</div>
         <ul>
+          <li><b>SessionController</b> · nối chạm → ván chơi → phần hình, báo thắng/thua (chốt 17/12)</li>
           <li><b>BoardView</b>, <b>CarView</b>, <b>TrayView</b></li>
           <li><b>HUD</b> · xu, mạng, số màn</li>
           <li>Bảng Thắng / Thua / Thêm chỗ / Home / Debug</li>
@@ -226,7 +228,6 @@
         <h3 style="color:var(--tool)">E · Công cụ Editor</h3>
         <div class="note">Chỉ chạy trong Unity Editor, dùng để làm màn.</div>
         <ul>
-          <li><b>BoardParser</b> · đọc + kiểm bãi</li>
           <li><b>ColorAssigner</b> · tô màu xe</li>
           <li><b>Solver</b> · giải thử (DFS)</li>
           <li><b>DifficultyMeter</b> + <b>RandomBot</b>, <b>GreedyBot</b> · đo độ khó</li>

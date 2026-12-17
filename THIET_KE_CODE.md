@@ -17,18 +17,22 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban
   | Scene, prefab, giao diện, chụp màn hình kiểm tra | Coplay (Unity Editor đang mở) |
   | Chạy test, build APK | Unity CLI chạy nền (đóng Editor); khi Editor mở thì dùng Test Runner |
 
-- **[đề xuất]** Mỗi khối là một assembly; chiều phụ thuộc: Lõi luật → Tiến trình → Dữ liệu → Hiển thị; Công cụ Editor dùng Lõi luật + Dữ liệu. Chỉ có **một** lõi luật cho game, Solver, bot và test.
+- **[chốt]** Mỗi khối là một assembly. Phụ thuộc: Lõi luật và Tiến trình không dùng ai; Dữ liệu màn dùng Lõi luật; Hiển thị dùng Lõi luật + Dữ liệu màn + Tiến trình; Công cụ Editor dùng Lõi luật + Dữ liệu màn. Không phụ thuộc vòng. Chỉ có **một** lõi luật cho game, Solver, bot và test.
 - **[đề xuất]** Kiểm thử: EditMode test cho Lõi luật và Tiến trình (đồng hồ giả), cộng một test kiểm 5 màn giải được và khó tăng dần.
 
 ## 2. Đối tượng **[chốt]**
 
 | Khối | Đối tượng |
 |---|---|
-| A · Lõi luật (C# thuần) | `Board`, `Cell`, `Car`, `MysteryBox`, `Tunnel`, `Tray`, `GameSession`, `ExitPathFinder`, `TurnEvent` |
+| A · Lõi luật (C# thuần) | `Board`, `Cell`, `Car`, `MysteryBox`, `Tunnel`, `Tray`, `GameSession`, `ExitPathFinder`, `TurnEvent`, `BoardParser`, `TunnelData` |
 | B · Dữ liệu (ScriptableObject) | `LevelData`, `LevelLadder`, `GameConfig` — chi tiết ở [DU_LIEU_MAN.md](DU_LIEU_MAN.md) |
 | C · Tiến trình | `PlayerProgress`, `SaveSystem`, `IClock` |
-| D · Hiển thị (MonoBehaviour) | `BoardView`, `CarView`, `TrayView`, `HUD`, bảng Thắng / Thua / Home / Debug |
-| E · Công cụ Editor | `BoardParser`, `ColorAssigner`, `Solver`, `DifficultyMeter`, `RandomBot`, `GreedyBot` |
+| D · Hiển thị (MonoBehaviour) | `SessionController`, `BoardView`, `CarView`, `TrayView`, `HUD`, bảng Thắng / Thua / Home / Debug |
+| E · Công cụ Editor | `ColorAssigner`, `Solver`, `DifficultyMeter`, `RandomBot`, `GreedyBot` |
+
+**Lõi luật lấy màn từ đâu [chốt]:** `BoardParser` nằm trong Lõi luật và chỉ nhận chuỗi thuần: `Parse(grid, colors, tunnels)` → `GameSession`. `LevelData` (Unity) chỉ là hộp đựng các chuỗi đó; game đọc `LevelData` rồi đưa chuỗi cho `BoardParser`, test đưa chuỗi gõ tay. Lõi luật không dùng kiểu nào của Unity; `GameSession` không giữ `LevelData`.
+
+**Ai gọi ai trong một lượt [chốt]:** `SessionController` (một cho mỗi màn) nối ba phần, không tự tính luật: `BoardView` báo xe bị chạm → `SessionController` gọi `GameSession.Pick` → nhận `List<TurnEvent>` → đưa phần hình diễn lại → thắng/thua thì báo `PlayerProgress`.
 
 Không thành lớp: màu (enum), đường trống / tường (loại ô), lối ra (hàng ảo dưới bãi), mắt (suy ra từ `dist`), bộ 3 (sự kiện).
 
@@ -62,14 +66,26 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 ### GameSession
 - `Board` · `Tray` · `int[] tunnelNext` · `GamePhase phase` (`enum GamePhase { Playing, Won, Lost }`) · `bool recordEvents`.
 - `Pick` chỉ chạy ở `Playing`. Khay đầy → `Lost`; bãi và khay trống → `Won`.
+- Thứ tự một lượt `Pick(xe)` **[chốt]**:
+  1. Kiểm: pha `Playing` và xe có mắt (theo `dist` hiện có). Sai thì từ chối, không đổi gì.
+  2. Lập `path` (chỉ khi `recordEvents`).
+  3. Gỡ xe khỏi ô P; P thành đường.
+  4. Mở mọi hộp kề P (trên → dưới → trái → phải).
+  5. Hầm có ô trước miệng là P nhả 1 xe vào P (nếu còn).
+  6. Xe vào khay; đủ bộ 3 thì xóa.
+  7. Xét kết quả: bãi và khay trống → `Won`; khay đầy → `Lost`.
+  8. Chạy lại `ExitPathFinder` để có `dist` cho lượt sau.
+  Các bước 4–6 đổi những chỗ tách rời (ô hộp, ô P, khay) và không tạo thêm lần "lấy xe", nên trạng thái cuối không phụ thuộc thứ tự; thứ tự cố định để sự kiện và test dễ đoán.
+- Lúc tạo ván: hầm nào có ô trước miệng trống thì nhả 1 xe ngay, rồi chạy `ExitPathFinder` lần đầu.
 - Một lượt được tính trọn rồi trả `List<TurnEvent>`; phần hình diễn lại theo thứ tự. `recordEvents = false` (bot, Solver): không ghi sự kiện, không lập `path`.
-- `Clone()`: chép `cells.Clone()`, `tunnelNext.Clone()`, `new List<Car>(tray)`, `phase`; bản sao luôn `recordEvents = false`. Dùng chung: mọi `Car`, `Tunnel`, `MysteryBox`, `LevelData`.
+- `Clone()`: chép `cells.Clone()`, `tunnelNext.Clone()`, `new List<Car>(tray)`, `phase`, `dist` (máy tìm đường riêng); bản sao luôn `recordEvents = false`. Dùng chung: mọi `Car`, `Tunnel`, `MysteryBox`.
 
 ### TurnEvent
-- Ví dụ một lượt: `CarToTray(xe, path, slotIndex)`, `BoxOpened(ô, xe)`, `TunnelReleased(hầm, xe → ô)`, `TripleCleared(màu)`.
+- Thứ tự trong một lượt theo đúng các bước của `Pick`: `CarToTray(xe, path, slotIndex)` → `BoxOpened(ô, xe)` (0..4 cái) → `TunnelReleased(hầm, xe → ô)` (0..1) → `TripleCleared(màu)` (0..1). Pha đổi thì phần hình đọc `phase` sau lượt.
 - `CarToTray` mang `path` (trong bãi tới lối ra) + `slotIndex` (ô đích trong khay, do Tray quyết). Đoạn trên đường lớn phần hình tự vẽ.
 
 ### ExitPathFinder
+- Mỗi `GameSession` giữ một `ExitPathFinder` riêng; `Clone()` chép luôn `dist` (không tính lại), không ván nào dùng chung `dist` với ván khác. **[chốt]**
 - `Queue<(int,int)> frontier`: tạo một lần, tái dùng.
 - `int[rows+1, cols] dist`: −1 = không tới được lối ra. Hàng `rows` là lối ra (ô canh), sẵn `dist = 0`, nạp vào Queue từ đầu.
   Lan BFS chỉ đi vào ô `r < rows`; chỉ bước xét ô kề mới nhìn xuống hàng `rows`; không đọc `Board.cells` ở hàng `rows`.
@@ -87,17 +103,32 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 | A1 | Xe nào có mắt? | BFS nhiều nguồn từ hàng lối ra, ghi `dist` | ExitPathFinder | [chốt] |
 | A2 | Xe đi đường nào? | Đi xuống theo `dist` giảm dần (§3 ExitPathFinder) | ExitPathFinder | [chốt] |
 | A3 | Xe vào khay đứng đâu, khi nào xóa? | Chèn theo nhóm màu + xóa bộ 3 bằng một vòng quét | Tray | [chốt] |
-| B1 | Dữ liệu màn có sai không? | Kiểm bất biến (ký tự, bội 3, mỗi ô hầm đúng một `TunnelData`, không chung miệng hầm) + kiểm miệng hầm thông được lối ra | BoardParser | [đề xuất] |
-| C1 | Gán màu nào vào xe nào? | Fisher–Yates shuffle, thử nhiều lần | ColorAssigner | [đề xuất] |
+| A4 | Một lượt xử lý theo thứ tự nào? | 8 bước cố định (§3 GameSession); hộp mở theo việc lấy xe kề | GameSession | [chốt] |
+| B1 | Dữ liệu màn có sai không? | Kiểm cấu trúc, mỗi lỗi kèm hàng/cột (§4.1). Thắng được hay không là việc của D1 | BoardParser | [chốt] |
+| C1 | Gán màu nào vào xe nào? | Fisher–Yates shuffle có seed, thử nhiều lần, chọn theo §4.2 | ColorAssigner | [chốt] |
 | D1 | Khay k ô có thắng được không? | DFS + quay lui + `deadStates`; tìm được một cách thắng là dừng | Solver | [chốt] |
 | E1 | Đỉnh khay? | Hỏi D1 với k = 3, 4, …, 7; k đầu tiên thắng = đỉnh; tới 7 không thắng → loại màn | DifficultyMeter | [chốt] |
 | E2 | Tỉ lệ thắng? | Monte Carlo: bot chơi 1000 ván có seed (Random, Greedy + ε); bot chỉ chơi tới, không Clone | DifficultyMeter | [chốt] |
+
+### 4.1 B1: danh sách kiểm **[chốt]**
+- **Hình**: các hàng dài bằng nhau; ký tự hợp lệ; có ít nhất 1 xe.
+- **Hầm**: mỗi ô hầm có đúng 1 `TunnelData` cùng tọa độ và ngược lại; hầm có ≥ 1 xe; ô trước miệng nằm trong bãi, không phải `#` hay hầm; hai hầm không chung ô trước miệng.
+- **Đường ra**: bỏ hết xe và hộp, giữ hầm và tường, chạy BFS của A1; mọi ô xe, ô hộp, ô trước miệng hầm phải tới được lối ra (có ô kề `dist ≥ 0`).
+- **Hộp**: mỗi hộp có ít nhất 1 ô kề là xe, hộp hoặc ô trước miệng hầm.
+- **Số xe**: ô xe + ô hộp + xe trong hầm chia hết cho 3.
+- **Màu** (sau khi tô): `colors` cùng cỡ `grid`, có màu ở mọi ô xe và ô hộp; chuỗi màu hầm dài bằng số xe hầm; mỗi màu chia hết cho 3.
+- Đầu ra: danh sách lỗi (rỗng = hợp lệ), mỗi lỗi ghi hàng, cột và lý do.
+- Gặp lỗi: **Editor** liệt kê mọi lỗi, màn còn lỗi thì không cho tô màu. **Trong game** chạy cùng hàm; có lỗi thì `Debug.LogError` và quay về màn chọn màn.
+
+### 4.2 C1: thử và chọn cách tô **[chốt]**
+1. Mỗi bãi tô thử **200 lần** (seed khác nhau; số lần chỉnh sau khi đo thời gian chạy thật). Mỗi lần chỉ đo đỉnh khay (E1), ghi `(seed, đỉnh)`.
+2. Với một ô mục tiêu: chỉ lần tô có **đúng đỉnh** mới đo tỉ lệ thắng (E2, 1000 ván).
+3. Giữ lần có tỉ lệ thắng **gần mục tiêu nhất**; bằng nhau thì seed nhỏ hơn.
 
 Định nghĩa đỉnh khay: [GLOSSARY.md](GLOSSARY.md). Cách dùng các con số để xếp màn: [DU_LIEU_MAN.md §3](DU_LIEU_MAN.md).
 
 ## 5. Chưa chốt
 
-- Quan hệ giữa các lớp theo OOP (ai giữ ai, ai gọi ai); assembly và chiều phụ thuộc (§1).
 - Cách kiểm thử (§1).
 - Giới hạn số xe mỗi màn (khóa `ulong` chứa tối đa 64) và trần số trạng thái của Solver: chốt sau khi đo trên bãi thật.
 - Hồi mạng: khi cộng mạng phải dời mốc thời gian để giữ phần lẻ. Lối cho nút Debug "Thắng ngay / Thua ngay" đặt thẳng `phase`.

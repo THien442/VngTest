@@ -17,6 +17,8 @@ Nguồn: video gốc (ghi chép thô `bang_chung/bang_luat_choi_tu_video.md`) + 
 | 16/12 | Hầm ở ô bất kỳ, có hướng và số; ràng buộc miệng hầm thông được (§6) | Video màn 6 (ảnh 06), ảnh màn 8 (6 hầm giữa bãi), hầm quay phải | |
 | 17/12 | Hai hầm không chung ô trước miệng (§6) | Để Solver suy được trạng thái từ tập xe đã lấy. Video `video_cau_truc/9_diem2_solver.mp4` | |
 | 16/12 | Hộp "?" mở khi xe kề được lấy (§5) | Video màn 12 (ảnh 06). Đề xuất, người dùng không phản đối | |
+| 17/12 | Điều kiện mở hộp là **việc lấy xe kề**, không phải ô kề trống (§5) | Thẻ hướng dẫn game 2:42 "Collect adjacent car…"; màn 11 (3:04) mỗi hộp mở đúng lúc xe dưới nó bị lấy. Video `bang_chung/10_hop_mo_khi_lay_xe_ke.mp4`. Video không có cảnh phân biệt được hai cách hiểu, chốt theo câu chữ | "Mở khi ô kề trống" |
+| 17/12 | Hầm nhả xe cả lúc vào màn nếu ô trước miệng trống (§6) | Đúng câu luật "trống thì nhả ngay", không cần luật riêng | Coi là lỗi dữ liệu màn |
 | 16/12 | Tường = ô ngoài bãi lọt giữa bãi (§1) | Video màn 15 (ảnh 08): cùng nền xám, viền kem | Tường là vật cản riêng |
 | 16/12 | Thang máy gộp vào hầm (§6) | Luật giống nhau; README ghi chú việc gộp | Hai loại riêng |
 | 16/12 | Giữ xu và mạng (§7) | | Bỏ xu, mạng |
