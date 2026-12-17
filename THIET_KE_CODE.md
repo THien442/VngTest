@@ -28,7 +28,7 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban
 | B · Dữ liệu (ScriptableObject) | `LevelData`, `LevelLadder`, `GameConfig` — chi tiết ở [DU_LIEU_MAN.md](DU_LIEU_MAN.md) |
 | C · Tiến trình | `PlayerProgress`, `SaveSystem`, `IClock` |
 | D · Hiển thị (MonoBehaviour) | `SessionController`, `BoardView`, `CarView`, `TrayView`, `HUD`, bảng Thắng / Thua / Home / Debug |
-| E · Công cụ Editor | `ColorAssigner`, `Solver`, `DifficultyMeter`, `RandomBot`, `GreedyBot` |
+| E · Công cụ Editor | `ColorAssigner`, `Solver`, `DifficultyMeter`, `Bot` (hồ sơ Random, trộn 70/20/10), `WinRateMeter` |
 
 **Lõi luật lấy màn từ đâu [chốt]:** `BoardParser` nằm trong Lõi luật và chỉ nhận chuỗi thuần: `Parse(grid, colors, tunnels, trayCapacity)` → `GameSession` (game truyền 7, Solver thử 3…7). `LevelData` (Unity) chỉ là hộp đựng các chuỗi đó; game đọc `LevelData` rồi đưa chuỗi cho `BoardParser`, test đưa chuỗi gõ tay. Lõi luật không dùng kiểu nào của Unity; `GameSession` không giữ `LevelData`.
 
@@ -109,7 +109,7 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 | C1 | Gán màu nào vào xe nào? | Fisher–Yates shuffle có seed, thử nhiều lần, chọn theo §4.2 | ColorAssigner | [chốt] |
 | D1 | Khay k ô có thắng được không? | DFS + quay lui + `deadStates`; tìm được một cách thắng là dừng | Solver | [chốt] |
 | E1 | Đỉnh khay? | Hỏi D1 với k = 3, 4, …, 7; k đầu tiên thắng = đỉnh; tới 7 không thắng → loại màn | DifficultyMeter | [chốt] |
-| E2 | Tỉ lệ thắng? | Monte Carlo: bot chơi 1000 ván có seed (Random, Greedy + ε); bot chỉ chơi tới, không Clone | DifficultyMeter | [chốt] |
+| E2 | Tỉ lệ thắng? | Monte Carlo: bot chơi 1000 ván có seed (Random, trộn 70/20/10 — [DU_LIEU_MAN.md §3](DU_LIEU_MAN.md)); bot chỉ chơi tới, không Clone | WinRateMeter, Bot | [chốt] |
 
 ### 4.1 B1: danh sách kiểm **[chốt]**
 - **Hình**: các hàng dài bằng nhau; ký tự hợp lệ; có ít nhất 1 xe.

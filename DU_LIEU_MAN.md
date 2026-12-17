@@ -52,16 +52,23 @@ Ba con số, ưu tiên theo thứ tự:
    | 5 | Xanh | 2 | 2 |
    | 6 | Xanh | 3 | 0 |
 
-3. **Tỉ lệ thắng của bot Greedy + ε (ε = 30%)**: phân biệt hai màn cùng đỉnh khay (đỉnh khay chỉ đo chỗ hẹp nhất, không đo việc tìm ra thứ tự đúng khó hay dễ). Tính bằng E2.
-   - Bot (dùng chung lõi luật, 1000 ván mỗi phương án, có seed): **Random** làm mốc; **Greedy + ε** ưu tiên xe giúp đủ bộ 3, tránh mở màu mới khi khay gần đầy, ε% số lần chọn bừa (10% "người giỏi", 30% "người mới").
-   - **Người chơi thử kiểm chứng**: 3–5 người chơi 5 màn theo thứ tự, ghi số lần thử đến khi thắng và cảm nhận dễ / vừa / khó. Thứ tự khó dễ khác bot thì chỉnh ε hoặc mục tiêu rồi chạy lại. Cần đúng thứ tự, không cần khớp %.
+3. **Tỉ lệ thắng của bot trộn 70/20/10** **[chốt 17/12]**: phân biệt hai màn cùng đỉnh khay (đỉnh khay chỉ đo chỗ hẹp nhất, không đo việc tìm ra thứ tự đúng khó hay dễ). Tính bằng E2.
+   - Bot dùng chung lõi luật, khay 7 ô, 1000 ván mỗi màn, ván thứ i dùng seed = seed gốc + i. Bot chỉ thấy màu xe có mắt (không nhìn trước hộp, hầm).
+   - Mỗi xe có mắt thuộc 1 loại theo số xe cùng màu đang trong khay: **chốt bộ 3** (đang có 2), **thành đôi** (đang có 1), **màu mới** (đang có 0).
+   - **Mỗi lượt** bot tung xúc xắc chọn cách đi:
+     - **70% G1**: chốt bộ 3 > thành đôi > màu mới.
+     - **20% G2**: chốt bộ 3 trước; thành đôi và màu mới ngang nhau, trừ khi khay **gần đầy** (còn ≤ 3 ô trống) thì thành đôi > màu mới.
+     - **10% chọn bừa**: bốc đều một xe trong mọi xe có mắt.
+     - Bằng hạng thì bốc ngẫu nhiên. Hết xe có mắt mà khay chưa đầy (màn lỗi theo B1) thì tính thua.
+   - Bot **Random** (100% chọn bừa) chạy kèm làm mốc.
+   - **Người chơi thử kiểm chứng**: 3–5 người chơi 5 màn theo thứ tự, ghi số lần thử đến khi thắng và cảm nhận dễ / vừa / khó. Thứ tự khó dễ khác bot thì chỉnh tỉ lệ trộn hoặc mục tiêu rồi chạy lại. Cần đúng thứ tự, không cần khớp %.
    - Kiểm bộ đo bằng EditMode test trên bãi nhỏ tính tay được: tất cả lấy được → 100%; bắt buộc đầy khay → 0%; cùng seed → cùng kết quả.
 
 ## 4. Thang mục tiêu 5 màn
 
 Số đoán ban đầu, chỉnh sau khi chơi thử. Tỉ lệ thắng tính trên mỗi lần thử (~40% ≈ 2–3 lần mới qua).
 
-| Màn | Số màu | Đỉnh khay | Tỉ lệ thắng (Greedy + ε 30%) |
+| Màn | Số màu | Đỉnh khay | Tỉ lệ thắng (bot trộn 70/20/10) |
 |---|---|---|---|
 | 1 | 3 | 3 | 100% |
 | 2 | 4 | 4 | ~85% |

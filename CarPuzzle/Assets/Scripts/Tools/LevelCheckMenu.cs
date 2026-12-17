@@ -43,6 +43,9 @@ namespace CarMatch.Tools
                 report.AppendLine($"Level {i + 1} ({entry.level.name}): cars {entry.level.CarCount}, " +
                                   $"tray peak {measured} (target {entry.trayPeak}){(match ? "" : " MISMATCH")}, " +
                                   $"states {peak.statesExpanded}, {watch.ElapsedMilliseconds} ms");
+                float mixed = WinRateMeter.WinRate(entry.level.CreateSession, BotProfile.Mixed);
+                float random = WinRateMeter.WinRate(entry.level.CreateSession, BotProfile.Random);
+                report.AppendLine($"    win rate mixed bot {mixed:P1} (target {entry.winRate:P0}), random bot {random:P1}");
             }
 
             if (ok) Debug.Log(report.ToString());

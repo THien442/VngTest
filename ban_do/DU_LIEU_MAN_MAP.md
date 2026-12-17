@@ -11,6 +11,8 @@ Chỉ ghi **vì sao, ngày nào, đã loại gì**. Nội dung hiện hành ch�
 | 16/12 | Ba con số đo: số màu, đỉnh khay, tỉ lệ thắng bot (§3) | Đỉnh khay chỉ đo chỗ hẹp nhất; cần thêm tỉ lệ thắng để phân biệt màn cùng đỉnh | Chỉ dùng số nước đi (như Blossom) |
 | 16/12 | Bot sàng lọc, người chơi thử kiểm chứng (§3) | Bot đo được hàng trăm cách tô mỗi bãi; người chỉ chơi 5 màn, ít ván, số dao động và người học sau mỗi lần | Chỉ dùng người |
 | 16/12 | Cột tỉ lệ thắng theo Greedy + ε 30%, màn 1 = 100% (§4) | Giả lập người mới; bot chọn bừa chỉ làm mốc | |
+| 17/12 | Thay Greedy + ε bằng bot trộn theo từng lượt: 70% G1, 20% G2, 10% chọn bừa; gần đầy = còn ≤ 3 ô (§3) | Giống người thật lúc khôn lúc ẩu ngay trong một ván; G1 một mình quá khôn, G2 một mình quá ẩu | Greedy + ε một tham số; trộn theo từng ván; hai mức ε 10% / 30% |
+| 17/12 | Test thang chỉ kiểm màn 1 = 100% và tỉ lệ thắng không tăng; không bắt khớp % mục tiêu | Mục tiêu % là số đoán, chưa có C1 để chỉnh màn | Bắt khớp ±10 điểm |
 | 17/12 | Thống nhất định nghĩa đỉnh khay (GLOSSARY) | Trước đó 3 tài liệu ghi 3 định nghĩa, một bản lệch 1. Thang 3/4/5/5/6 được đặt theo định nghĩa "số ô ít nhất", nên giữ nguyên thang | "Số xe nằm lại + 1 ô" |
 | 16/12 | Vẽ lưới bằng ký tự (§1) | Nhìn chuỗi là thấy hình bãi | Lưới bấm-để-vẽ (để sau) |
 | 17/12 | `TunnelData[]` ghép theo tọa độ (§1) | Ghép theo thứ tự đọc thì thêm/xóa một hầm làm lệch màu mà không báo lỗi. Mảng vì số hầm cố định, chỉ đọc; Unity không lưu Dictionary/Queue/Stack | `List<string>` theo thứ tự đọc; danh sách số xe riêng |

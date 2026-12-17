@@ -29,4 +29,4 @@ _Tránh_: coi tường là một loại vật cản riêng.
 **Đỉnh khay**: số ô khay ít nhất để thắng một màn = số xe nhiều nhất từng có trong khay, **tính cả lúc xe vừa vào chưa xóa bộ 3**, lấy mức thấp nhất trên mọi thứ tự lấy xe. Nhỏ nhất có thể là 3.
 _Tránh_: đếm số xe nằm lại sau khi xóa (nhỏ hơn đúng 1).
 
-**Tỉ lệ thắng**: phần trăm ván bot Greedy + ε thắng một màn (cách đo: DU_LIEU_MAN §3).
+**Tỉ lệ thắng**: phần trăm ván bot trộn 70/20/10 thắng một màn (cách đo: DU_LIEU_MAN §3).
