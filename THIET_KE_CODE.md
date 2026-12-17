@@ -8,7 +8,7 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban
 
 ## 1. Project và cách làm việc
 
-- **[chốt]** Project Unity 6000.0.37f1 ở gốc repo `S:\VngTest`, `.gitignore` chuẩn Unity; `_nhap_web_cu/` không vào repo.
+- **[chốt]** Project Unity 6000.0.37f1 ở thư mục `CarPuzzle/` (`S:\VngTest\CarPuzzle`); tài liệu ở gốc repo, `.gitignore` chuẩn Unity; `_nhap_web_cu/` không vào repo.
 - **[chốt]** Chia việc:
 
   | Việc | Làm bằng |
@@ -30,7 +30,7 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban
 | D · Hiển thị (MonoBehaviour) | `SessionController`, `BoardView`, `CarView`, `TrayView`, `HUD`, bảng Thắng / Thua / Home / Debug |
 | E · Công cụ Editor | `ColorAssigner`, `Solver`, `DifficultyMeter`, `RandomBot`, `GreedyBot` |
 
-**Lõi luật lấy màn từ đâu [chốt]:** `BoardParser` nằm trong Lõi luật và chỉ nhận chuỗi thuần: `Parse(grid, colors, tunnels)` → `GameSession`. `LevelData` (Unity) chỉ là hộp đựng các chuỗi đó; game đọc `LevelData` rồi đưa chuỗi cho `BoardParser`, test đưa chuỗi gõ tay. Lõi luật không dùng kiểu nào của Unity; `GameSession` không giữ `LevelData`.
+**Lõi luật lấy màn từ đâu [chốt]:** `BoardParser` nằm trong Lõi luật và chỉ nhận chuỗi thuần: `Parse(grid, colors, tunnels, trayCapacity)` → `GameSession` (game truyền 7, Solver thử 3…7). `LevelData` (Unity) chỉ là hộp đựng các chuỗi đó; game đọc `LevelData` rồi đưa chuỗi cho `BoardParser`, test đưa chuỗi gõ tay. Lõi luật không dùng kiểu nào của Unity; `GameSession` không giữ `LevelData`.
 
 **Ai gọi ai trong một lượt [chốt]:** `SessionController` (một cho mỗi màn) nối ba phần, không tự tính luật: `BoardView` báo xe bị chạm → `SessionController` gọi `GameSession.Pick` → nhận `List<TurnEvent>` → đưa phần hình diễn lại → thắng/thua thì báo `PlayerProgress`.
 
@@ -64,7 +64,8 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 - Không có mảng đếm màu: một vòng quét vừa tìm chỗ chèn (sau xe cùng màu cuối) vừa đếm xe cùng màu (xe cùng màu luôn liền nhau).
 
 ### GameSession
-- `Board` · `Tray` · `int[] tunnelNext` · `GamePhase phase` (`enum GamePhase { Playing, Won, Lost }`) · `bool recordEvents`.
+- `Board` · `Tray` · `int[] tunnelNext` · `GamePhase Phase` (`enum GamePhase { Playing, Won, Lost }`) · `bool recordEvents`.
+- **[chốt 17/12]** Bên ngoài Lõi luật chỉ đọc được trạng thái: `Board` có indexer chỉ đọc, `Tray.Cars` và `Tunnel.Cars` là `IReadOnlyList`, `tunnelNext` riêng tư (đọc qua `TunnelRemaining`), `Phase` chỉ đổi qua `Pick` hoặc `ForcePhase` (nút Debug). `Board` và `Tunnel` chép mảng đầu vào.
 - `Pick` chỉ chạy ở `Playing`. Khay đầy → `Lost`; bãi và khay trống → `Won`.
 - Thứ tự một lượt `Pick(xe)` **[chốt]**:
   1. Kiểm: pha `Playing` và xe có mắt (theo `dist` hiện có). Sai thì từ chối, không đổi gì.
@@ -81,8 +82,8 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 - `Clone()`: chép `cells.Clone()`, `tunnelNext.Clone()`, `new List<Car>(tray)`, `phase`, `dist` (máy tìm đường riêng); bản sao luôn `recordEvents = false`. Dùng chung: mọi `Car`, `Tunnel`, `MysteryBox`.
 
 ### TurnEvent
-- Thứ tự trong một lượt theo đúng các bước của `Pick`: `CarToTray(xe, path, slotIndex)` → `BoxOpened(ô, xe)` (0..4 cái) → `TunnelReleased(hầm, xe → ô)` (0..1) → `TripleCleared(màu)` (0..1). Pha đổi thì phần hình đọc `phase` sau lượt.
-- `CarToTray` mang `path` (trong bãi tới lối ra) + `slotIndex` (ô đích trong khay, do Tray quyết). Đoạn trên đường lớn phần hình tự vẽ.
+- Thứ tự trong một lượt theo đúng các bước của `Pick`: `CarToTray(xe, ô xuất phát, path, slotIndex)` → `BoxOpened(ô, xe)` (0..3 cái) → `TunnelReleased(hầm, xe → ô)` (0..1) → `TripleCleared(màu)` (0..1). Pha đổi thì phần hình đọc `phase` sau lượt.
+- `CarToTray` mang ô xuất phát (cần khi `path` rỗng và hầm lấp ngay ô vừa trống) + `path` (trong bãi tới lối ra) + `slotIndex` (ô đích trong khay, do Tray quyết). Đoạn trên đường lớn phần hình tự vẽ.
 
 ### ExitPathFinder
 - Mỗi `GameSession` giữ một `ExitPathFinder` riêng; `Clone()` chép luôn `dist` (không tính lại), không ván nào dùng chung `dist` với ván khác. **[chốt]**
@@ -104,7 +105,7 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 | A2 | Xe đi đường nào? | Đi xuống theo `dist` giảm dần (§3 ExitPathFinder) | ExitPathFinder | [chốt] |
 | A3 | Xe vào khay đứng đâu, khi nào xóa? | Chèn theo nhóm màu + xóa bộ 3 bằng một vòng quét | Tray | [chốt] |
 | A4 | Một lượt xử lý theo thứ tự nào? | 8 bước cố định (§3 GameSession); hộp mở theo việc lấy xe kề | GameSession | [chốt] |
-| B1 | Dữ liệu màn có sai không? | Kiểm cấu trúc, mỗi lỗi kèm hàng/cột (§4.1). Thắng được hay không là việc của D1 | BoardParser | [chốt] |
+| B1 | Dữ liệu màn có sai không? | Kiểm cấu trúc, mỗi lỗi kèm hàng/cột (§4.1). Thắng được hay không là việc của D1; màn có thể đi vào thế hết nước đi (không xe nào có mắt, khay chưa đầy) là **màn lỗi**, Solver loại, luật không thêm kiểu thua này **[chốt 17/12]** | BoardParser | [chốt] |
 | C1 | Gán màu nào vào xe nào? | Fisher–Yates shuffle có seed, thử nhiều lần, chọn theo §4.2 | ColorAssigner | [chốt] |
 | D1 | Khay k ô có thắng được không? | DFS + quay lui + `deadStates`; tìm được một cách thắng là dừng | Solver | [chốt] |
 | E1 | Đỉnh khay? | Hỏi D1 với k = 3, 4, …, 7; k đầu tiên thắng = đỉnh; tới 7 không thắng → loại màn | DifficultyMeter | [chốt] |
@@ -131,5 +132,6 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 
 - Cách kiểm thử (§1).
 - Giới hạn số xe mỗi màn (khóa `ulong` chứa tối đa 64) và trần số trạng thái của Solver: chốt sau khi đo trên bãi thật.
-- Hồi mạng: khi cộng mạng phải dời mốc thời gian để giữ phần lẻ. Lối cho nút Debug "Thắng ngay / Thua ngay" đặt thẳng `phase`.
+- Hồi mạng: khi cộng mạng phải dời mốc thời gian để giữ phần lẻ. Nút Debug "Thắng ngay / Thua ngay" gọi `GameSession.ForcePhase`.
+- Giới hạn 64 xe (khóa `ulong` của Solver): thêm kiểm vào B1 khi làm Solver; cần hơn 64 thì đổi khóa sang 2 `ulong` (128 xe).
 - Booster: [LUAT_CHOI.md — Chưa chốt](LUAT_CHOI.md).

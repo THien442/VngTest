@@ -1,16 +1,16 @@
 _nhap_web_cu/
 
 # Unity
-/[Ll]ibrary/
-/[Tt]emp/
-/[Oo]bj/
-/[Bb]uild/
-/[Bb]uilds/
-/[Ll]ogs/
-/[Uu]ser[Ss]ettings/
-/[Mm]emoryCaptures/
-/[Rr]ecordings/
-/Assets/Plugins/Editor/JetBrains*
+/CarPuzzle/[Ll]ibrary/
+/CarPuzzle/[Tt]emp/
+/CarPuzzle/[Oo]bj/
+/CarPuzzle/[Bb]uild/
+/CarPuzzle/[Bb]uilds/
+/CarPuzzle/[Ll]ogs/
+/CarPuzzle/[Uu]ser[Ss]ettings/
+/CarPuzzle/[Mm]emoryCaptures/
+/CarPuzzle/[Rr]ecordings/
+/CarPuzzle/Assets/Plugins/Editor/JetBrains*
 .vs/
 .idea/
 .vscode/

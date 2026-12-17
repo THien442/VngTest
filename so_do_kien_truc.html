@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sơ đồ kiến trúc hệ thống — CarPuzzle</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #fff; --ink: #1f2328; --mute: #6a6f76; --line: #d9d7d2;
+    --parse: #f3e3c3; --parse-b: #c9952f;
+    --session: #fbd9c4; --session-b: #d9682b;
+    --state: #d6e6f7; --state-b: #3b78c2;
+    --obj: #d8eedd; --obj-b: #3e9156;
+    --out: #e6dcf5; --out-b: #7b55c0;
+    --todo: #eeeeee; --todo-b: #9a9a9a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--mute); margin: 0 0 28px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 20px 22px; margin-bottom: 22px; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  .note { color: var(--mute); margin: 0 0 14px; font-size: 14px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--mute); margin-top: 10px; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px;
+                         border-radius: 3px; margin-right: 6px; vertical-align: -1px;
+                         background: var(--c); border: 1.5px solid var(--b); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--mute); font-weight: 600; font-size: 13px; }
+  td code, p code { font-family: Consolas, monospace; font-size: 13px; background: #f1efea;
+                    padding: 1px 5px; border-radius: 4px; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px;
+         border: 1px solid var(--b); background: var(--c); white-space: nowrap; }
+  td.n { text-align: right; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; counter-reset: s; }
+  .step { border: 1.5px solid var(--session-b); background: #fff7f1; border-radius: 8px; padding: 10px 12px;
+          font-size: 14px; position: relative; }
+  .step b { display: block; color: var(--session-b); font-size: 13px; }
+  .step small { color: var(--mute); display: block; margin-top: 4px; font-size: 12.5px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+<h1>Sơ đồ kiến trúc hệ thống — CarPuzzle</h1>
+<p class="sub">Project Unity <code>CarPuzzle/</code> · Đã xong: khối <b>A · Lõi luật</b> (14 file C#) và 5 file test.</p>
+
+<!-- ============ 1. TOÀN CẢNH ============ -->
+<section>
+  <h2>1. Toàn cảnh: 5 khối</h2>
+  <p class="note">Mỗi khối là một assembly riêng. Mũi tên = "dùng". Lõi luật không dùng ai và không dùng Unity.</p>
+  <svg viewBox="0 0 1000 300" role="img" aria-label="Năm khối và quan hệ dùng nhau">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#6a6f76"/>
+      </marker>
+    </defs>
+    <!-- D Hiển thị -->
+    <rect x="360" y="14" width="280" height="70" rx="8" fill="var(--todo)" stroke="var(--todo-b)" stroke-dasharray="6 4" stroke-width="1.5"/>
+    <text x="500" y="42" text-anchor="middle" font-weight="600" font-size="15">D · Hiển thị (chưa làm)</text>
+    <text x="500" y="64" text-anchor="middle" font-size="12.5" fill="#6a6f76">SessionController, BoardView, TrayView, HUD…</text>
+
+    <!-- B Dữ liệu màn -->
+    <rect x="40" y="130" width="250" height="70" rx="8" fill="var(--todo)" stroke="var(--todo-b)" stroke-dasharray="6 4" stroke-width="1.5"/>
+    <text x="165" y="158" text-anchor="middle" font-weight="600" font-size="15">B · Dữ liệu màn (chưa làm)</text>
+    <text x="165" y="180" text-anchor="middle" font-size="12.5" fill="#6a6f76">LevelData, LevelLadder, GameConfig</text>
+
+    <!-- A Lõi luật -->
+    <rect x="375" y="210" width="250" height="76" rx="8" fill="var(--session)" stroke="var(--session-b)" stroke-width="2.5"/>
+    <text x="500" y="240" text-anchor="middle" font-weight="700" font-size="16">A · Lõi luật ✔</text>
+    <text x="500" y="262" text-anchor="middle" font-size="12.5">CarMatch.Core · C# thuần</text>
+    <text x="500" y="278" text-anchor="middle" font-size="12" fill="#6a6f76">Scripts/Core</text>
+
+    <!-- C Tiến trình -->
+    <rect x="710" y="130" width="250" height="70" rx="8" fill="var(--todo)" stroke="var(--todo-b)" stroke-dasharray="6 4" stroke-width="1.5"/>
+    <text x="835" y="158" text-anchor="middle" font-weight="600" font-size="15">C · Tiến trình (chưa làm)</text>
+    <text x="835" y="180" text-anchor="middle" font-size="12.5" fill="#6a6f76">PlayerProgress, SaveSystem, IClock</text>
+
+    <!-- E Công cụ Editor -->
+    <rect x="40" y="226" width="250" height="60" rx="8" fill="var(--todo)" stroke="var(--todo-b)" stroke-dasharray="6 4" stroke-width="1.5"/>
+    <text x="165" y="252" text-anchor="middle" font-weight="600" font-size="15">E · Công cụ Editor (chưa làm)</text>
+    <text x="165" y="272" text-anchor="middle" font-size="12.5" fill="#6a6f76">Solver, ColorAssigner, bot…</text>
+
+    <!-- Tests -->
+    <rect x="710" y="226" width="250" height="60" rx="8" fill="var(--obj)" stroke="var(--obj-b)" stroke-width="1.5"/>
+    <text x="835" y="252" text-anchor="middle" font-weight="600" font-size="15">Test EditMode ✔</text>
+    <text x="835" y="272" text-anchor="middle" font-size="12.5" fill="#3e9156">54/54 xanh · Tests/Core</text>
+
+    <g stroke="#6a6f76" stroke-width="1.6" fill="none" marker-end="url(#a)">
+      <path d="M470 84 L470 208"/>              <!-- D → A -->
+      <path d="M400 70 Q300 90 260 128"/>       <!-- D → B -->
+      <path d="M600 70 Q700 90 740 128"/>       <!-- D → C -->
+      <path d="M290 168 Q350 175 395 208"/>     <!-- B → A -->
+      <path d="M290 258 L373 252"/>             <!-- E → A -->
+      <path d="M165 226 L165 202"/>             <!-- E → B -->
+      <path d="M710 256 L627 252"/>             <!-- Test → A -->
+    </g>
+  </svg>
+  <div class="legend">
+    <span style="--c:var(--session);--b:var(--session-b)">Đã làm</span>
+    <span style="--c:var(--todo);--b:var(--todo-b)">Chưa làm</span>
+  </div>
+</section>
+
+<!-- ============ 2. BÊN TRONG LÕI LUẬT ============ -->
+<section>
+  <h2>2. Bên trong Lõi luật: ai giữ ai</h2>
+  <p class="note">Đọc từ trên xuống: chuỗi màn → <code>BoardParser</code> dựng ra một <code>GameSession</code> → ván giữ bãi, khay, máy tìm đường → bãi giữ từng ô → ô giữ xe, hộp, hầm.</p>
+  <svg viewBox="0 0 1000 690" role="img" aria-label="Quan hệ các lớp trong Lõi luật">
+    <defs>
+      <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+      </marker>
+    </defs>
+
+    <!-- Row 1: input → parser → errors -->
+    <rect x="30" y="20" width="250" height="78" rx="8" fill="#fff" stroke="#9a9a9a" stroke-dasharray="5 4" stroke-width="1.5"/>
+    <text x="155" y="46" text-anchor="middle" font-weight="600">Chuỗi màn</text>
+    <text x="155" y="66" text-anchor="middle" font-size="12.5" fill="#6a6f76">grid · colors · TunnelData[]</text>
+    <text x="155" y="84" text-anchor="middle" font-size="12" fill="#6a6f76">(TunnelData.cs)</text>
+
+    <rect x="370" y="20" width="260" height="78" rx="8" fill="var(--parse)" stroke="var(--parse-b)" stroke-width="2"/>
+    <text x="500" y="46" text-anchor="middle" font-weight="700">BoardParser</text>
+    <text x="500" y="66" text-anchor="middle" font-size="12.5">Validate() → danh sách lỗi (B1)</text>
+    <text x="500" y="84" text-anchor="middle" font-size="12.5">Parse() → GameSession mới</text>
+
+    <rect x="720" y="20" width="250" height="78" rx="8" fill="var(--parse)" stroke="var(--parse-b)" stroke-width="1.5"/>
+    <text x="845" y="46" text-anchor="middle" font-weight="700">BoardError</text>
+    <text x="845" y="66" text-anchor="middle" font-size="12.5">hàng, cột, lý do</text>
+    <text x="845" y="84" text-anchor="middle" font-size="12.5">LevelDataException (Parse lỗi)</text>
+
+    <!-- Row 2: controller → session → events -->
+    <rect x="30" y="160" width="230" height="78" rx="8" fill="var(--todo)" stroke="var(--todo-b)" stroke-dasharray="6 4" stroke-width="1.5"/>
+    <text x="145" y="188" text-anchor="middle" font-weight="600">SessionController</text>
+    <text x="145" y="208" text-anchor="middle" font-size="12.5" fill="#6a6f76">(khối D, chưa làm)</text>
+    <text x="145" y="226" text-anchor="middle" font-size="12.5" fill="#6a6f76">người chơi chạm xe</text>
+
+    <rect x="335" y="150" width="330" height="98" rx="10" fill="var(--session)" stroke="var(--session-b)" stroke-width="2.5"/>
+    <text x="500" y="178" text-anchor="middle" font-weight="700" font-size="17">GameSession</text>
+    <text x="500" y="200" text-anchor="middle" font-size="12.5">Pick(car) · Clone() · HasEyes()</text>
+    <text x="500" y="218" text-anchor="middle" font-size="12.5">phase: Playing / Won / Lost</text>
+    <text x="500" y="236" text-anchor="middle" font-size="12.5">recordEvents</text>
+
+    <rect x="740" y="160" width="230" height="78" rx="8" fill="var(--out)" stroke="var(--out-b)" stroke-width="2"/>
+    <text x="855" y="188" text-anchor="middle" font-weight="700">TurnEvent</text>
+    <text x="855" y="208" text-anchor="middle" font-size="12.5">CarToTray · BoxOpened</text>
+    <text x="855" y="226" text-anchor="middle" font-size="12.5">TunnelReleased · TripleCleared</text>
+
+    <!-- Row 3: state held by session -->
+    <rect x="40" y="320" width="200" height="70" rx="8" fill="var(--state)" stroke="var(--state-b)" stroke-width="2"/>
+    <text x="140" y="348" text-anchor="middle" font-weight="700">Board</text>
+    <text x="140" y="370" text-anchor="middle" font-size="12.5">Cell[,] cells</text>
+
+    <rect x="280" y="320" width="210" height="70" rx="8" fill="var(--state)" stroke="var(--state-b)" stroke-width="2"/>
+    <text x="385" y="348" text-anchor="middle" font-weight="700">ExitPathFinder</text>
+    <text x="385" y="370" text-anchor="middle" font-size="12.5">dist · mắt (A1) · path (A2)</text>
+
+    <rect x="530" y="320" width="190" height="70" rx="8" fill="var(--state)" stroke="var(--state-b)" stroke-width="2"/>
+    <text x="625" y="348" text-anchor="middle" font-weight="700">Tray</text>
+    <text x="625" y="370" text-anchor="middle" font-size="12.5">List&lt;Car&gt; · chèn + bộ 3 (A3)</text>
+
+    <rect x="760" y="320" width="200" height="70" rx="8" fill="var(--state)" stroke="var(--state-b)" stroke-width="2"/>
+    <text x="860" y="348" text-anchor="middle" font-weight="700">tunnelNext</text>
+    <text x="860" y="370" text-anchor="middle" font-size="12.5">int[]: hầm đã nhả mấy xe</text>
+
+    <!-- Row 4: cell + enums -->
+    <rect x="40" y="440" width="200" height="70" rx="8" fill="var(--obj)" stroke="var(--obj-b)" stroke-width="2"/>
+    <text x="140" y="468" text-anchor="middle" font-weight="700">Cell (struct)</text>
+    <text x="140" y="490" text-anchor="middle" font-size="12.5">type · car · box · tunnel</text>
+
+    <rect x="680" y="440" width="280" height="70" rx="8" fill="#fff" stroke="#bbb" stroke-width="1.5"/>
+    <text x="820" y="466" text-anchor="middle" font-weight="700">Enum (Enums.cs, CarColor.cs)</text>
+    <text x="820" y="488" text-anchor="middle" font-size="12.5">CellType · Dir · GamePhase</text>
+    <text x="820" y="504" text-anchor="middle" font-size="12.5">CarColor: R G B Y O P</text>
+
+    <!-- Row 5: objects -->
+    <rect x="40" y="570" width="170" height="70" rx="8" fill="var(--obj)" stroke="var(--obj-b)" stroke-width="2"/>
+    <text x="125" y="598" text-anchor="middle" font-weight="700">Car</text>
+    <text x="125" y="620" text-anchor="middle" font-size="12.5">id · color (không đổi)</text>
+
+    <rect x="260" y="570" width="180" height="70" rx="8" fill="var(--obj)" stroke="var(--obj-b)" stroke-width="2"/>
+    <text x="350" y="598" text-anchor="middle" font-weight="700">MysteryBox</text>
+    <text x="350" y="620" text-anchor="middle" font-size="12.5">hidden: Car</text>
+
+    <rect x="490" y="570" width="180" height="70" rx="8" fill="var(--obj)" stroke="var(--obj-b)" stroke-width="2"/>
+    <text x="580" y="598" text-anchor="middle" font-weight="700">Tunnel</text>
+    <text x="580" y="620" text-anchor="middle" font-size="12.5">index · Car[] · dir</text>
+
+    <!-- arrows -->
+    <g stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#b)">
+      <path d="M280 59 L368 59"/>
+      <path d="M630 59 L718 59"/>
+      <path d="M500 98 L500 148"/>
+      <path d="M260 199 L333 199"/>
+      <path d="M665 199 L738 199"/>
+      <path d="M380 248 L160 318"/>
+      <path d="M440 248 L395 318"/>
+      <path d="M560 248 L615 318"/>
+      <path d="M620 248 L840 318"/>
+      <path d="M140 390 L140 438"/>
+      <path d="M100 510 L100 568"/>
+      <path d="M200 510 L320 568"/>
+      <path d="M240 490 Q520 500 560 568"/>
+      <path d="M260 605 L212 605"/>
+      <path d="M580 640 L580 670 L125 670 L125 642"/>
+      <path d="M600 390 L195 568" stroke-dasharray="5 4"/>
+    </g>
+    <g font-size="11.5" fill="#6a6f76">
+      <text x="512" y="128">dựng</text>
+      <text x="640" y="52">khi lỗi</text>
+      <text x="272" y="190">Pick(car)</text>
+      <text x="672" y="190">trả về</text>
+      <text x="228" y="604">hidden</text>
+      <text x="590" y="664">cars</text>
+      <text x="470" y="440">xe trong khay</text>
+    </g>
+  </svg>
+  <div class="legend">
+    <span style="--c:var(--parse);--b:var(--parse-b)">Đọc &amp; kiểm màn</span>
+    <span style="--c:var(--session);--b:var(--session-b)">Ván chơi (luật)</span>
+    <span style="--c:var(--state);--b:var(--state-b)">Trạng thái ván giữ (bị chép khi Clone)</span>
+    <span style="--c:var(--obj);--b:var(--obj-b)">Đối tượng trên bãi (Car/Box/Tunnel dùng chung khi Clone)</span>
+    <span style="--c:var(--out);--b:var(--out-b)">Kết quả một lượt</span>
+  </div>
+</section>
+
+<!-- ============ 3. MỘT LƯỢT PICK ============ -->
+<section>
+  <h2>3. Một lượt: <code>GameSession.Pick(car)</code> làm gì</h2>
+  <p class="note">8 bước cố định. Xe kẹt hoặc ván đã xong → trả <code>null</code>, không đổi gì (phần hình cho xe rung).</p>
+  <div class="steps">
+    <div class="step"><b>1 · Kiểm</b>Đang Playing và xe có mắt?<small>ExitPathFinder.HasEyes</small></div>
+    <div class="step"><b>2 · Lập path</b>Đường từ xe ra lối ra<small>chỉ khi recordEvents</small></div>
+    <div class="step"><b>3 · Gỡ xe</b>Ô P thành đường trống<small>Board</small></div>
+    <div class="step"><b>4 · Mở hộp</b>Hộp kề P lộ xe<small>→ BoxOpened (0..4)</small></div>
+    <div class="step"><b>5 · Hầm nhả</b>Hầm có miệng ở P nhả 1 xe vào P<small>tunnelNext++ → TunnelReleased</small></div>
+    <div class="step"><b>6 · Vào khay</b>Chèn sau xe cùng màu, đủ 3 thì xóa<small>Tray.Add → CarToTray, TripleCleared</small></div>
+    <div class="step"><b>7 · Kết quả</b>Hết xe + khay trống → Won; khay đầy → Lost<small>phase</small></div>
+    <div class="step"><b>8 · Tính lại dist</b>Cho lượt sau biết xe nào có mắt<small>ExitPathFinder.Run</small></div>
+  </div>
+</section>
+
+<!-- ============ 4. DANH SÁCH FILE ============ -->
+<section>
+  <h2>4. Từng file làm gì</h2>
+  <p class="note">Thư mục <code>CarPuzzle/Assets/Scripts/Core</code> — xếp theo thứ tự nên đọc.</p>
+  <table>
+    <tr><th>File</th><th>Nhóm</th><th>Làm gì</th><th>Dòng</th></tr>
+    <tr><td><code>GameSession.cs</code></td><td><span class="tag" style="--c:var(--session);--b:var(--session-b)">Ván chơi</span></td><td>Trái tim: giữ ván, <code>Pick</code> 8 bước, <code>Clone</code>, thắng/thua.</td><td class="n">145</td></tr>
+    <tr><td><code>BoardParser.cs</code></td><td><span class="tag" style="--c:var(--parse);--b:var(--parse-b)">Đọc màn</span></td><td>Chuỗi màn → ván mới; <code>Validate</code> kiểm mọi lỗi B1.</td><td class="n">250</td></tr>
+    <tr><td><code>BoardError.cs</code></td><td><span class="tag" style="--c:var(--parse);--b:var(--parse-b)">Đọc màn</span></td><td>Một lỗi (hàng, cột, lý do) + ngoại lệ khi Parse gặp lỗi.</td><td class="n">32</td></tr>
+    <tr><td><code>TunnelData.cs</code></td><td><span class="tag" style="--c:var(--parse);--b:var(--parse-b)">Đọc màn</span></td><td>Dữ liệu một hầm trong file màn: tọa độ + chuỗi màu xe.</td><td class="n">19</td></tr>
+    <tr><td><code>ExitPathFinder.cs</code></td><td><span class="tag" style="--c:var(--state);--b:var(--state-b)">Trạng thái</span></td><td>BFS từ lối ra: xe nào có mắt (A1), xe chạy đường nào (A2).</td><td class="n">99</td></tr>
+    <tr><td><code>Tray.cs</code></td><td><span class="tag" style="--c:var(--state);--b:var(--state-b)">Trạng thái</span></td><td>Khay: chèn theo màu, xóa bộ 3 (A3), đầy chưa.</td><td class="n">41</td></tr>
+    <tr><td><code>Board.cs</code></td><td><span class="tag" style="--c:var(--state);--b:var(--state-b)">Trạng thái</span></td><td>Lưới ô <code>Cell[,]</code>.</td><td class="n">16</td></tr>
+    <tr><td><code>TurnEvent.cs</code></td><td><span class="tag" style="--c:var(--out);--b:var(--out-b)">Kết quả</span></td><td>4 loại sự kiện một lượt, để phần hình diễn lại.</td><td class="n">48</td></tr>
+    <tr><td><code>Cell.cs</code></td><td><span class="tag" style="--c:var(--obj);--b:var(--obj-b)">Đối tượng</span></td><td>Một ô: loại + xe/hộp/hầm nếu có.</td><td class="n">16</td></tr>
+    <tr><td><code>Car.cs</code></td><td><span class="tag" style="--c:var(--obj);--b:var(--obj-b)">Đối tượng</span></td><td>Một xe: id + màu.</td><td class="n">16</td></tr>
+    <tr><td><code>MysteryBox.cs</code></td><td><span class="tag" style="--c:var(--obj);--b:var(--obj-b)">Đối tượng</span></td><td>Hộp "?" che một xe.</td><td class="n">9</td></tr>
+    <tr><td><code>Tunnel.cs</code></td><td><span class="tag" style="--c:var(--obj);--b:var(--obj-b)">Đối tượng</span></td><td>Hầm: số thứ tự, danh sách xe, hướng.</td><td class="n">16</td></tr>
+    <tr><td><code>CarColor.cs</code></td><td>Enum</td><td>6 màu R G B Y O P + đổi ký tự ↔ màu.</td><td class="n">23</td></tr>
+    <tr><td><code>Enums.cs</code></td><td>Enum</td><td><code>Dir</code>, <code>CellType</code>, <code>GamePhase</code>.</td><td class="n">8</td></tr>
+  </table>
+
+  <p class="note" style="margin-top:18px">Thư mục <code>CarPuzzle/Assets/Tests/Core</code> — 54 test, đều xanh.</p>
+  <table>
+    <tr><th>File</th><th>Kiểm gì</th><th>Test</th></tr>
+    <tr><td><code>ExitPathFinderTests.cs</code></td><td>A1 mắt, A2 đường đi, ưu tiên khi bằng nhau</td><td class="n">9</td></tr>
+    <tr><td><code>TrayTests.cs</code></td><td>A3 chèn theo màu, xóa bộ 3, khay đầy</td><td class="n">6</td></tr>
+    <tr><td><code>GameSessionTests.cs</code></td><td>A4 thứ tự lượt, hộp, hầm, thắng/thua, Clone</td><td class="n">13</td></tr>
+    <tr><td><code>BoardParserTests.cs</code></td><td>B1 từng lỗi màn, cách đánh số xe/hầm</td><td class="n">26</td></tr>
+    <tr><td><code>TestUtil.cs</code></td><td>Hàm phụ dựng bãi nhanh cho test</td><td class="n">—</td></tr>
+  </table>
+</section>
+</main>
+</body>
+</html>
