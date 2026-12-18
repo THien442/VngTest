@@ -13,24 +13,37 @@ namespace CarMatch.View
         private Image[] slots;
         private Vector2 center;
         private float slotSize;
+        private float originalSlotSize;
 
         public int Count => cars.Count;
-        public float CarScale => slotSize * 0.9f / CarView.UnitSize;
+        public float CarScale => slotSize / CarView.HitSize;
 
         public void Build(int capacity, Vector2 center, float slotSize)
         {
             this.center = center;
-            this.slotSize = slotSize;
+            this.slotSize = originalSlotSize = slotSize;
             var root = (RectTransform)transform;
-            var frame = Ui.Image("Frame", root, Shapes.Rounded, Palette.TrayFrame,
+            Ui.Image("Border", root, Shapes.Rounded, Palette.Curb, new Vector2(slotSize * capacity + 42f, slotSize + 42f))
+                .rectTransform.anchoredPosition = center;
+            var frame = Ui.Image("Frame", root, Shapes.Gloss, Palette.TrayFrame,
                                  new Vector2(slotSize * capacity + 36f, slotSize + 36f));
             frame.rectTransform.anchoredPosition = center;
             slots = new Image[capacity];
             for (int i = 0; i < capacity; i++)
             {
-                slots[i] = Ui.Image("Slot" + i, root, Shapes.Rounded, Palette.TraySlot, Vector2.one * (slotSize - 8f));
+                slots[i] = Ui.Image("Slot" + i, root, Shapes.Gloss, Palette.TraySlot, Vector2.one * (slotSize - 8f));
                 slots[i].rectTransform.anchoredPosition = SlotPos(i);
             }
+        }
+
+        public void Layout(float y, float slot)
+        {
+            var rt = (RectTransform)transform;
+            center = rt.anchoredPosition = Vector2.up * y;
+            rt.localScale = Vector3.one * (slot / originalSlotSize);
+            slotSize = slot;
+            for (int i = 0; i < cars.Count; i++)
+                cars[i].Place(SlotPos(i), CarScale);
         }
 
         public Vector2 SlotPos(int index) =>

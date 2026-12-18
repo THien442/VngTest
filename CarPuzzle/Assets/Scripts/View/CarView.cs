@@ -23,7 +23,6 @@ namespace CarMatch.View
         private Image body;
         private Image hit;
         private GameObject eyes;
-        private Color baseColor;
         private Action<CarView> onTap;
         private Coroutine motion;
         private Vector2 velocity;
@@ -41,7 +40,6 @@ namespace CarMatch.View
             view.Rect = rt;
             view.Car = car;
             view.onTap = onTap;
-            view.baseColor = Palette.Of(car.color);
             view.Build();
             return view;
         }
@@ -53,21 +51,20 @@ namespace CarMatch.View
             hit.raycastTarget = true;
             Ui.Image("Shadow", Rect, Shapes.Rounded, new Color(0f, 0f, 0f, 0.25f), new Vector2(86f, 86f))
               .rectTransform.anchoredPosition = new Vector2(0f, -5f);
-            body = Ui.Image("Body", Rect, Shapes.Rounded, baseColor, new Vector2(84f, 88f));
-            var roof = Ui.Image("Roof", Rect, Shapes.Rounded, Color.Lerp(baseColor, Color.white, 0.35f), new Vector2(60f, 40f));
-            roof.rectTransform.anchoredPosition = new Vector2(0f, 14f);
-            var glass = Ui.Image("Glass", Rect, Shapes.Rounded, new Color(0.75f, 0.92f, 1f), new Vector2(56f, 18f));
-            glass.rectTransform.anchoredPosition = new Vector2(0f, -10f);
+            body = Ui.Image("Body", Rect, ArcadeArt.Car(Car.color), Color.white, Vector2.one * 100f);
+            body.gameObject.AddComponent<RoundedPiece>().radius = .33f;
 
             var eyesRt = Ui.Rect("Eyes", Rect);
-            eyesRt.anchoredPosition = new Vector2(0f, -22f);
+            eyesRt.anchoredPosition = new Vector2(0f, -9f);
             eyes = eyesRt.gameObject;
             for (int side = -1; side <= 1; side += 2)
             {
-                var white = Ui.Image("Eye", eyesRt, Shapes.Circle, Color.white, new Vector2(26f, 26f));
+                var white = Ui.Image("Eye", eyesRt, Shapes.Circle, Color.white, new Vector2(28f, 28f));
                 white.rectTransform.anchoredPosition = new Vector2(side * 15f, 0f);
-                var pupil = Ui.Image("Pupil", white.transform, Shapes.Circle, new Color(0.1f, 0.1f, 0.15f), new Vector2(13f, 13f));
-                pupil.rectTransform.anchoredPosition = new Vector2(0f, -4f);
+                var pupil = Ui.Image("Pupil", white.transform, Shapes.Circle, new Color(0.1f, 0.1f, 0.15f), new Vector2(17f, 17f));
+                pupil.rectTransform.anchoredPosition = new Vector2(0f, -3f);
+                Ui.Image("Glint", pupil.transform, Shapes.Circle, Color.white, Vector2.one * 5f)
+                    .rectTransform.anchoredPosition = new Vector2(-3, 3);
             }
         }
 
@@ -79,7 +76,7 @@ namespace CarMatch.View
         public void SetEyes(bool open)
         {
             eyes.SetActive(open);
-            body.color = open ? baseColor : Color.Lerp(baseColor, new Color(0.25f, 0.25f, 0.3f), 0.3f);
+            body.color = open ? Color.white : new Color(.94f, .94f, .98f);
         }
 
         public void Place(Vector2 position, float scale)

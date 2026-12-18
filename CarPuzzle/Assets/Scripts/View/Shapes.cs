@@ -13,6 +13,49 @@ namespace CarMatch.View
         public static Sprite Circle => circle != null ? circle : circle = MakeCircle();
         public static Sprite Triangle => triangle != null ? triangle : triangle = MakeTriangle();
 
+        private static Sprite checkers, gloss;
+        public static Sprite Checkers => checkers != null ? checkers : checkers = MakeCheckers();
+        public static Sprite Gloss => gloss != null ? gloss : gloss = MakeGloss();
+
+        private static Sprite MakeCheckers()
+        {
+            const int w = 256, h = 512;
+            var pixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float u = x / (float)w, v = y / (float)h;
+                    float edge = Mathf.Clamp01((u - .5f) * (u - .5f) * 2f + (v - .5f) * (v - .5f) * 3f);
+                    var color = Color.Lerp(new Color(.81f, .72f, 1f), new Color(.61f, .49f, .84f), edge);
+                    if ((Mathf.FloorToInt(u * 16 + v * 3) + Mathf.FloorToInt(v * 32)) % 2 == 0)
+                        color = Color.Lerp(color, Color.white, .022f + .085f * edge);
+                    pixels[y * w + x] = color;
+                }
+            var texture = new Texture2D(w, h, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, w, h), Vector2.one * .5f);
+        }
+
+        private static Sprite MakeGloss()
+        {
+            var pixels = new Color32[Size * Size];
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                {
+                    float dx = x + .5f - Mathf.Clamp(x + .5f, Radius, Size - Radius);
+                    float dy = y + .5f - Mathf.Clamp(y + .5f, Radius, Size - Radius);
+                    float inset = Radius - Mathf.Sqrt(dx * dx + dy * dy);
+                    float tone = Mathf.Lerp(.76f, 1f, y / 55f);
+                    if (inset < 2f) tone *= .66f;
+                    else if (inset < 5f && dy > 0) tone = 1f;
+                    else if (inset < 7f && dy < 0) tone *= .76f;
+                    pixels[y * Size + x] = new Color(tone, tone, tone, Mathf.Clamp01(inset + .5f));
+                }
+            return Sprite.Create(Tex(pixels), new Rect(0, 0, Size, Size), Vector2.one * .5f, 100f, 0,
+                                 SpriteMeshType.FullRect, Vector4.one * Radius);
+        }
+
         private static Sprite MakeRounded()
         {
             var px = new Color32[Size * Size];

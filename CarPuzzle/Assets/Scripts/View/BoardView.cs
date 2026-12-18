@@ -3,23 +3,26 @@ using System.Collections;
 using System.Collections.Generic;
 using CarMatch.Core;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace CarMatch.View
 {
-    public sealed class BoardView : MonoBehaviour
+    public sealed class BoardView : MonoBehaviour, IPointerDownHandler
     {
         public event Action<CarView> CarTapped;
 
         public int Rows { get; private set; }
         public int Cols { get; private set; }
         public float CellSize { get; private set; }
-        public float CarScale => CellSize * 0.92f / CarView.UnitSize;
+        public float CarScale => CellSize / CarView.HitSize;
 
         private RectTransform tiles;
         private RectTransform carLayer;
         private RectTransform propLayer;
         private Vector2 roadCenter;
+        private Image tapMargin;
+        private float touchRadius;
         private readonly Dictionary<Car, CarView> cars = new Dictionary<Car, CarView>();
         private readonly Dictionary<(int, int), RectTransform> boxes = new Dictionary<(int, int), RectTransform>();
         private readonly Dictionary<int, TunnelSign> tunnels = new Dictionary<int, TunnelSign>();
@@ -27,7 +30,7 @@ namespace CarMatch.View
         private sealed class TunnelSign
         {
             public RectTransform rect;
-            public Text count;
+            public TMPro.TextMeshProUGUI count;
             public int remaining;
         }
 
@@ -44,18 +47,24 @@ namespace CarMatch.View
             tiles = Ui.Stretch(Ui.Rect("Tiles", root));
             propLayer = Ui.Stretch(Ui.Rect("Props", root));
 
-            Ui.Image("RoadCurb", tiles, null, Palette.Curb, new Vector2(roadWidth, cellSize + 24f))
-              .rectTransform.anchoredPosition = roadCenter;
-            for (int pass = 0; pass < 2; pass++)
+            // Lay each continuous silhouette down before the next, so shared edges disappear.
+            Color[] colors = { new Color(.36f, .24f, .55f), Palette.Curb, new Color(.63f, .53f, .82f), Palette.Asphalt };
+            float[] margins = { 35f, 33f, 14f, 1f };
+            for (int pass = 0; pass < colors.Length; pass++)
+            {
+                float size = cellSize + margins[pass];
+                var offset = pass == 0 ? Vector2.down * 7f : Vector2.zero;
+                Ui.Image("RoadBase", tiles, null, colors[pass], new Vector2(roadWidth, size))
+                    .rectTransform.anchoredPosition = roadCenter + offset;
                 for (int r = 0; r < Rows; r++)
                     for (int c = 0; c < Cols; c++)
                     {
                         if (board[r, c].type == CellType.Outside) continue;
-                        float size = pass == 0 ? cellSize + 24f : cellSize + 1f;
-                        var tile = Ui.Image(pass == 0 ? "Curb" : "Floor", tiles, null,
-                                            pass == 0 ? Palette.Curb : Palette.Asphalt, new Vector2(size, size));
-                        tile.rectTransform.anchoredPosition = CellPos(r, c);
+                        var tile = Ui.Image(pass == 3 ? "Floor" : "Curb", tiles,
+                            pass == 3 ? null : Shapes.Rounded, colors[pass], Vector2.one * size);
+                        tile.rectTransform.anchoredPosition = CellPos(r, c) + offset;
                     }
+            }
             Ui.Image("Road", tiles, null, Palette.Asphalt, new Vector2(roadWidth, cellSize))
               .rectTransform.anchoredPosition = roadCenter;
             for (int c = 0; c < Cols; c++)
@@ -65,7 +74,7 @@ namespace CarMatch.View
                     joint.rectTransform.anchoredPosition = (CellPos(Rows - 1, c) + ExitPos(c)) / 2f;
                 }
             for (float x = -roadWidth / 2f + 40f; x < roadWidth / 2f; x += 90f)
-                Ui.Image("Dash", tiles, null, new Color(1f, 1f, 1f, 0.5f), new Vector2(44f, 8f))
+                Ui.Image("Dash", tiles, Shapes.Rounded, new Color(1f, 1f, 1f, .88f), new Vector2(44f, 10f))
                   .rectTransform.anchoredPosition = new Vector2(x, roadCenter.y);
 
             for (int r = 0; r < Rows; r++)
@@ -85,6 +94,34 @@ namespace CarMatch.View
                             break;
                     }
                 }
+        }
+
+        // Direct hits on a car always win. Only use empty space to extend small targets.
+        public void SetTouchSize(float size)
+        {
+            if (!tapMargin)
+                tapMargin = Ui.Image("TapMargin", transform, null, Color.clear, Vector2.zero);
+            tapMargin.raycastTarget = size > CellSize;
+            touchRadius = size * .5f;
+            tapMargin.rectTransform.sizeDelta = new Vector2((Cols - 1) * CellSize + size, (Rows - 1) * CellSize + size);
+            tapMargin.rectTransform.anchoredPosition = roadCenter + Vector2.up * ((Rows + 1) * CellSize * .5f);
+        }
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(carLayer, e.position, e.pressEventCamera, out var p))
+                return;
+            CarView closest = null;
+            float best = float.PositiveInfinity;
+            foreach (var view in cars.Values)
+            {
+                Vector2 delta = p - view.Rect.anchoredPosition;
+                if (Mathf.Abs(delta.x) > touchRadius || Mathf.Abs(delta.y) > touchRadius || delta.sqrMagnitude >= best)
+                    continue;
+                best = delta.sqrMagnitude;
+                closest = view;
+            }
+            if (closest) CarTapped?.Invoke(closest);
         }
 
         public Vector2 CellPos(int row, int col)
@@ -146,25 +183,25 @@ namespace CarMatch.View
 
         private RectTransform MakeBox(int r, int c)
         {
-            var img = Ui.Image("Box", propLayer, Shapes.Rounded, Palette.Box, Vector2.one * CellSize * 0.88f);
+            var img = Ui.Image("Box", propLayer, ArcadeArt.Slice("Arcade", 159, 562, 98, 106),
+                               Color.white, Vector2.one * CellSize * .91f);
+            img.gameObject.AddComponent<RoundedPiece>().radius = .18f;
             img.rectTransform.anchoredPosition = CellPos(r, c);
-            Ui.Image("Inner", img.transform, Shapes.Rounded, Color.Lerp(Palette.Box, Color.white, 0.25f), Vector2.one * CellSize * 0.66f);
-            Ui.Text("Mark", img.transform, "?", Mathf.RoundToInt(CellSize * 0.5f), Color.white, Vector2.one * CellSize);
             return img.rectTransform;
         }
 
         private TunnelSign MakeTunnel(int r, int c, Tunnel tunnel, int remaining)
         {
-            var img = Ui.Image("Tunnel", propLayer, Shapes.Rounded, Palette.Tunnel, Vector2.one * CellSize * 0.92f);
+            var img = Ui.Image("Tunnel", propLayer, Shapes.Gloss, Palette.Tunnel, Vector2.one * CellSize * 0.92f);
             img.rectTransform.anchoredPosition = CellPos(r, c);
-            var mouth = Ui.Image("Mouth", img.transform, Shapes.Rounded, new Color(0.15f, 0.12f, 0.25f), Vector2.one * CellSize * 0.55f);
+            var mouth = Ui.Image("Mouth", img.transform, Shapes.Rounded, new Color(0.15f, 0.12f, 0.25f), Vector2.one * CellSize * 0.64f);
             float angle = tunnel.dir switch { Dir.Up => 0f, Dir.Down => 180f, Dir.Left => 90f, _ => -90f };
             var arrowHolder = Ui.Rect("ArrowHolder", img.transform);
             arrowHolder.localRotation = Quaternion.Euler(0f, 0f, angle);
             var arrow = Ui.Image("Arrow", arrowHolder, Shapes.Triangle, Color.white, Vector2.one * CellSize * 0.3f);
             arrow.rectTransform.anchoredPosition = new Vector2(0f, CellSize * 0.3f);
             var count = Ui.Text("Count", mouth.transform, remaining.ToString(), Mathf.RoundToInt(CellSize * 0.36f),
-                                Color.white, Vector2.one * CellSize);
+                                Color.white, Vector2.one * CellSize * .56f, Ui.Face.FredokaSemiBold);
             return new TunnelSign { rect = img.rectTransform, count = count, remaining = remaining };
         }
 

@@ -1,0 +1,61 @@
+start 1 33 scale 1.38 tray 1.38 zoom 0.9643835
+pop 119
+pop 149
+win 1 214 6
+start 2 215 scale 1.38 tray 1.38 zoom 0.9643835
+pop 317
+pop 368
+pop 391
+pop 442
+pop 525
+pop 564
+pop 604
+pop 625
+win 2 690 24
+start 3 691 scale 1.38 tray 1.38 zoom 0.9643835
+pop 761
+pop 865
+pop 905
+pop 938
+pop 961
+win 3 1026 15
+start 4 1027 scale 1.38 tray 1.38 zoom 0.9643835
+pop 1160
+pop 1210
+pop 1257
+pop 1300
+pop 1334
+pop 1369
+pop 1390
+win 4 1455 21
+start 5 1456 scale 1.38 tray 1.38 zoom 0.9643835
+pop 1591
+pop 1622
+pop 1679
+pop 1727
+pop 1777
+pop 1826
+pop 1875
+pop 1896
+pop 1917
+win 5 1982 27
+start 6 1983 scale 1.38 tray 1.38 zoom 0.9643835
+pop 2067
+pop 2158
+pop 2211
+pop 2251
+pop 2307
+pop 2363
+pop 2413
+pop 2471
+pop 2493
+pop 2541
+pop 2596
+pop 2648
+pop 2696
+pop 2743
+pop 2781
+pop 2815
+pop 2837
+win 6 2902 51
+done 2903

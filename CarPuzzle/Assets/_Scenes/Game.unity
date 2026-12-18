@@ -216,6 +216,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bebf4bb16d1ab442900043c6cc6fcc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  unlockAllLevelsForTesting: 1
 --- !u!4 &685910397
 Transform:
   m_ObjectHideFlags: 0
