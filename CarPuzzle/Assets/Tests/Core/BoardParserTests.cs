@@ -32,9 +32,17 @@ namespace CarMatch.Core.Tests
         public void HopChiKeHop_KhongBaoGioMo_TuChoi()
         {
             var errors = V(new[] { "CCC#???" }, new[] { "RRR.RRR" });
-            AssertHasError(errors, 0, 4, "can never be opened");
-            AssertHasError(errors, 0, 5, "can never be opened");
-            AssertHasError(errors, 0, 6, "can never be opened");
+            AssertHasError(errors, 0, 4, "not linked to any car");
+            AssertHasError(errors, 0, 5, "not linked to any car");
+            AssertHasError(errors, 0, 6, "not linked to any car");
+        }
+
+        [Test]
+        public void ChuoiHopNoiOTruocMiengHam_HopLe()
+        {
+            // The tunnel releases into the empty front cell; picking that car opens the chain.
+            var errors = V(new[] { "??.<", "#..." }, null, new TunnelData(0, 3, "RRR"));
+            Assert.IsFalse(errors.Any(e => e.message.Contains("not linked")), string.Join(" | ", errors));
         }
 
         [Test]
@@ -46,11 +54,11 @@ namespace CarMatch.Core.Tests
         [Test]
         public void HamBiHopKetChan_TuChoi()
         {
-            // The tunnel's front cell is a box that only touches another box: nothing ever opens it.
+            // The tunnel's front cell is a box that only touches another box: nothing ever opens it, so the tunnel
+            // never releases either. A box on the front cell is not a starting point of the box chain.
             var errors = V(new[] { "??<" }, null, new TunnelData(0, 2, "R"));
-            AssertHasError(errors, 0, 0, "can never be opened");
-            AssertHasError(errors, 0, 1, "can never be opened");
-            AssertHasError(errors, 0, 2, "tunnel keeps 1 car(s)");
+            AssertHasError(errors, 0, 0, "not linked to any car");
+            AssertHasError(errors, 0, 1, "not linked to any car");
         }
 
         [Test]
@@ -144,14 +152,14 @@ namespace CarMatch.Core.Tests
         [Test]
         public void HopKhongCoOKeHopLe()
         {
-            AssertHasError(V(new[] { "?.C", "..C" }), 0, 0, "box has no adjacent");
+            AssertHasError(V(new[] { "?.C", "..C" }), 0, 0, "not linked to any car");
         }
 
         [Test]
         public void HopKeOTruocMiengHam_HopLe()
         {
             var errors = V(new[] { "?.<", "..." }, null, new TunnelData(0, 2, "RR"));
-            Assert.IsFalse(errors.Any(e => e.message.Contains("box has no adjacent")), string.Join(" | ", errors));
+            Assert.IsFalse(errors.Any(e => e.message.Contains("not linked to any car")), string.Join(" | ", errors));
         }
 
         [Test]

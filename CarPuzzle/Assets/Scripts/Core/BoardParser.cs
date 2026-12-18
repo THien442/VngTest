@@ -190,25 +190,38 @@ namespace CarMatch.Core
                 if (!finder.HasEyes(fr, fc))
                     errors.Add(new BoardError(fr, fc, "tunnel front cell cannot reach the exit"));
 
-            var frontSet = new HashSet<(int, int)>(fronts);
+            // A box opens when a car next to it is picked; an opened box is a car, so it can open the next box. Flood
+            // from every car and every tunnel front cell (a released car stands there) through adjacent boxes: a box
+            // the flood never reaches belongs to a chain that touches no car and never opens. A front cell that is
+            // itself a box releases nothing until that box opens, so it is not a starting point.
             int gridCars = 0;
+            var opened = new bool[rows, cols];
+            var boxQueue = new Queue<(int, int)>();
             for (int r = 0; r < rows; r++)
                 for (int c = 0; c < cols; c++)
                 {
                     char ch = grid[r][c];
-                    if (ch == 'C') gridCars++;
-                    if (ch != '?') continue;
-                    gridCars++;
-                    bool ok = false;
-                    for (int k = 0; k < 4 && !ok; k++)
-                    {
-                        int nr = r + DR[k], nc = c + DC[k];
-                        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
-                        char n = grid[nr][nc];
-                        ok = n == 'C' || n == '?' || frontSet.Contains((nr, nc));
-                    }
-                    if (!ok) errors.Add(new BoardError(r, c, "box has no adjacent car, box or tunnel front cell"));
+                    if (ch == 'C' || ch == '?') gridCars++;
+                    if (ch == 'C') boxQueue.Enqueue((r, c));
                 }
+            foreach (var (fr, fc) in fronts)
+                if (grid[fr][fc] != '?') boxQueue.Enqueue((fr, fc));
+            while (boxQueue.Count > 0)
+            {
+                var (r, c) = boxQueue.Dequeue();
+                for (int k = 0; k < 4; k++)
+                {
+                    int nr = r + DR[k], nc = c + DC[k];
+                    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+                    if (grid[nr][nc] != '?' || opened[nr, nc]) continue;
+                    opened[nr, nc] = true;
+                    boxQueue.Enqueue((nr, nc));
+                }
+            }
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++)
+                    if (grid[r][c] == '?' && !opened[r, c])
+                        errors.Add(new BoardError(r, c, "box is not linked to any car or tunnel front cell (through adjacent boxes)"));
 
             if (errors.Count == 0) CheckEveryCarComesOut(grid, tunnels, gridCars + tunnelCars, errors);
 

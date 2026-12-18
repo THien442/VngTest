@@ -17,8 +17,8 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban
   | Scene, prefab, giao diện, chụp màn hình kiểm tra | Coplay (Unity Editor đang mở) |
   | Chạy test, build APK | Unity CLI chạy nền (đóng Editor); khi Editor mở thì dùng Test Runner |
 
-- **[chốt]** Mỗi khối là một assembly. Phụ thuộc: Lõi luật và Tiến trình không dùng ai; Dữ liệu màn dùng Lõi luật; Hiển thị dùng Lõi luật + Dữ liệu màn + Tiến trình; Công cụ Editor dùng Lõi luật + Dữ liệu màn. Không phụ thuộc vòng. Chỉ có **một** lõi luật cho game, Solver, bot và test.
-- **[đề xuất]** Kiểm thử: EditMode test cho Lõi luật và Tiến trình (đồng hồ giả), cộng một test kiểm 5 màn giải được và khó tăng dần.
+- **[chốt]** Mỗi khối là một assembly: `CarMatch.Core` (Lõi luật), `CarMatch.Data` (Dữ liệu màn), `CarMatch.View` (Hiển thị), `CarMatch.Tools` (Công cụ Editor). Phụ thuộc: Lõi luật không dùng ai; Dữ liệu màn dùng Lõi luật; Hiển thị dùng Lõi luật + Dữ liệu màn; Công cụ Editor dùng Lõi luật + Dữ liệu màn. Không phụ thuộc vòng. Chỉ có **một** lõi luật cho game, Solver, bot và test. Khối Tiến trình chưa làm (§5).
+- **[chốt]** Kiểm thử: EditMode test trong `Assets/Tests/` chia theo khối: `Core` (BoardParser, ExitPathFinder, GameSession, Tray), `Data` (thang màn: đủ ≥ 5 màn, mỗi màn hợp lệ, đúng số màu, `GameConfig` khớp luật), `Tools` (Solver, bot và tỉ lệ thắng, ColorAssigner, Level Painter, mọi màn trong thang thắng được, số màu không giảm). Test thang đọc số màn từ `LevelLadder`, nên thêm màn 6, 7… thì tự được kiểm.
 
 ## 2. Đối tượng **[chốt]**
 
@@ -26,13 +26,15 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban
 |---|---|
 | A · Lõi luật (C# thuần) | `Board`, `Cell`, `Car`, `MysteryBox`, `Tunnel`, `Tray`, `GameSession`, `ExitPathFinder`, `TurnEvent`, `BoardParser`, `TunnelData` |
 | B · Dữ liệu (ScriptableObject) | `LevelData`, `LevelLadder`, `GameConfig` — chi tiết ở [DU_LIEU_MAN.md](DU_LIEU_MAN.md) |
-| C · Tiến trình | `PlayerProgress`, `SaveSystem`, `IClock` |
-| D · Hiển thị (MonoBehaviour) | `SessionController`, `BoardView`, `CarView`, `TrayView`, `HUD`, bảng Thắng / Thua / Home / Debug |
-| E · Công cụ Editor | `ColorAssigner`, `Solver`, `DifficultyMeter`, `Bot` (hồ sơ Random, trộn 70/20/10), `WinRateMeter` |
+| C · Tiến trình (**chưa làm**) | `PlayerProgress`, `SaveSystem`, `IClock` — xu, mạng, lưu tiến độ ([LUAT_CHOI.md §7](LUAT_CHOI.md)) |
+| D · Hiển thị (MonoBehaviour) | `GameApp` (menu chọn màn cuộn được, vào màn, bảng kết quả), `SessionController`, `BoardView`, `CarView`, `TrayView`, `Hud` (nút Levels, Restart), `ResultPanel` (bảng Thắng / Thua); phụ trợ `Ui`, `Shapes`, `Palette`, `Sfx`. Bảng Debug chưa làm |
+| E · Công cụ Editor | `ColorAssigner`, `Solver` + `CarSetKey`, `DifficultyMeter`, `Bot` (hồ sơ Random, trộn 70/20/10), `WinRateMeter`, `LevelPainter`, `LevelBackup`; 3 cửa sổ `LadderWindow`, `LevelPainterWindow`, `DifficultyTunerWindow` |
 
 **Lõi luật lấy màn từ đâu [chốt]:** `BoardParser` nằm trong Lõi luật và chỉ nhận chuỗi thuần: `Parse(grid, colors, tunnels, trayCapacity)` → `GameSession` (game, bot và Solver cùng truyền số ô khay của game: 7). `LevelData` (Unity) chỉ là hộp đựng các chuỗi đó; game đọc `LevelData` rồi đưa chuỗi cho `BoardParser`, test đưa chuỗi gõ tay. Lõi luật không dùng kiểu nào của Unity; `GameSession` không giữ `LevelData`.
 
-**Ai gọi ai trong một lượt [chốt]:** `SessionController` (một cho mỗi màn) nối ba phần, không tự tính luật: `BoardView` báo xe bị chạm → `SessionController` gọi `GameSession.Pick` → nhận `List<TurnEvent>` → đưa phần hình diễn lại → thắng/thua thì báo `PlayerProgress`.
+**Ai gọi ai trong một lượt [chốt]:** `SessionController` (một cho mỗi màn) nối ba phần, không tự tính luật: `BoardView` báo xe bị chạm → `SessionController` gọi `GameSession.Pick` → nhận `List<TurnEvent>` → đưa phần hình diễn lại → thắng/thua thì báo `GameApp` hiện bảng kết quả. Lõi luật tính xong lượt ngay khi chạm. Phần hình **[chốt 18/12]**: xe chạy ngay (nhiều xe chạy cùng lúc), hộp mở và hầm nhả ngay, mắt xe bật theo bãi hiện tại; chỉ bước **ghi xe vào khay** xếp hàng theo thứ tự chạm (`Queue<Turn>`), vì `slotIndex` của xe sau được tính sau khi xe trước và bộ 3 của nó đã vào khay. Còn xe chờ thì khay diễn nhanh hơn (×0,6).
+
+**Cảm giác tay [chốt 18/12]:** xe nhận chạm lúc **ấn xuống** (không đợi nhấc tay) trên **vùng bấm phủ kín ô** (trong suốt, lớn hơn thân xe). Xe chạy **quãng đường đều mỗi khung hình** (thời gian dư ở góc rẽ chuyển sang đoạn sau), tới lối ra thì **bay tiếp vào khay không dừng**, giữ tốc độ đang có. Xe trong khay chỉ di chuyển khi ô của nó đổi; xe đang bay mà đổi ô thì được lái sang ô mới, không dừng lại.
 
 Không thành lớp: màu (enum), đường trống / tường (loại ô), lối ra (hàng ảo dưới bãi), mắt (suy ra từ `dist`), bộ 3 (sự kiện).
 
@@ -65,7 +67,7 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 
 ### GameSession
 - `Board` · `Tray` · `int[] tunnelNext` · `GamePhase Phase` (`enum GamePhase { Playing, Won, Lost }`) · `bool recordEvents`.
-- **[chốt 17/12]** Bên ngoài Lõi luật chỉ đọc được trạng thái: `Board` có indexer chỉ đọc, `Tray.Cars` và `Tunnel.Cars` là `IReadOnlyList`, `tunnelNext` riêng tư (đọc qua `TunnelRemaining`), `Phase` chỉ đổi qua `Pick` hoặc `ForcePhase` (nút Debug). `Board` và `Tunnel` chép mảng đầu vào.
+- **[chốt 17/12]** Bên ngoài Lõi luật chỉ đọc được trạng thái: `Board` có indexer chỉ đọc, `Tray.Cars` và `Tunnel.Cars` là `IReadOnlyList`, `tunnelNext` riêng tư (đọc qua `TunnelRemaining`), `Phase` chỉ đổi qua `Pick` hoặc `ForcePhase` (để dành cho nút Debug "Thắng ngay / Thua ngay", chưa làm). `Board` và `Tunnel` chép mảng đầu vào.
 - `Pick` chỉ chạy ở `Playing`. Khay đầy → `Lost`; bãi và khay trống → `Won`.
 - Thứ tự một lượt `Pick(xe)` **[chốt]**:
   1. Kiểm: pha `Playing` và xe có mắt (theo `dist` hiện có). Sai thì từ chối, không đổi gì.
@@ -116,8 +118,8 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 - **Hình**: các hàng dài bằng nhau; ký tự hợp lệ; có ít nhất 1 xe.
 - **Hầm**: mỗi ô hầm có đúng 1 `TunnelData` cùng tọa độ và ngược lại; hầm có ≥ 1 xe; ô trước miệng nằm trong bãi, không phải `#` hay hầm; hai hầm không chung ô trước miệng.
 - **Đường ra**: bỏ hết xe và hộp, giữ hầm và tường, chạy BFS của A1; mọi ô xe, ô hộp, ô trước miệng hầm phải tới được lối ra (có ô kề `dist ≥ 0`).
-- **Hộp**: mỗi hộp có ít nhất 1 ô kề là xe, hộp hoặc ô trước miệng hầm.
-- **Lấy hết** **[chốt 18/12]**: chơi thử với khay không bao giờ đầy, lấy xe có mắt bất kỳ tới khi hết; xe, hộp hay xe hầm còn sót là lỗi tại ô đó. Lấy xe chỉ mở thêm đường, nên thứ tự nào cũng cho cùng kết quả: qua được bước này thì không thứ tự nào đi vào thế hết nước đi.
+- **Hộp** **[sửa 18/12]**: mỗi hộp phải **nối tới một xe hoặc một ô trước miệng hầm qua chuỗi hộp kề nhau** (hộp mở khi xe kề bị lấy, mở ra thành xe nên mở tiếp hộp kề). Loang từ mọi ô xe và ô trước miệng hầm (trừ ô trước miệng là hộp: hầm chưa nhả được) qua các ô hộp; hộp không được loang tới là lỗi. Vd. `RRR???` qua, `RRR#???` lỗi tại 3 hộp.
+- **Lấy hết** **[chốt 18/12]** (lưới an toàn, chỉ chạy khi các bước trên không lỗi): chơi thử với khay không bao giờ đầy, lấy xe có mắt bất kỳ tới khi hết; xe, hộp hay xe hầm còn sót là lỗi tại ô đó. Lấy xe chỉ mở thêm đường, nên thứ tự nào cũng cho cùng kết quả: qua được bước này thì không thứ tự nào đi vào thế hết nước đi.
 - **Số xe**: ô xe + ô hộp + xe trong hầm chia hết cho 3.
 - **Màu** (sau khi tô): `colors` cùng cỡ `grid`, có màu ở mọi ô xe và ô hộp; chuỗi màu hầm dài bằng số xe hầm; mỗi màu chia hết cho 3.
 - Đầu ra: danh sách lỗi (rỗng = hợp lệ), mỗi lỗi ghi hàng, cột và lý do.
@@ -134,7 +136,6 @@ Cách dùng các con số để xếp màn: [DU_LIEU_MAN.md §3](DU_LIEU_MAN.md)
 
 ## 5. Chưa chốt
 
-- Cách kiểm thử (§1).
 - Trần số trạng thái của Solver (hiện 1 triệu): chốt sau khi đo trên bãi thật.
-- Hồi mạng: khi cộng mạng phải dời mốc thời gian để giữ phần lẻ. Nút Debug "Thắng ngay / Thua ngay" gọi `GameSession.ForcePhase`.
+- Khối Tiến trình và bảng Debug (chưa làm): hồi mạng phải dời mốc thời gian khi cộng mạng để giữ phần lẻ; nút Debug "Thắng ngay / Thua ngay" gọi `GameSession.ForcePhase`.
 - Booster: [LUAT_CHOI.md — Chưa chốt](LUAT_CHOI.md).
