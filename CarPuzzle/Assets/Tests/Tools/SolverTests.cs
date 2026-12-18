@@ -99,20 +99,50 @@ namespace CarMatch.Tools.Tests
         }
 
         [Test]
-        public void TrayPeakOfHandBoards()
+        public void WinnableAsksOneTray()
         {
-            Assert.AreEqual(3, DifficultyMeter.TrayPeak(new[] { "CCC" }, new[] { "RRR" }, null).peak);
-            Assert.AreEqual(4, DifficultyMeter.TrayPeak(Column, ColumnColors, null).peak);
+            Assert.AreEqual(SolveOutcome.Won, DifficultyMeter.Winnable(new[] { "CCC" }, new[] { "RRR" }, null, 3));
+            Assert.AreEqual(SolveOutcome.Lost, DifficultyMeter.Winnable(Column, ColumnColors, null, 3));
+            Assert.AreEqual(SolveOutcome.Won, DifficultyMeter.Winnable(Column, ColumnColors, null, 4));
         }
 
         [Test]
-        public void TrayPeakNotFoundAboveSeven()
+        public void NotWinnableWithSevenSlots()
         {
             var grid = Enumerable.Repeat("C", 36).ToArray();
             var colors = Enumerable.Range(0, 36).Select(i => "PRGBYO"[(36 - i) % 6].ToString()).ToArray();
-            var result = DifficultyMeter.TrayPeak(grid, colors, null);
-            Assert.IsFalse(result.Found);
-            Assert.IsFalse(result.capReached);
+            Assert.AreEqual(SolveOutcome.Lost, DifficultyMeter.Winnable(grid, colors, null, 7));
+        }
+
+        [Test]
+        public void BotWinSkipsTheSolver()
+        {
+            // A positive win rate is trusted as proof; zero falls back to the solver.
+            Assert.IsTrue(DifficultyMeter.IsWinnable(Column, ColumnColors, null, 0.5f, 3));
+            Assert.IsFalse(DifficultyMeter.IsWinnable(Column, ColumnColors, null, 0f, 3));
+            Assert.IsTrue(DifficultyMeter.IsWinnable(Column, ColumnColors, null, 0f, 4));
+        }
+
+        // Bottom row: 24 red cars, all free from the start. Left column: B, G, B, B, G, G (bottom to top), which must
+        // come out in that order, so a tray of 3 fills up (B, G, B) and a tray of 4 wins.
+        private static readonly string[] ManyFreeRedsGrid =
+            Enumerable.Repeat("C" + new string('#', 23), 6).Append(new string('C', 24)).ToArray();
+        private static readonly string[] ManyFreeRedsColors =
+            "GGBBGB".Select(ch => ch + new string('.', 23)).Append(new string('R', 24)).ToArray();
+
+        [Test]
+        public void InterchangeableCarsAreTriedOnce()
+        {
+            // Without grouping same-colored free cars, proving tray 3 lost walks every subset of the 24 reds
+            // and hits the 1,000,000 state cap.
+            var result = new Solver().Solve(Parse(ManyFreeRedsGrid, ManyFreeRedsColors, 3));
+            Assert.AreEqual(SolveOutcome.Lost, result.outcome);
+            Assert.Less(result.statesExpanded, 1000);
+
+            var start = Parse(ManyFreeRedsGrid, ManyFreeRedsColors, 4);
+            var won = new Solver().Solve(start);
+            Assert.AreEqual(SolveOutcome.Won, won.outcome);
+            AssertOrderWins(start, won);
         }
 
         [Test]

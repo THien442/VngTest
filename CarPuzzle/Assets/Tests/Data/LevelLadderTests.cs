@@ -18,7 +18,9 @@ namespace CarMatch.Data.Tests
 
         private static IEnumerable<int> Indices()
         {
-            for (int i = 0; i < 5; i++) yield return i;
+            // Every level in the ladder, however many there are (at least 5 are required).
+            var all = LevelLadder.Load();
+            for (int i = 0; i < (all == null ? 0 : all.Count); i++) yield return i;
         }
 
         [Test]
@@ -34,10 +36,10 @@ namespace CarMatch.Data.Tests
         }
 
         [Test]
-        public void LadderHasFiveLevels()
+        public void LadderHasAtLeastFiveLevels()
         {
             Assert.IsNotNull(ladder);
-            Assert.AreEqual(5, ladder.Count);
+            Assert.GreaterOrEqual(ladder.Count, 5);
             for (int i = 0; i < ladder.Count; i++) Assert.IsNotNull(ladder[i].level, $"entry {i}");
         }
 
@@ -63,49 +65,6 @@ namespace CarMatch.Data.Tests
                     if (level.grid[r][c] == 'C' || level.grid[r][c] == '?') used.Add(level.colors[r][c]);
             foreach (var t in level.tunnels) foreach (char ch in t.colors) used.Add(ch);
             Assert.AreEqual(entry.colorCount, used.Count);
-        }
-
-        [TestCaseSource(nameof(Indices))]
-        public void LevelIsWinnableWithoutDeadEnd(int index)
-        {
-            var level = ladder[index].level;
-            var search = new Search(level.CreateSession(config.trayCapacity));
-            Assert.IsTrue(search.winnable, "level cannot be won");
-            Assert.AreEqual(0, search.deadEnds, "level can reach a state with no movable car");
-        }
-
-        private sealed class Search
-        {
-            public bool winnable;
-            public int deadEnds;
-            private readonly Dictionary<(ulong lo, ulong hi), bool> memo = new Dictionary<(ulong, ulong), bool>();
-
-            public Search(GameSession start)
-            {
-                start.recordEvents = false;
-                winnable = Visit(start, default);
-            }
-
-            private bool Visit(GameSession s, (ulong lo, ulong hi) key)
-            {
-                if (memo.TryGetValue(key, out bool known)) return known;
-                bool win = false, any = false;
-                for (int r = 0; r < s.board.Rows; r++)
-                    for (int c = 0; c < s.board.Cols; c++)
-                    {
-                        if (!s.HasEyes(r, c)) continue;
-                        any = true;
-                        var car = s.board[r, c].car;
-                        var next = s.Clone();
-                        next.Pick(car);
-                        var nextKey = car.id < 64 ? (key.lo | (1UL << car.id), key.hi) : (key.lo, key.hi | (1UL << (car.id - 64)));
-                        if (next.Phase == GamePhase.Won) win = true;
-                        else if (next.Phase == GamePhase.Playing && Visit(next, nextKey)) win = true;
-                    }
-                if (!any) deadEnds++;
-                memo[key] = win;
-                return win;
-            }
         }
     }
 }

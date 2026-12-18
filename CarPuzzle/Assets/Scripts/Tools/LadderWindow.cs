@@ -16,8 +16,8 @@ namespace CarMatch.Tools
         private sealed class Measure
         {
             public string key;
-            public int peak;          // 0 = not solvable with the biggest tray
-            public bool capReached;
+            public bool winnable;     // can be won with the game's tray
+            public bool capReached;   // bot never won and the solver ran out of states: unknown
             public float mixed, random;
         }
 
@@ -32,6 +32,16 @@ namespace CarMatch.Tools
         {
             var window = GetWindow<LadderWindow>(Title);
             window.minSize = new Vector2(980, 300);
+        }
+
+        /// <summary>The game's tray size (GameConfig), so measures match what players get.</summary>
+        private static int Tray
+        {
+            get
+            {
+                var config = GameConfig.Load();
+                return config != null ? config.trayCapacity : WinRateMeter.DefaultTray;
+            }
         }
 
         private void OnEnable()
@@ -84,7 +94,7 @@ namespace CarMatch.Tools
         private static readonly (string name, float width)[] Columns =
         {
             ("#", 26), ("Level", 150), ("Cars", 38), ("Colors", 50), ("Target", 62),
-            ("Peak", 40), ("Win (mixed)", 78), ("Random", 54), ("Status", 0), ("", 186)
+            ("Win?", 40), ("Win (mixed)", 78), ("Random", 54), ("Status", 0), ("", 186)
         };
 
         private void DrawHeader()
@@ -116,12 +126,12 @@ namespace CarMatch.Tools
             {
                 LevelBackup.Snapshot("before-edit-ladder", 30);
                 Undo.RecordObject(ladder, "Edit ladder targets");
-                entry.colorCount = Mathf.Clamp(colors, 1, 9);
+                entry.colorCount = Mathf.Clamp(colors, 1, ColorAssigner.MaxColors);
                 entry.winRate = Mathf.Clamp01(target / 100f);
                 Save();
             }
 
-            GUILayout.Label(m == null ? "?" : m.peak > 0 ? m.peak.ToString() : "✗", GUILayout.Width(Columns[5].width));
+            GUILayout.Label(m == null ? "?" : m.winnable ? "✓" : m.capReached ? "?" : "✗", GUILayout.Width(Columns[5].width));
             GUILayout.Label(m == null ? "?" : $"{m.mixed:P1}", GUILayout.Width(Columns[6].width));
             GUILayout.Label(m == null ? "?" : $"{m.random:P0}", GUILayout.Width(Columns[7].width));
 
@@ -153,8 +163,8 @@ namespace CarMatch.Tools
             if (!LevelPainter.IsColored(level.grid, level.colors, level.tunnels)) return ("Not colored → Tune", red);
             var errors = level.Validate();
             if (errors.Count > 0) return ($"B1: {errors.Count} error(s) → Paint", red);
-            if (m != null && m.peak == 0)
-                return (m.capReached ? "Solver hit its state cap" : $"Not solvable with a tray of {DifficultyMeter.MaxTray}", red);
+            if (m != null && !m.winnable)
+                return (m.capReached ? "Solver hit its state cap" : $"Not solvable with a tray of {Tray}", red);
 
             var notes = new List<string>();
             if (i > 0)
@@ -243,14 +253,18 @@ namespace CarMatch.Tools
                     var level = ladder[i].level;
                     EditorUtility.DisplayProgressBar(Title, $"Level {i + 1}", (float)i / ladder.Count);
                     if (level == null || level.Validate().Count > 0) continue;
-                    var peak = DifficultyMeter.TrayPeak(level);
+                    int tray = Tray;
+                    float mixed = WinRateMeter.WinRate(level.CreateSession, BotProfile.Mixed, tray: tray);
+                    float random = WinRateMeter.WinRate(level.CreateSession, BotProfile.Random, tray: tray);
+                    // Any bot win is a winning order; the solver is only asked when no bot ever won.
+                    var outcome = mixed > 0f || random > 0f ? SolveOutcome.Won : DifficultyMeter.Winnable(level, tray);
                     measures[level] = new Measure
                     {
                         key = Key(level),
-                        peak = peak.Found ? peak.peak : 0,
-                        capReached = peak.capReached,
-                        mixed = WinRateMeter.WinRate(level.CreateSession, BotProfile.Mixed),
-                        random = WinRateMeter.WinRate(level.CreateSession, BotProfile.Random)
+                        winnable = outcome == SolveOutcome.Won,
+                        capReached = outcome == SolveOutcome.StateCapReached,
+                        mixed = mixed,
+                        random = random
                     };
                 }
             }

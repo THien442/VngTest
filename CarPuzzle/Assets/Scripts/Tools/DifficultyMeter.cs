@@ -3,43 +3,21 @@ using CarMatch.Data;
 
 namespace CarMatch.Tools
 {
-    public readonly struct TrayPeakResult
-    {
-        public readonly int peak;
-        public readonly bool capReached;
-        public readonly int statesExpanded;
-
-        public TrayPeakResult(int peak, bool capReached, int statesExpanded)
-        {
-            this.peak = peak;
-            this.capReached = capReached;
-            this.statesExpanded = statesExpanded;
-        }
-
-        public bool Found => peak > 0;
-    }
-
+    /// <summary>D1 for one tray size: can the level be won at all? Difficulty itself is the bot win rate (E2).</summary>
     public static class DifficultyMeter
     {
-        public const int MinTray = 3;
-        public const int MaxTray = 7;
+        public static SolveOutcome Winnable(LevelData level, int tray = WinRateMeter.DefaultTray,
+                                            int maxStates = Solver.DefaultMaxStates) =>
+            Winnable(level.grid, level.colors, level.tunnels, tray, maxStates);
 
-        public static TrayPeakResult TrayPeak(LevelData level, int maxStates = Solver.DefaultMaxStates) =>
-            TrayPeak(level.grid, level.colors, level.tunnels, maxStates);
+        // Finding one winning order is the cheap direction: the search stops at the first win.
+        public static SolveOutcome Winnable(string[] grid, string[] colors, TunnelData[] tunnels,
+                                            int tray = WinRateMeter.DefaultTray, int maxStates = Solver.DefaultMaxStates) =>
+            new Solver(maxStates).Solve(BoardParser.Parse(grid, colors, tunnels, tray)).outcome;
 
-        public static TrayPeakResult TrayPeak(string[] grid, string[] colors, TunnelData[] tunnels,
-                                              int maxStates = Solver.DefaultMaxStates)
-        {
-            var solver = new Solver(maxStates);
-            int total = 0;
-            for (int k = MinTray; k <= MaxTray; k++)
-            {
-                var result = solver.Solve(BoardParser.Parse(grid, colors, tunnels, k));
-                total += result.statesExpanded;
-                if (result.outcome == SolveOutcome.Won) return new TrayPeakResult(k, false, total);
-                if (result.outcome == SolveOutcome.StateCapReached) return new TrayPeakResult(-1, true, total);
-            }
-            return new TrayPeakResult(-1, false, total);
-        }
+        /// <summary>A bot win is a winning order played out, so the solver only runs when the bot never won.</summary>
+        public static bool IsWinnable(string[] grid, string[] colors, TunnelData[] tunnels, float botWinRate,
+                                      int tray = WinRateMeter.DefaultTray) =>
+            botWinRate > 0f || Winnable(grid, colors, tunnels, tray) == SolveOutcome.Won;
     }
 }

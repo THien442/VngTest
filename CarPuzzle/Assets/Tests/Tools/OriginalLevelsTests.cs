@@ -28,8 +28,8 @@ namespace CarMatch.Tools.Tests
         [TestCaseSource(nameof(Names))]
         public void IsSolvableWithSevenSlots(string name)
         {
-            var peak = DifficultyMeter.TrayPeak(Load(name));
-            Assert.IsTrue(peak.Found, $"{name}: solver says not winnable (cap reached: {peak.capReached})");
+            var outcome = DifficultyMeter.Winnable(Load(name), 7);
+            Assert.AreEqual(SolveOutcome.Won, outcome, $"{name}: solver says {outcome}");
         }
 
         [Test]

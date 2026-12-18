@@ -30,7 +30,7 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban
 | D · Hiển thị (MonoBehaviour) | `SessionController`, `BoardView`, `CarView`, `TrayView`, `HUD`, bảng Thắng / Thua / Home / Debug |
 | E · Công cụ Editor | `ColorAssigner`, `Solver`, `DifficultyMeter`, `Bot` (hồ sơ Random, trộn 70/20/10), `WinRateMeter` |
 
-**Lõi luật lấy màn từ đâu [chốt]:** `BoardParser` nằm trong Lõi luật và chỉ nhận chuỗi thuần: `Parse(grid, colors, tunnels, trayCapacity)` → `GameSession` (game truyền 7, Solver thử 3…7). `LevelData` (Unity) chỉ là hộp đựng các chuỗi đó; game đọc `LevelData` rồi đưa chuỗi cho `BoardParser`, test đưa chuỗi gõ tay. Lõi luật không dùng kiểu nào của Unity; `GameSession` không giữ `LevelData`.
+**Lõi luật lấy màn từ đâu [chốt]:** `BoardParser` nằm trong Lõi luật và chỉ nhận chuỗi thuần: `Parse(grid, colors, tunnels, trayCapacity)` → `GameSession` (game, bot và Solver cùng truyền số ô khay của game: 7). `LevelData` (Unity) chỉ là hộp đựng các chuỗi đó; game đọc `LevelData` rồi đưa chuỗi cho `BoardParser`, test đưa chuỗi gõ tay. Lõi luật không dùng kiểu nào của Unity; `GameSession` không giữ `LevelData`.
 
 **Ai gọi ai trong một lượt [chốt]:** `SessionController` (một cho mỗi màn) nối ba phần, không tự tính luật: `BoardView` báo xe bị chạm → `SessionController` gọi `GameSession.Pick` → nhận `List<TurnEvent>` → đưa phần hình diễn lại → thắng/thua thì báo `PlayerProgress`.
 
@@ -94,8 +94,9 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 - `(int,int)[] path` (không phải trường của `ExitPathFinder`; là giá trị trả về của `Path(r, c)`, `GameSession.Pick` giữ trong biến cục bộ rồi chép vào `TurnEvent.path`): chọn ô kề có `dist` nhỏ nhất, rồi mỗi bước sang ô kề có `dist` nhỏ hơn đúng 1; bằng nhau theo thứ tự trên → dưới → trái → phải. Độ dài = `dist` của ô kề được chọn (xe sát lối ra: rỗng). Lập lúc chạm, chép vào `TurnEvent` vì `Run()` sau đó ghi đè `dist`.
 
 ### Solver
-- Khóa trạng thái: `ulong` = tập xe đã lấy (bit `id`). Đủ để suy ra khay (mỗi màu còn `đã lấy mod 3` xe), hộp đã mở, hầm đã nhả bao nhiêu — với điều kiện hai hầm không chung ô trước miệng ([LUAT_CHOI.md §6](LUAT_CHOI.md)).
-- `HashSet<ulong> deadStates`: trạng thái đã thử với khay k ô và thua; tập mới cho mỗi k. Tra khóa con **trước** khi Clone.
+- Khóa trạng thái: `CarSetKey` (2 `ulong`, 128 bit, B1 giới hạn 128 xe) = tập xe đã lấy (bit `id`). Đủ để suy ra khay (mỗi màu còn `đã lấy mod 3` xe), hộp đã mở, hầm đã nhả bao nhiêu — với điều kiện hai hầm không chung ô trước miệng ([LUAT_CHOI.md §6](LUAT_CHOI.md)).
+- `HashSet<CarSetKey> deadStates`: trạng thái đã thử và thua; tập mới cho mỗi lần giải. Tra khóa con **trước** khi Clone.
+- Xe "trơ" (lấy đi không mở hộp, không nhả hầm, không cho xe khác có mắt) cùng màu thay được cho nhau: mỗi lượt chỉ thử xe trơ đầu tiên của mỗi màu **[chốt 18/12]**.
 
 ## 4. Giải thuật
 
@@ -105,35 +106,35 @@ Quy tắc chung (Clone): **không đổi thì dùng chung, có đổi thì chép
 | A2 | Xe đi đường nào? | Đi xuống theo `dist` giảm dần (§3 ExitPathFinder) | ExitPathFinder | [chốt] |
 | A3 | Xe vào khay đứng đâu, khi nào xóa? | Chèn theo nhóm màu + xóa bộ 3 bằng một vòng quét | Tray | [chốt] |
 | A4 | Một lượt xử lý theo thứ tự nào? | 8 bước cố định (§3 GameSession); hộp mở theo việc lấy xe kề | GameSession | [chốt] |
-| B1 | Dữ liệu màn có sai không? | Kiểm cấu trúc, mỗi lỗi kèm hàng/cột (§4.1). Thắng được hay không là việc của D1; màn có thể đi vào thế hết nước đi (không xe nào có mắt, khay chưa đầy) là **màn lỗi**, Solver loại, luật không thêm kiểu thua này **[chốt 17/12]** | BoardParser | [chốt] |
+| B1 | Dữ liệu màn có sai không? | Kiểm cấu trúc, mỗi lỗi kèm hàng/cột (§4.1). Thắng được hay không là việc của D1; màn có thể đi vào thế hết nước đi (không xe nào có mắt, khay chưa đầy) là **màn lỗi**, B1 loại (§4.1 "Lấy hết"), luật không thêm kiểu thua này **[chốt 17/12]** | BoardParser | [chốt] |
 | C1 | Gán màu nào vào xe nào? | Fisher–Yates shuffle có seed, thử nhiều lần, chọn theo §4.2 | ColorAssigner | [chốt] |
 | D1 | Khay k ô có thắng được không? | DFS + quay lui + `deadStates`; tìm được một cách thắng là dừng | Solver | [chốt] |
-| E1 | Đỉnh khay? | Hỏi D1 với k = 3, 4, …, 7; k đầu tiên thắng = đỉnh; tới 7 không thắng → loại màn | DifficultyMeter | [chốt] |
-| E2 | Tỉ lệ thắng? | Monte Carlo: bot chơi 1000 ván có seed (Random, trộn 70/20/10 — [DU_LIEU_MAN.md §3](DU_LIEU_MAN.md)); bot chỉ chơi tới, không Clone | WinRateMeter, Bot | [chốt] |
+| E1 | Màn thắng được không? | Bot thắng ≥ 1 ván (E2) là đủ chứng minh; bot thắng 0 ván thì hỏi D1 với khay của game (7). Không đo đỉnh khay **[chốt 18/12]** | DifficultyMeter | [chốt] |
+| E2 | Tỉ lệ thắng? | Monte Carlo: bot chơi 1000 ván có seed (Random, trộn 70/20/10 — [DU_LIEU_MAN.md §3](DU_LIEU_MAN.md)); bot chỉ chơi tới, không quay lui; bãi được đọc và kiểm (Parse) **một lần** cho mỗi cách tô, mỗi ván chơi trên một bản `Clone()` của trạng thái ban đầu **[chốt 18/12]**. Số ô khay lấy từ `GameConfig` (công cụ Editor đọc rồi truyền xuống) | WinRateMeter, Bot | [chốt] |
 
 ### 4.1 B1: danh sách kiểm **[chốt]**
 - **Hình**: các hàng dài bằng nhau; ký tự hợp lệ; có ít nhất 1 xe.
 - **Hầm**: mỗi ô hầm có đúng 1 `TunnelData` cùng tọa độ và ngược lại; hầm có ≥ 1 xe; ô trước miệng nằm trong bãi, không phải `#` hay hầm; hai hầm không chung ô trước miệng.
 - **Đường ra**: bỏ hết xe và hộp, giữ hầm và tường, chạy BFS của A1; mọi ô xe, ô hộp, ô trước miệng hầm phải tới được lối ra (có ô kề `dist ≥ 0`).
 - **Hộp**: mỗi hộp có ít nhất 1 ô kề là xe, hộp hoặc ô trước miệng hầm.
+- **Lấy hết** **[chốt 18/12]**: chơi thử với khay không bao giờ đầy, lấy xe có mắt bất kỳ tới khi hết; xe, hộp hay xe hầm còn sót là lỗi tại ô đó. Lấy xe chỉ mở thêm đường, nên thứ tự nào cũng cho cùng kết quả: qua được bước này thì không thứ tự nào đi vào thế hết nước đi.
 - **Số xe**: ô xe + ô hộp + xe trong hầm chia hết cho 3.
 - **Màu** (sau khi tô): `colors` cùng cỡ `grid`, có màu ở mọi ô xe và ô hộp; chuỗi màu hầm dài bằng số xe hầm; mỗi màu chia hết cho 3.
 - Đầu ra: danh sách lỗi (rỗng = hợp lệ), mỗi lỗi ghi hàng, cột và lý do.
 - Gặp lỗi: **Editor** liệt kê mọi lỗi, màn còn lỗi thì không cho tô màu. **Trong game** chạy cùng hàm; có lỗi thì `Debug.LogError` và quay về màn chọn màn.
 
 ### 4.2 C1: thử và chọn cách tô **[chốt]**
-1. Mỗi bãi tô thử **200 lần** (seed khác nhau). Mỗi lần đo đỉnh khay (E1), ghi `(seed, đỉnh)`. Đỉnh khay **chỉ để đo và lọc**, không phải mục tiêu **[chốt 17/12]**.
-2. Lần tô nào thắng được với khay 7 ô (đỉnh ≤ 7) thì đo tỉ lệ thắng (E2, 1000 ván). Lần đỉnh > 7 bỏ.
+1. Mỗi bãi tô thử **200 lần** (seed khác nhau). Mỗi lần đo tỉ lệ thắng (E2, 1000 ván), ghi `(seed, thắng được, tỉ lệ)`.
+2. Lần tô nào thắng được (E1) thì giữ; lần không thắng được bỏ **[chốt 18/12]**.
 3. Giữ lần có tỉ lệ thắng **gần mục tiêu nhất**; bằng nhau thì seed nhỏ hơn.
 4. Túi màu **chia đều theo bộ 3**, bộ dư cho các màu đầu (18 xe, 4 màu → 6, 6, 3, 3); seed chỉ đổi chỗ, không đổi số xe mỗi màu. Xe trong hầm cùng túi, tô sau cùng **[chốt 17/12]**.
 5. Công cụ Editor, 3 cửa sổ trong `CarMatch/Level Design`: `1 Ladder` (`LadderWindow`: bảng cả thang, đo tất cả, đổi thứ tự, báo màn lệch mục tiêu hoặc phá đường độ khó), `2 Level Painter` (`LevelPainterWindow`: vẽ hình bãi), `3 Difficulty Tuner` (`DifficultyTunerWindow`): chọn số seed và số ván, xem các seed, so bãi, sửa mục tiêu rồi lưu vào `LevelLadder`, xem/ghi một seed tự chọn **[chốt 17/12]**.
 
-Định nghĩa đỉnh khay: [GLOSSARY.md](GLOSSARY.md). Cách dùng các con số để xếp màn: [DU_LIEU_MAN.md §3](DU_LIEU_MAN.md).
+Cách dùng các con số để xếp màn: [DU_LIEU_MAN.md §3](DU_LIEU_MAN.md).
 
 ## 5. Chưa chốt
 
 - Cách kiểm thử (§1).
-- Giới hạn số xe mỗi màn (khóa `ulong` chứa tối đa 64) và trần số trạng thái của Solver: chốt sau khi đo trên bãi thật.
+- Trần số trạng thái của Solver (hiện 1 triệu): chốt sau khi đo trên bãi thật.
 - Hồi mạng: khi cộng mạng phải dời mốc thời gian để giữ phần lẻ. Nút Debug "Thắng ngay / Thua ngay" gọi `GameSession.ForcePhase`.
-- Giới hạn 64 xe (khóa `ulong` của Solver): thêm kiểm vào B1 khi làm Solver; cần hơn 64 thì đổi khóa sang 2 `ulong` (128 xe).
 - Booster: [LUAT_CHOI.md — Chưa chốt](LUAT_CHOI.md).

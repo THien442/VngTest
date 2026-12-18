@@ -32,6 +32,14 @@ namespace CarMatch.Core
             var errors = Validate(grid, colors, tunnels);
             if (colors == null) errors.Add(new BoardError(-1, -1, "colors is missing (level not colored yet)"));
             if (errors.Count > 0) throw new LevelDataException(errors);
+            return Build(grid, colors, tunnels, trayCapacity, true);
+        }
+
+        // Builds the session without validating. colors may be null (every car is then red): Validate uses that to
+        // play a structure-only board.
+        private static GameSession Build(string[] grid, string[] colors, TunnelData[] tunnels, int trayCapacity,
+                                         bool recordEvents)
+        {
             tunnels ??= new TunnelData[0];
 
             int rows = grid.Length, cols = grid[0].Length;
@@ -75,11 +83,12 @@ namespace CarMatch.Core
                 fronts[i] = Front(r, c, dir);
             }
 
-            return new GameSession(new Board(cells), tunnelArr, fronts, trayCapacity);
+            return new GameSession(new Board(cells), tunnelArr, fronts, trayCapacity, recordEvents);
         }
 
         private static CarColor ColorAt(string[] colors, int r, int c)
         {
+            if (colors == null) return CarColor.Red;
             CarColors.TryParse(colors[r][c], out var color);
             return color;
         }
@@ -201,6 +210,8 @@ namespace CarMatch.Core
                     if (!ok) errors.Add(new BoardError(r, c, "box has no adjacent car, box or tunnel front cell"));
                 }
 
+            if (errors.Count == 0) CheckEveryCarComesOut(grid, tunnels, gridCars + tunnelCars, errors);
+
             int total = gridCars + tunnelCars;
             if (total == 0) errors.Add(new BoardError(-1, -1, "level has no cars"));
             else if (total % 3 != 0) errors.Add(new BoardError(-1, -1, $"total car count {total} is not divisible by 3"));
@@ -208,6 +219,43 @@ namespace CarMatch.Core
 
             if (colors != null) ValidateColors(grid, colors, tunnels, errors);
             return errors;
+        }
+
+        // A car only ever leaves the board, so picking one never blocks another: with a tray that never fills, any
+        // order empties the board or none does. Play one such game; whatever is left can never come out, whatever
+        // the player does (e.g. boxes that only touch other boxes).
+        private static void CheckEveryCarComesOut(string[] grid, TunnelData[] tunnels, int totalCars,
+                                                  List<BoardError> errors)
+        {
+            var session = Build(grid, null, tunnels, totalCars + 1, false);
+            var board = session.board;
+            bool picked = true;
+            while (picked && session.Phase == GamePhase.Playing)
+            {
+                picked = false;
+                for (int r = 0; r < board.Rows && !picked; r++)
+                    for (int c = 0; c < board.Cols && !picked; c++)
+                        if (session.HasEyes(r, c))
+                        {
+                            session.Pick(board[r, c].car);
+                            picked = true;
+                        }
+            }
+            for (int r = 0; r < board.Rows; r++)
+                for (int c = 0; c < board.Cols; c++)
+                {
+                    var type = board[r, c].type;
+                    if (type == CellType.Car) errors.Add(new BoardError(r, c, "car can never come out, even with an endless tray"));
+                    else if (type == CellType.Box) errors.Add(new BoardError(r, c, "box can never be opened, even with an endless tray"));
+                }
+            int tunnel = 0; // Build numbers tunnels in row-major order of their cells
+            for (int r = 0; r < board.Rows; r++)
+                for (int c = 0; c < board.Cols; c++)
+                {
+                    if (!IsTunnelChar(grid[r][c])) continue;
+                    int left = session.TunnelRemaining(tunnel++);
+                    if (left > 0) errors.Add(new BoardError(r, c, $"tunnel keeps {left} car(s) that can never come out"));
+                }
         }
 
         private static void ValidateColors(string[] grid, string[] colors, TunnelData[] tunnels, List<BoardError> errors)

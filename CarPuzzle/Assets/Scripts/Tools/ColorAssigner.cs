@@ -21,17 +21,16 @@ namespace CarMatch.Tools
     public readonly struct ColorTrial
     {
         public readonly int seed;
-        public readonly int peak;
+        /// <summary>Can be won with the game's tray (a bot win, or the solver found a winning order).</summary>
+        public readonly bool winnable;
         public readonly float winRate;
 
-        public ColorTrial(int seed, int peak, float winRate)
+        public ColorTrial(int seed, bool winnable, float winRate)
         {
             this.seed = seed;
-            this.peak = peak;
+            this.winnable = winnable;
             this.winRate = winRate;
         }
-
-        public bool WinRateMeasured => !float.IsNaN(winRate);
     }
 
     public sealed class ColorSearchResult
@@ -55,7 +54,7 @@ namespace CarMatch.Tools
             {
                 int n = 0;
                 foreach (var t in trials)
-                    if (t.WinRateMeasured) n++;
+                    if (t.winnable) n++;
                 return n;
             }
         }
@@ -110,7 +109,8 @@ namespace CarMatch.Tools
         public static ColorSearchResult Search(string[] grid, TunnelData[] tunnels, int colorCount,
                                                float targetWinRate,
                                                int tries = DefaultTries, int games = WinRateMeter.DefaultGames,
-                                               Action<int> progress = null, bool parallel = true)
+                                               Action<int> progress = null, bool parallel = true,
+                                               int tray = WinRateMeter.DefaultTray)
         {
             // Seeds are independent, so they can run on all cores. Results are collected by seed and the best one
             // is picked in seed order, so the outcome is identical to a sequential run.
@@ -153,7 +153,7 @@ namespace CarMatch.Tools
             {
                 var trial = measured[seed];
                 trials.Add(trial);
-                if (!trial.WinRateMeasured) continue;
+                if (!trial.winnable) continue;
                 float gap = Math.Abs(trial.winRate - targetWinRate);
                 if (gap < bestGap)
                 {
@@ -167,15 +167,10 @@ namespace CarMatch.Tools
             void Evaluate(int seed)
             {
                 var a = Assign(grid, tunnels, colorCount, seed);
-                var peak = DifficultyMeter.TrayPeak(grid, a.colors, a.tunnels);
-                if (!peak.Found)
-                {
-                    measured[seed] = new ColorTrial(seed, peak.peak, float.NaN);
-                    return;
-                }
-                float rate = WinRateMeter.WinRate(grid, a.colors, a.tunnels, BotProfile.Mixed, games);
+                float rate = WinRateMeter.WinRate(grid, a.colors, a.tunnels, BotProfile.Mixed, games, 0, tray);
+                bool winnable = DifficultyMeter.IsWinnable(grid, a.colors, a.tunnels, rate, tray);
                 assignments[seed] = a;
-                measured[seed] = new ColorTrial(seed, peak.peak, rate);
+                measured[seed] = new ColorTrial(seed, winnable, rate);
             }
         }
 

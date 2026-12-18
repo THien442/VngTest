@@ -1,7 +1,7 @@
 # Dữ liệu màn và độ khó
 
 **Nguồn sự thật duy nhất** cho: định dạng file màn, thang màn, cách đo và kiểm soát độ khó.
-Luật và con số game: [LUAT_CHOI.md](LUAT_CHOI.md). Lớp, cấu trúc dữ liệu, giải thuật: [THIET_KE_CODE.md](THIET_KE_CODE.md). Thuật ngữ (đỉnh khay…): [GLOSSARY.md](GLOSSARY.md).
+Luật và con số game: [LUAT_CHOI.md](LUAT_CHOI.md). Lớp, cấu trúc dữ liệu, giải thuật: [THIET_KE_CODE.md](THIET_KE_CODE.md). Thuật ngữ (bộ 3, khay đầy…): [GLOSSARY.md](GLOSSARY.md).
 Vì sao chọn, đã loại gì, ngày chốt: [ban_do/DU_LIEU_MAN_MAP.md](ban_do/DU_LIEU_MAN_MAP.md).
 
 ## 1. Định dạng file màn
@@ -43,19 +43,8 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/DU_LIEU_MAN_MAP.md](ban_d
 
 Ba con số, ưu tiên theo thứ tự:
 1. **Số màu**: phân bậc thô.
-2. **Đỉnh khay** (định nghĩa: [GLOSSARY.md](GLOSSARY.md)): mức thấp nhất trên mọi thứ tự lấy xe. Màn hợp lệ khi đỉnh ≤ số ô khay. Tính bằng giải thuật E1 ([THIET_KE_CODE.md §4](THIET_KE_CODE.md)). **Chỉ đo, không đặt mục tiêu [chốt 17/12]**: đỉnh khay nói về người chơi hoàn hảo; đo 200 seed thấy đỉnh thấp hơn vẫn có thể khó hơn (màn 3: seed đỉnh 4 thắng 36%, seed đỉnh 5 thắng 99,6%).
-   Ví dụ một thứ tự lấy xe:
-
-   | Lượt | Lấy | Lúc xe vừa vào | Sau khi xóa bộ 3 |
-   |---|---|---|---|
-   | 1 | Đỏ | 1 | 1 |
-   | 2 | Xanh | 2 | 2 |
-   | 3 | Đỏ | 3 | 3 |
-   | 4 | Đỏ | **4** ← đỉnh của thứ tự này | 1 |
-   | 5 | Xanh | 2 | 2 |
-   | 6 | Xanh | 3 | 0 |
-
-3. **Tỉ lệ thắng của bot trộn 70/20/10** **[chốt 17/12]**: con số mục tiêu chính để chọn cách tô (đỉnh khay chỉ đo chỗ hẹp nhất, không đo việc tìm ra thứ tự đúng khó hay dễ). Tính bằng E2.
+2. **Thắng được** với khay của game (7 ô): điều kiện để giữ một cách tô, không phải thước đo độ khó. Tính bằng E1 ([THIET_KE_CODE.md §4](THIET_KE_CODE.md)). Bỏ đo đỉnh khay **[chốt 18/12]**: game không chấm điểm cách thắng nên không dùng con số này vào việc gì, và nó không theo độ khó (màn 3 cần khay 5 nhưng dễ hơn màn 6 cần khay 4).
+3. **Tỉ lệ thắng của bot trộn 70/20/10** **[chốt 17/12]**: con số mục tiêu chính để chọn cách tô . Tính bằng E2.
    - Bot dùng chung lõi luật, khay 7 ô, 1000 ván mỗi màn, ván thứ i dùng seed = seed gốc + i. Bot chỉ thấy màu xe có mắt (không nhìn trước hộp, hầm).
    - Mỗi xe có mắt thuộc 1 loại theo số xe cùng màu đang trong khay: **chốt bộ 3** (đang có 2), **thành đôi** (đang có 1), **màu mới** (đang có 0).
    - **Mỗi lượt** bot tung xúc xắc chọn cách đi:

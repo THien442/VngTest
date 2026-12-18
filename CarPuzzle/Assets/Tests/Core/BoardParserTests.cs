@@ -29,6 +29,31 @@ namespace CarMatch.Core.Tests
         }
 
         [Test]
+        public void HopChiKeHop_KhongBaoGioMo_TuChoi()
+        {
+            var errors = V(new[] { "CCC#???" }, new[] { "RRR.RRR" });
+            AssertHasError(errors, 0, 4, "can never be opened");
+            AssertHasError(errors, 0, 5, "can never be opened");
+            AssertHasError(errors, 0, 6, "can never be opened");
+        }
+
+        [Test]
+        public void ChuoiHopNoiVoiXe_HopLe()
+        {
+            CollectionAssert.IsEmpty(V(new[] { "CCC???" }, new[] { "RRRRRR" }));
+        }
+
+        [Test]
+        public void HamBiHopKetChan_TuChoi()
+        {
+            // The tunnel's front cell is a box that only touches another box: nothing ever opens it.
+            var errors = V(new[] { "??<" }, null, new TunnelData(0, 2, "R"));
+            AssertHasError(errors, 0, 0, "can never be opened");
+            AssertHasError(errors, 0, 1, "can never be opened");
+            AssertHasError(errors, 0, 2, "tunnel keeps 1 car(s)");
+        }
+
+        [Test]
         public void HangDaiNganKhacNhau()
         {
             AssertHasError(V(new[] { "CCC", "CC" }), 1, -1, "differs from row 0");

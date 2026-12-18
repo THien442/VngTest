@@ -40,6 +40,23 @@ namespace CarMatch.Tools.Tests
         }
 
         [Test]
+        public void ParsingOnceMatchesParsingEveryGame()
+        {
+            var grid = new[] { "C#C", "C#C", "C#C" };
+            var colors = new[] { "G.G", "G.R", "R.R" };
+            var start = BoardParser.Parse(grid, colors, null, 3);
+
+            var bot = new Bot(BotProfile.Mixed);
+            int wins = 0;
+            for (int i = 0; i < 300; i++)
+                if (bot.Play(BoardParser.Parse(grid, colors, null, 3), new System.Random(i)) == GamePhase.Won) wins++;
+
+            Assert.AreEqual(wins / 300f, WinRateMeter.WinRate(start, BotProfile.Mixed, 300));
+            Assert.AreEqual(GamePhase.Playing, start.Phase, "start session was played on");
+            Assert.AreEqual(0, start.tray.Count);
+        }
+
+        [Test]
         public void GreedyTakesTripleOverOthers()
         {
             var grid = new[] { "C#C", "C#C", "C#C" };

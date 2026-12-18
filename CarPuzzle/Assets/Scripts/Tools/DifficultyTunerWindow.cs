@@ -28,17 +28,18 @@ namespace CarMatch.Tools
 
         private LevelLadder ladder;
         [SerializeField] private string ladderPath;
-        private readonly Dictionary<int, (int peak, float rate)> assetStats = new Dictionary<int, (int, float)>();
+        private readonly Dictionary<int, (bool winnable, float rate)> assetStats = new Dictionary<int, (bool, float)>();
         private int levelIndex;
         private readonly Dictionary<int, ColorSearchResult> results = new Dictionary<int, ColorSearchResult>();
         private bool onlyWinnable = true;
         private int selectedSeed = -1;
         private ColorAssignment preview;
-        private int selectedPeak;
+        private bool selectedWinnable;
         private float selectedRate = float.NaN;
         private int seedInput;
         private int tries = ColorAssigner.DefaultTries;
         private int games = WinRateMeter.DefaultGames;
+        private int tray = WinRateMeter.DefaultTray;   // GameConfig.trayCapacity, read in OnEnable
         private const int MinGames = 50, MaxGames = 10000;
         // Pref keys keep the old "ColoringTuner" name so saved settings survive the rename.
         private const string GamesPref = "CarMatch.ColoringTuner.Games";
@@ -64,7 +65,7 @@ namespace CarMatch.Tools
             public float rate;
             public int bestSeed = -1;
             public int[] seeds;
-            public int[] peaks;
+            public bool[] winnable;
             public float[] rates;
         }
 
@@ -97,6 +98,8 @@ namespace CarMatch.Tools
             if (ladder != null && levelIndex >= ladder.Count) levelIndex = 0;
             keepResults = EditorPrefs.GetBool(KeepResultsPref, true);
             games = Mathf.Clamp(EditorPrefs.GetInt(GamesPref, WinRateMeter.DefaultGames), MinGames, MaxGames);
+            var config = GameConfig.Load();
+            tray = config != null ? config.trayCapacity : WinRateMeter.DefaultTray;
             if (keepResults) RestoreRuns();
             else savedRuns.Clear();
             if (selectedSeed >= 0 && ladder != null) SelectSeed(selectedSeed);
@@ -114,7 +117,8 @@ namespace CarMatch.Tools
                 ColorTrial bestTrial = default;
                 for (int i = 0; i < run.seeds.Length; i++)
                 {
-                    var trial = new ColorTrial(run.seeds[i], run.peaks[i], run.rates[i]);
+                    bool won = run.winnable != null && i < run.winnable.Length && run.winnable[i];
+                    var trial = new ColorTrial(run.seeds[i], won, run.rates[i]);
                     trials.Add(trial);
                     if (trial.seed == run.bestSeed) bestTrial = trial;
                 }
@@ -138,7 +142,7 @@ namespace CarMatch.Tools
                 rate = rate,
                 bestSeed = result.Found ? result.best.seed : -1,
                 seeds = result.trials.Select(t => t.seed).ToArray(),
-                peaks = result.trials.Select(t => t.peak).ToArray(),
+                winnable = result.trials.Select(t => t.winnable).ToArray(),
                 rates = result.trials.Select(t => t.winRate).ToArray()
             });
         }
@@ -233,16 +237,15 @@ namespace CarMatch.Tools
             GUI.FocusControl(null);
         }
 
-        /// <summary>Tray peak and mixed-bot win rate of the colors stored in the level asset (cached).</summary>
-        private (int peak, float rate)? AssetStats(LevelData level)
+        /// <summary>Winnable flag and mixed-bot win rate of the colors stored in the level asset (cached).</summary>
+        private (bool winnable, float rate)? AssetStats(LevelData level)
         {
             if (!LevelPainter.IsColored(level.grid, level.colors, level.tunnels)) return null;
             if (BoardParser.Validate(level.grid, level.colors, level.tunnels).Count > 0) return null;
             if (!assetStats.TryGetValue(levelIndex, out var stats))
             {
-                int peak = DifficultyMeter.TrayPeak(level).peak;
-                float rate = WinRateMeter.WinRate(level.grid, level.colors, level.tunnels, BotProfile.Mixed, games);
-                stats = (peak, rate);
+                float rate = WinRateMeter.WinRate(level.grid, level.colors, level.tunnels, BotProfile.Mixed, games, 0, tray);
+                stats = (DifficultyMeter.IsWinnable(level.grid, level.colors, level.tunnels, rate, tray), rate);
                 assetStats[levelIndex] = stats;
             }
             return stats;
@@ -351,7 +354,7 @@ namespace CarMatch.Tools
             var watch = System.Diagnostics.Stopwatch.StartNew();
             try
             {
-                results[levelIndex] = ColorAssigner.Search(level.grid, level.tunnels, entry.colorCount, entry.winRate, tries, games,
+                results[levelIndex] = ColorAssigner.Search(level.grid, level.tunnels, entry.colorCount, entry.winRate, tries, games, tray: tray,
                     progress: seed => EditorUtility.DisplayProgressBar(Title, $"Level {levelIndex + 1}: seed {seed}",
                                                                         (float)seed / tries));
             }
@@ -375,22 +378,21 @@ namespace CarMatch.Tools
             preview = seed >= 0 && draft != null && draft.level != null
                 ? ColorAssigner.Assign(draft.level.grid, draft.level.tunnels, draft.colorCount, seed)
                 : null;
-            selectedPeak = 0;
+            selectedWinnable = false;
             selectedRate = float.NaN;
             if (preview != null)
             {
                 var trial = Result != null && !Stale ? Result.trials.FirstOrDefault(t => t.seed == seed) : default;
-                if (Result != null && !Stale && trial.seed == seed && trial.peak != 0)
+                if (Result != null && !Stale && trial.seed == seed)
                 {
-                    selectedPeak = trial.peak;
+                    selectedWinnable = trial.winnable;
                     selectedRate = trial.winRate;
                 }
                 else
                 {
-                    selectedPeak = DifficultyMeter.TrayPeak(draft.level.grid, preview.colors, preview.tunnels).peak;
+                    selectedRate = WinRateMeter.WinRate(draft.level.grid, preview.colors, preview.tunnels, BotProfile.Mixed, games, 0, tray);
+                    selectedWinnable = DifficultyMeter.IsWinnable(draft.level.grid, preview.colors, preview.tunnels, selectedRate, tray);
                 }
-                if (float.IsNaN(selectedRate))
-                    selectedRate = WinRateMeter.WinRate(draft.level.grid, preview.colors, preview.tunnels, BotProfile.Mixed, games);
             }
             Repaint();
         }
@@ -408,24 +410,24 @@ namespace CarMatch.Tools
             }
             if (Stale)
                 EditorGUILayout.HelpBox("Targets or games changed since this run. Press Run again.", MessageType.Warning);
-            onlyWinnable = EditorGUILayout.ToggleLeft($"Only winnable seeds, tray peak ≤ {DifficultyMeter.MaxTray} ({result.Winnable})", onlyWinnable);
+            onlyWinnable = EditorGUILayout.ToggleLeft($"Only winnable seeds, tray {tray} ({result.Winnable})", onlyWinnable);
 
             IEnumerable<ColorTrial> rows = result.trials;
             if (onlyWinnable)
-                rows = rows.Where(t => t.WinRateMeasured).OrderBy(t => Gap(t, entry)).ThenBy(t => t.seed);
+                rows = rows.Where(t => t.winnable).OrderBy(t => Gap(t, entry)).ThenBy(t => t.seed);
             var list = rows.ToList();
 
             var header = GUILayoutUtility.GetRect(ListWidth - 12, RowHeight);
-            DrawRow(header, "", "Seed", "Peak", "Win rate", "Gap", EditorStyles.boldLabel);
+            DrawRow(header, "", "Seed", "Win", "Win rate", "Gap", EditorStyles.boldLabel);
             listScroll = EditorGUILayout.BeginScrollView(listScroll);
             foreach (var t in list)
             {
                 var rect = GUILayoutUtility.GetRect(ListWidth - 30, RowHeight);
                 if (t.seed == selectedSeed) EditorGUI.DrawRect(rect, Selected);
                 bool best = result.Found && t.seed == result.best.seed;
-                bool hit = t.WinRateMeasured;
-                DrawRow(rect, best ? "★" : "", t.seed.ToString(), t.peak > 0 ? t.peak.ToString() : "—",
-                        hit ? t.winRate.ToString("P1") : "not measured",
+                bool hit = t.winnable;
+                DrawRow(rect, best ? "★" : "", t.seed.ToString(), hit ? "✓" : "✗",
+                        hit ? t.winRate.ToString("P1") : "unwinnable",
                         hit ? (Gap(t, entry) * 100f).ToString("0.0") : "",
                         hit ? EditorStyles.label : EditorStyles.miniLabel);
                 if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
@@ -441,11 +443,11 @@ namespace CarMatch.Tools
 
         private static float Gap(ColorTrial t, LadderEntry entry) => Mathf.Abs(t.winRate - entry.winRate);
 
-        private static void DrawRow(Rect r, string star, string seed, string peak, string rate, string gap, GUIStyle style)
+        private static void DrawRow(Rect r, string star, string seed, string win, string rate, string gap, GUIStyle style)
         {
             GUI.Label(new Rect(r.x + 2, r.y, 18, r.height), star, style);
             GUI.Label(new Rect(r.x + 20, r.y, 50, r.height), seed, style);
-            GUI.Label(new Rect(r.x + 70, r.y, 45, r.height), peak, style);
+            GUI.Label(new Rect(r.x + 70, r.y, 45, r.height), win, style);
             GUI.Label(new Rect(r.x + 115, r.y, 100, r.height), rate, style);
             GUI.Label(new Rect(r.x + 215, r.y, 60, r.height), gap, style);
         }
@@ -498,13 +500,12 @@ namespace CarMatch.Tools
             {
                 var stats = AssetStats(ladder[levelIndex].level);
                 GUILayout.Label(stats == null ? "Not colored (or colors invalid)"
-                                : $"Tray peak {(stats.Value.peak > 0 ? stats.Value.peak.ToString() : "> 7")} · win rate {stats.Value.rate:P1}",
+                                : $"{(stats.Value.winnable ? "Winnable" : "NOT winnable")} · win rate {stats.Value.rate:P1}",
                                 EditorStyles.miniBoldLabel);
             }
             if (compare != null)
             {
-                string peak = selectedPeak > 0 ? selectedPeak.ToString() : "> 7";
-                GUILayout.Label($"Tray peak {peak} · win rate {selectedRate:P1}", EditorStyles.miniBoldLabel);
+                GUILayout.Label($"{(selectedWinnable ? "Winnable" : "NOT winnable")} · win rate {selectedRate:P1}", EditorStyles.miniBoldLabel);
                 GUILayout.Label($"Red outline = differs from asset ({Differences(grid, colors, compare)} cells)", EditorStyles.wordWrappedMiniLabel);
             }
             var errors = BoardParser.Validate(grid, LevelPainter.IsColored(grid, colors, tunnels) ? colors : null, tunnels);
@@ -593,22 +594,8 @@ namespace CarMatch.Tools
                 return;
             }
 
-            GUILayout.Label($"Tray peak of {result.trials.Count} seeds", EditorStyles.boldLabel);
-            var buckets = new List<(string label, int count, bool target)>();
-            for (int p = DifficultyMeter.MinTray; p <= DifficultyMeter.MaxTray; p++)
-                buckets.Add((p.ToString(), result.trials.Count(t => t.peak == p), selectedPeak == p));
-            buckets.Add((">7", result.trials.Count(t => t.peak <= 0), false));
-            int max = Mathf.Max(1, buckets.Max(b => b.count));
-            foreach (var b in buckets)
-            {
-                var row = GUILayoutUtility.GetRect(ChartWidth - 12, 18);
-                GUI.Label(new Rect(row.x, row.y, 28, row.height), b.label, b.target ? EditorStyles.boldLabel : EditorStyles.label);
-                float w = (row.width - 150) * b.count / max;
-                EditorGUI.DrawRect(new Rect(row.x + 30, row.y + 3, w, row.height - 6), b.target ? new Color(0.35f, 0.75f, 1f) : new Color(0.23f, 0.51f, 0.96f));
-                GUI.Label(new Rect(row.x + 34 + w, row.y, 100, row.height), b.count + (b.target ? "  ← selected" : ""),
-                          b.target ? EditorStyles.boldLabel : EditorStyles.label);
-            }
-
+            GUILayout.Label($"Winnable with a tray of {tray}: {result.Winnable} of {result.trials.Count} seeds",
+                            EditorStyles.boldLabel);
             GUILayout.Space(12);
             GUILayout.Label($"Win rate of the {result.Winnable} winnable seeds", EditorStyles.boldLabel);
             var plot = GUILayoutUtility.GetRect(ChartWidth - 12, 150);
@@ -632,7 +619,7 @@ namespace CarMatch.Tools
 
             const int Buckets = 50;
             var counts = new int[Buckets];
-            foreach (var t in result.trials.Where(t => t.WinRateMeasured))
+            foreach (var t in result.trials.Where(t => t.winnable))
                 counts[Mathf.Clamp(Mathf.FloorToInt(t.winRate * Buckets), 0, Buckets - 1)]++;
             int max = Mathf.Max(1, counts.Max());
             float top = plot.y + 18, height = axis - top;
@@ -663,8 +650,8 @@ namespace CarMatch.Tools
             EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
             var result = Stale ? null : Result;
             string text = result == null ? (Stale ? "Targets changed, run again." : "Not searched yet.")
-                : result.Found ? $"Seed chosen by C1: {result.best.seed} · tray peak {result.bestTrial.peak} · win rate {result.bestTrial.winRate:P1} (target {entry.winRate:P0})"
-                : $"No seed out of {result.trials.Count} is winnable with a tray of {DifficultyMeter.MaxTray}.";
+                : result.Found ? $"Seed chosen by C1: {result.best.seed} · win rate {result.bestTrial.winRate:P1} (target {entry.winRate:P0})"
+                : $"No seed out of {result.trials.Count} is winnable with a tray of {tray}.";
             GUILayout.Label(text, bigBold);
             GUILayout.FlexibleSpace();
             using (new EditorGUI.DisabledScope(result == null || !result.Found))
@@ -683,7 +670,7 @@ namespace CarMatch.Tools
                 if (GUILayout.Button("Write selected seed…", GUILayout.Width(160), GUILayout.Height(24)) &&
                     EditorUtility.DisplayDialog("Write coloring",
                         $"Overwrite colors of {entry.level.name} with seed {preview.seed} ({entry.colorCount} colors, " +
-                        $"tray peak {(selectedPeak > 0 ? selectedPeak.ToString() : "> 7")}, win rate {selectedRate:P1})?\n\n" +
+                        $"{(selectedWinnable ? "winnable" : "NOT winnable")}, win rate {selectedRate:P1})?\n\n" +
                         "This is a manual pick, not the seed chosen by C1.",
                         "Write", "Cancel"))
                 {

@@ -7,52 +7,34 @@ namespace CarMatch.Tools.Tests
     public class LadderDifficultyTests
     {
         private static LevelLadder ladder;
-        private static readonly Dictionary<int, TrayPeakResult> peaks = new Dictionary<int, TrayPeakResult>();
+        private static GameConfig config;
 
         [OneTimeSetUp]
         public void Load()
         {
-            peaks.Clear();
             ladder = LevelLadder.Load();
+            config = GameConfig.Load();
             Assert.IsNotNull(ladder);
+            Assert.IsNotNull(config);
         }
 
         private static IEnumerable<int> Indices()
         {
-            for (int i = 0; i < 5; i++) yield return i;
-        }
-
-        private static TrayPeakResult Peak(int index)
-        {
-            if (!peaks.TryGetValue(index, out var result))
-            {
-                result = DifficultyMeter.TrayPeak(ladder[index].level);
-                peaks[index] = result;
-            }
-            return result;
+            // Every level in the ladder, however many there are (at least 5 are required).
+            var all = LevelLadder.Load();
+            for (int i = 0; i < (all == null ? 0 : all.Count); i++) yield return i;
         }
 
         [TestCaseSource(nameof(Indices))]
-        public void LevelIsWinnableWithFullTray(int index)
+        public void LevelIsWinnableWithGameTray(int index)
         {
-            var start = ladder[index].level.CreateSession(DifficultyMeter.MaxTray);
-            var result = new Solver().Solve(start);
-            Assert.AreEqual(SolveOutcome.Won, result.outcome);
-        }
-
-        [TestCaseSource(nameof(Indices))]
-        public void TrayPeakFitsTray(int index)
-        {
-            var result = Peak(index);
-            Assert.IsFalse(result.capReached, "state cap reached");
-            Assert.IsTrue(result.Found, "level is not winnable with a full tray");
-            Assert.LessOrEqual(result.peak, DifficultyMeter.MaxTray);
+            Assert.AreEqual(SolveOutcome.Won, DifficultyMeter.Winnable(ladder[index].level, config.trayCapacity));
         }
 
         [Test]
         public void ColorCountDoesNotDecrease()
         {
-            Assert.AreEqual(5, ladder.Count);
+            Assert.GreaterOrEqual(ladder.Count, 5);
             for (int i = 1; i < ladder.Count; i++)
                 Assert.GreaterOrEqual(ladder[i].colorCount, ladder[i - 1].colorCount, $"level {i + 1} has fewer colors");
         }

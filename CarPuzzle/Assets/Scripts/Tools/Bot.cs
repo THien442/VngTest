@@ -92,15 +92,21 @@ namespace CarMatch.Tools
         public const int DefaultGames = 1000;
         public const int DefaultTray = 7;
 
-        public static float WinRate(Func<int, GameSession> newSession, BotProfile profile,
-                                    int games = DefaultGames, int seed = 0, int tray = DefaultTray)
+        /// <summary>Plays every game on a copy of <paramref name="start"/>, which stays untouched. The tray size is the
+        /// one the session was built with.</summary>
+        public static float WinRate(GameSession start, BotProfile profile, int games = DefaultGames, int seed = 0)
         {
             var bot = new Bot(profile);
             int wins = 0;
             for (int i = 0; i < games; i++)
-                if (bot.Play(newSession(tray), new System.Random(seed + i)) == GamePhase.Won) wins++;
+                if (bot.Play(start.Clone(), new System.Random(seed + i)) == GamePhase.Won) wins++;
             return (float)wins / games;
         }
+
+        // The level is parsed (and validated) once, not once per game: every game starts from the same board.
+        public static float WinRate(Func<int, GameSession> newSession, BotProfile profile,
+                                    int games = DefaultGames, int seed = 0, int tray = DefaultTray) =>
+            WinRate(newSession(tray), profile, games, seed);
 
         public static float WinRate(string[] grid, string[] colors, TunnelData[] tunnels, BotProfile profile,
                                     int games = DefaultGames, int seed = 0, int tray = DefaultTray) =>
