@@ -2,39 +2,53 @@
 
 Bài về nhà Builder. Unity 6000.0.37f1, nộp APK. Project Unity nằm trong `CarPuzzle/`.
 
-**Cách chơi:** chạm xe có mắt để xe chạy ra lối ra (cạnh dưới) và vào khay 7 ô. Đủ 3 xe cùng màu thì biến mất. Hết xe là thắng, khay đầy 7 xe mà không có bộ 3 là thua. Có hộp "?" che xe và hầm nhả xe. Luật đầy đủ: [LUAT_CHOI.md](LUAT_CHOI.md).
 
-## 1. Vì sao chọn game này
-Cơ chế gọn (chạm, chọn xe, khay) nhưng độ khó đến từ dữ liệu màn, nên đo và chỉnh được bằng công cụ. Việc đó khớp yêu cầu "độ khó tăng hợp lý" và "dữ liệu màn tách khỏi code".
+## 1. Chọn game nào, vì sao
+Game: Car Match (Traffic Puzzle).
+
+Tôi chọn game này vì hai lý do:
+1. Khi làm bài test, tôi từng gặp một game có thuật toán tương tự nên đã quen hướng giải, và đây cũng là game đầu tiên tôi chơi thử trong 3 game của đề.
+2. Thời hạn là 72 giờ, nên tôi chốt sớm để có nhiều thời gian tìm hiểu và thực hiện nhất.
 
 ## 2. Đã làm / chưa làm
 **Đã làm**
-- Luật chơi, thắng/thua, nút chơi lại, menu chọn màn cuộn được, âm thanh, xe rung khi bị kẹt.
-- 6 màn, mỗi màn là một file dữ liệu. Thêm màn mới không cần sửa code.
-- Lõi luật là C# thuần, có 132 test EditMode.
-- Công cụ trong Unity Editor: giải thử (có thắng được không), đo tỉ lệ thắng bằng bot, tự tô màu cho đúng độ khó (3 cửa sổ: Ladder, Level Painter, Difficulty Tuner).
+1. Cơ chế chơi: luật, hộp, hầm, thắng/thua, nút chơi lại, menu, âm thanh.
+2. Điều khiển: chạm là xe chạy ngay, xe kẹt rung và có tiếng báo.
+3. Dữ liệu màn: 6 màn là file dữ liệu, thêm màn không sửa code.
+4. Công cụ trong Unity Editor: vẽ bãi, giải thử, đo bằng bot, tô màu.
+5. Cấu trúc code: lõi luật (Core) là C# thuần, không phụ thuộc Unity.
+6. Tài liệu.
 
 **Chưa làm**
-- Xu, mạng, lưu tiến độ, bảng Debug, booster (đã thiết kế, xem LUAT_CHOI.md §7).
-- Chưa chơi thử trên điện thoại thật, mới chơi trong Unity. Con số tỉ lệ thắng là của bot, người chơi thật chưa kiểm.
+1. Giới hạn tạm thời: màn tối đa 128 xe. Solver (kiểm tra màn có thắng được không) dừng sau 1 triệu trạng thái. Nếu nới giới hạn quá cao, Solver có thể chạy rất lâu hoặc không kết luận được, và bot đo tỉ lệ thắng cũng chậm theo số xe.
+2. Độ khó: tỉ lệ thắng chỉ đo bằng bot, chưa có người thật kiểm tra.
+3. Đồ họa: 2D khối màu, chưa có model 3D và VFX.
+4. Tiến trình người chơi: xu, mạng, lưu tiến độ, booster, bảng Debug (đã thiết kế, chưa làm).
 
-## 3. Màn 5 khó hơn màn 1 ở đâu
+## 3. Màn 5 khó hơn màn 1 ở đâu, tăng độ khó bằng cách nào
+
+**Màn 5 khó hơn màn 1 ở chỗ:**
+1. Nhiều màu hơn: 6 màu so với 2 màu, nên khó gom đủ bộ 3 trước khi khay đầy.
+2. Có vật che màu: hộp "?" và hầm giấu màu xe, không nhìn trước được nên phải chọn xe sao cho khay không đầy.
+3. Nhiều xe hơn: 27 xe so với 6 xe.
+4. Kết quả đo: bot thắng màn 1 là 100%, màn 5 là 62%; bot chọn bừa thắng màn 5 chỉ 0,3%.
+
+**Tăng độ khó bằng cách:**
+1. Mỗi màn thêm dần một yếu tố: số màu (2 → 6), tường chắn đường, hộp "?", hầm.
+2. Độ khó nằm trong dữ liệu màn, không nằm trong code: đổi hình bãi, số màu, hộp, hầm là đổi độ khó.
+3. Đo bằng số: bot chơi mỗi màn 1000 ván, Solver kiểm tra màn có thắng được không, công cụ tô màu chọn cách tô cho tỉ lệ thắng gần mục tiêu của màn.
+
 | Màn | Số xe | Số màu | Thêm điều gì | % thắng bot |
 |---|---|---|---|---|
 | 1 | 6 | 2 | chạm xe, bộ 3 | 100% |
 | 2 | 24 | 3 | nhiều xe, tường | 100% |
 | 3 | 15 | 4 | hộp "?" | 89,7% |
 | 4 | 21 | 5 | dải tường | 85,1% |
-| 5 | 27 | 6 | hầm | 62,0% |
-| 6 | 51 | 6 | 3 hầm (màn thêm) | 30,0% |
+| 5 | 27 | 6 | hộp "?" + 1 hầm | 62,0% |
+| 6 | 51 | 6 | hộp "?" + 3 hầm (màn thêm) | 30,0% |
 
-Màn 5 có 6 màu và có hầm. Xe trong hộp và hầm không thấy trước màu, nên phải chọn xe sao cho khay không đầy. Bot chọn bừa thắng 0,3%.
-
-## 4. Thêm một tuần sẽ làm gì
-1. Chơi thử trên điện thoại, chỉnh cảm giác chạm.
-2. Làm xu, mạng, lưu tiến độ.
-3. Cho người thật chơi để kiểm lại thang độ khó.
-4. Làm booster và bảng Debug.
+## 4. Thêm một tuần, làm gì trước tiên
+Nới giới hạn của Solver và công cụ đo: màn tối đa 128 xe, Solver dừng sau 1 triệu trạng thái. Hiện giữ giới hạn vì nếu nới quá cao, Solver có thể chạy rất lâu hoặc không kết luận được, và bot đo tỉ lệ thắng cũng chậm theo số xe. Hướng làm: đo thời gian chạy theo số xe, rồi tối ưu phần chậm nhất.
 
 ## Thư mục
 - `CarPuzzle/`: project Unity (`Assets/Scripts`: Core, Data, View, Tools).
