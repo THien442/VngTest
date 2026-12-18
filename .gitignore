@@ -38,3 +38,7 @@ crashlytics-build.properties
 
 # Level backups made by the editor tools
 /CarPuzzle/LevelBackups/
+
+# Tạm / tham chiếu
+/CarPuzzle/.utmp/
+/Blossom/

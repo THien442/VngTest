@@ -120,7 +120,7 @@
   <div class="sub" style="margin-top:6px;padding:8px 12px;background:#fff7ed;border:1px solid #fdba74;border-radius:8px;color:#1d2230">Trang giải thích, <b>không phải nguồn sự thật</b>. Luật và con số: <code>LUAT_CHOI.md</code> · Dữ liệu màn, độ khó: <code>DU_LIEU_MAN.md</code> · Lớp, cấu trúc dữ liệu, giải thuật: <code>THIET_KE_CODE.md</code> · Thuật ngữ: <code>GLOSSARY.md</code>. Khác nhau thì theo các file đó.</div>
   <p style="margin:0 0 12px">Mỗi <b>dải màu đậm</b> là một đối tượng (màu theo khối). Bên trong, mỗi <b>thẻ trắng đánh số</b> là một cấu trúc dữ liệu của đối tượng đó: hình bên trái; bên phải là <b>Biểu diễn</b> → Chức năng → Lý do → Không chọn.</p>
 
-  <div class="sub" style="padding:8px 12px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;color:#1d2230"><b>Khác bản trước:</b> 6 màu (thêm Orange, Purple) · GameSession giữ <code>tunnelFront[]</code> tính sẵn · thứ tự sự kiện BoxOpened trước TunnelReleased · BoardView tra hình bằng <code>Dictionary&lt;Car, CarView&gt;</code> thay <code>CarView[]</code> · chạm tiếp được khi xe chưa chạy xong (<code>SessionController</code> có hàng chờ lượt) · Solver có trần trạng thái và dãy nước thắng · thêm Bot, LevelPainter, GameConfig · thang màn là <code>List&lt;LadderEntry&gt;</code> (6 mục) · túi màu là <code>char[]</code> · PlayerProgress chưa có trong code.</div>
+  <div class="sub" style="padding:8px 12px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;color:#1d2230"><b>Khác bản trước:</b> 6 màu (thêm Orange, Purple) · GameSession giữ <code>tunnelFront[]</code> tính sẵn · thứ tự sự kiện BoxOpened trước TunnelReleased · BoardView tra hình bằng <code>Dictionary&lt;Car, CarView&gt;</code> thay <code>CarView[]</code> · chạm tiếp được khi xe chưa chạy xong, xe chạy ngay, chỉ khay xếp hàng (<code>SessionController</code>, sửa 18/12) · Solver có trần trạng thái và dãy nước thắng · thêm Bot, LevelPainter, GameConfig · thang màn là <code>List&lt;LadderEntry&gt;</code> (6 mục) · túi màu là <code>char[]</code> · PlayerProgress chưa có trong code.</div>
 
   <nav class="toc">
     <div class="grp"><span class="gname" style="color:var(--core)">A · Lõi luật</span><a href="#board">Board</a><a href="#cell">Cell</a><a href="#car">Car</a><a href="#box">MysteryBox</a><a href="#tunnel">Tunnel</a><a href="#tray">Tray</a><a href="#session">GameSession</a><a href="#finder">ExitPathFinder</a></div>
@@ -477,32 +477,32 @@ xe #6 ở hàng sát lối ra → path rỗng</div>
         <div class="row"><div class="car big R e">#4</div><span class="arr">chạm</span><div class="car big G e">#5</div><span class="arr">chạm tiếp</span></div>
         <div class="mute" style="font-size:12px">xe #4 chưa chạy xong đã chạm #5: không phải chờ</div>
       </div>
-      <div class="what">Một cho mỗi màn. Nhận cú chạm từ <code>BoardView</code>, gọi <code>GameSession.Pick</code> <b>ngay</b>, cất kết quả vào hàng chờ; một coroutine diễn lần lượt từng lượt. Không tự tính luật.
-        <div class="list"><span>Queue&lt;Turn&gt; pending</span><span>HashSet&lt;Car&gt; eyes</span></div>
+      <div class="what">Một cho mỗi màn. Nhận cú chạm từ <code>BoardView</code>, gọi <code>GameSession.Pick</code> <b>ngay</b>, cho xe <b>chạy ngay</b> (nhiều xe chạy cùng lúc được), mở hộp và nhả hầm ngay, bật mắt theo bãi hiện tại. Chỉ bước <b>vào khay</b> phải xếp hàng theo thứ tự chạm. Không tự tính luật.
+        <div class="list"><span>Queue&lt;Turn&gt; trayQueue</span><span>bool arrived</span></div>
       </div>
     </div>
     <div class="dsg">
       <div class="ds">
-        <h3>Queue&lt;Turn&gt; pending <span class="tag" style="background:var(--ink)">hàng đợi</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> các lượt <b>đã tính xong</b> nhưng <b>chưa diễn</b>. Mỗi <code>Turn</code> = <code>{ events, eyes, phase }</code> chụp ngay sau <code>Pick</code>.</div>
-        <div class="vis"><div class="cb">chạm #4 → Pick → Enqueue(Turn#4)   [ <b>#4</b> ]
-đang diễn #4, chạm #5 → Pick → Enqueue   [ #4 <b>#5</b> ]
-diễn xong #4 → Dequeue → diễn #5 (nhanh hơn, pace 0.6)</div></div>
+        <h3>Queue&lt;Turn&gt; trayQueue <span class="tag" style="background:var(--ink)">hàng đợi, chỉ cho khay</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> các xe <b>đã chạm</b> nhưng <b>chưa vào khay</b>, theo thứ tự chạm. Mỗi <code>Turn</code> = <code>{ view, slotIndex, cleared, phase, arrived }</code> lấy từ sự kiện của <code>Pick</code>.</div>
+        <div class="vis"><div class="cb">chạm #4 → Pick → #4 chạy ngay → Enqueue   [ <b>#4</b> ]
+chạm #5 (#4 chưa tới lối ra) → #5 chạy ngay → Enqueue   [ #4 <b>#5</b> ]
+#4 tới lối ra (arrived), bay tiếp vào ô slotIndex không dừng → ghi vào khay → Dequeue → tới lượt #5</div></div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Cho người chơi chạm liên tục; lõi luật luôn đi trước phần hình. Còn lượt đang chờ thì diễn nhanh hơn (<code>pace = 0.6</code>) để đuổi kịp. Lượt có <code>phase</code> khác Playing thì báo <code>Finished</code>.</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> FIFO, lấy ra là xong việc (diễn một lần là đủ), thêm/lấy O(1).<br><b>Khớp nhu cầu:</b> lượt phải diễn đúng thứ tự đã chạm; sự kiện của mỗi lượt được giữ trong <code>Turn</code> nên không cần đọc lại sau khi diễn.</div>
-          <div class="k not">Không chọn</div><div>Khóa chạm tới khi diễn xong (thiết kế cũ "diễn xong mới nhận cú chạm tiếp"): chơi chậm, khó chịu khi xe chạy dài. <code>List</code>: phải tự xóa đầu danh sách.</div>
+          <div class="k fn">Chức năng</div><div>Xe bắt đầu chạy ngay khi chạm (đo 18/12: ~16 ms, một khung hình, kể cả khi bấm 10 lần/giây). Khay vẫn diễn đúng thứ tự vì <code>slotIndex</code> của xe sau được lõi tính sau khi xe trước (và bộ 3 của nó) đã vào khay. Còn xe chờ thì khay diễn nhanh hơn (<code>BusyPace = 0.6</code>). Lượt có <code>phase</code> khác Playing thì báo <code>Finished</code> sau khi khay diễn xong.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> FIFO, thêm/lấy O(1).<br><b>Khớp nhu cầu:</b> chỉ khay cần thứ tự; phần bãi không phụ thuộc lượt trước nên diễn ngay được.</div>
+          <div class="k not">Không chọn</div><div>Xếp hàng <b>cả lượt</b> (bản trước 18/12: xe trước diễn xong, xe sau mới được chạy): đo được xe thứ 10 phải đứng chờ 2 giây khi bấm nhanh. Khóa chạm tới khi diễn xong: còn chậm hơn.</div>
         </div>
       </div>
       <div class="ds">
-        <h3>HashSet&lt;Car&gt; eyes <span class="tag" style="background:var(--ink)">tập, chụp mỗi lượt</span></h3>
-        <div class="rep"><b>Biểu diễn:</b> ảnh chụp <b>các xe có mắt</b> ngay sau một lượt (<code>EyeSnapshot()</code> quét bãi, gọi <code>HasEyes</code>).</div>
-        <div class="vis"><div class="cb">Turn#4.eyes = { #5, #6, #3 }
-diễn xong lượt #4 → board.ApplyEyes(eyes): bật mắt #3</div></div>
+        <h3>bool arrived <span class="tag" style="background:var(--ink)">cờ, mỗi lượt</span></h3>
+        <div class="rep"><b>Biểu diễn:</b> xe của lượt đã chạy tới lối ra chưa.</div>
+        <div class="vis"><div class="cb">xe tới lối ra → turn.arrived = true, xe bay tiếp vào khay
+khay tới lượt #5 mà #5 chưa arrived → chờ (chỉ phần ghi sổ chờ, xe không đứng lại)</div></div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Khi diễn xong một lượt mới bật/tắt mắt xe theo đúng lúc đó, không theo trạng thái lõi (có thể đã đi trước vài lượt).</div>
-          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> <code>Contains</code> O(1), không trùng.<br><b>Khớp nhu cầu:</b> phần hình hỏi từng xe "có mắt không?"; lõi đã đi tiếp nên phải chụp lại tại thời điểm của lượt.</div>
-          <div class="k not">Không chọn</div><div>Hỏi thẳng <code>Session.HasEyes</code> lúc diễn: sai khi còn lượt chờ, vì lõi đã ở lượt sau.</div>
+          <div class="k fn">Chức năng</div><div>Hàng khay đợi xe tới lối ra rồi mới ghi xe vào khay. Xe không dừng ở lối ra: nó bay tiếp tới ô <code>slotIndex</code> ngay, giữ nguyên tốc độ đang có (đường cong Hermite), nên không có chỗ phanh gấp rồi tăng tốc lại (sửa 18/12). Mắt xe trên bãi được bật ngay theo bãi của lõi (<code>EyeSnapshot()</code> sau khi mở hộp, nhả hầm), vì phần bãi giờ luôn khớp lõi.</div>
+          <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> một cờ, không cần đồng hồ.<br><b>Khớp nhu cầu:</b> đường chạy dài ngắn khác nhau nên xe chạm sau có thể tới trước; khay vẫn phải theo thứ tự chạm.</div>
+          <div class="k not">Không chọn</div><div>Chờ một khoảng thời gian cố định: sai khi đường chạy dài.</div>
         </div>
       </div>
     </div>
@@ -561,43 +561,44 @@ TripleCleared → gỡ 3 hình liền nhau, dồn trái</div></div>
   <div class="layer" style="color:var(--tool)">E · CÔNG CỤ EDITOR (chỉ chạy trong Unity Editor)</div>
 
   <section class="obj" id="solver" style="--c:var(--tool)">
-    <h2><code>Solver</code> · <code>DifficultyMeter</code> <span class="s">· giải thử, đo đỉnh khay</span></h2>
+    <h2><code>Solver</code> · <code>DifficultyMeter</code> <span class="s">· giải thử, kiểm thắng được</span></h2>
     <div class="head">
       <div class="pic"><div class="t">LÚC LÀM MÀN</div>
         <div class="row"><div class="cb">lấy A rồi B</div><span class="arr">↘</span></div>
         <div class="row"><div class="bd" style="grid-template-columns:repeat(3,30px)"><div class="c s"></div><div class="c s"></div><div class="c s"><div class="car Y sm"></div></div></div></div>
         <div class="row"><div class="cb">lấy B rồi A</div><span class="arr">↗</span></div>
       </div>
-      <div class="what"><code>Solver.Solve(ván)</code>: DFS + quay lui, trả <code>Won / Lost / StateCapReached</code>. <code>DifficultyMeter.TrayPeak</code> gọi Solver với khay 3, 4, … 7 ô; khay nhỏ nhất thắng được là <b>đỉnh khay</b>. Nhiều thứ tự dẫn tới cùng một trạng thái, nên nhớ các trạng thái đã thua để không giải lại.
-        <div class="list"><span>ulong key (bitmask)</span><span>HashSet&lt;ulong&gt; deadStates</span><span>List&lt;int&gt; order</span><span>int maxStates</span></div>
+      <div class="what"><code>Solver.Solve(ván)</code>: DFS + quay lui, trả <code>Won / Lost / StateCapReached</code>. <code>DifficultyMeter.Check</code> (E1): bot đã thắng ≥ 1 ván thì là thắng được; bot thua hết mới gọi Solver một lần với khay 7 ô của game. (Đỉnh khay, gọi Solver với khay 3..7, đã bỏ ngày 18/12.) Nhiều thứ tự dẫn tới cùng một trạng thái, nên nhớ các trạng thái đã thua để không giải lại.
+        <div class="list"><span>CarSetKey key (bitmask 128 bit)</span><span>HashSet&lt;CarSetKey&gt; deadStates</span><span>List&lt;int&gt; order</span><span>int maxStates</span></div>
       </div>
     </div>
     <div class="dsg">
       <div class="ds">
-        <h3>ulong key <span class="tag" style="background:var(--ink)">bitmask</span></h3>
+        <h3>CarSetKey key <span class="tag" style="background:var(--ink)">bitmask 128 bit</span></h3>
         <div class="rep"><b>Biểu diễn:</b> <b>một trạng thái ván</b> = tập xe đã lấy. Bit thứ <code>id</code> = 1 nghĩa là xe đó đã lấy.</div>
         <div class="vis">
           <table class="mp"><tr><th>id</th><td>3</td><td>2</td><td>1</td><td>0</td></tr><tr><th>đã lấy?</th><td>0</td><td>0</td><td class="h">1</td><td class="h">1</td></tr></table>
           <div class="cb">key = 0b0011 = <b>3</b>
-lấy thêm xe #2:  childKey = key | (1UL &lt;&lt; 2) → 0b0111</div>
+lấy thêm xe #2:  childKey = key.With(2) → 0b0111
+(CarSetKey = 2 ulong: lo giữ xe 0..63, hi giữ xe 64..127)</div>
         </div>
         <div class="rows">
           <div class="k fn">Chức năng</div><div>Nén cả ván thành một con số để làm khóa nhớ kết quả. Không lưu trong <code>GameSession</code>; được truyền theo lời gọi đệ quy <code>Visit(state, key)</code>.</div>
           <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> một tập hợp nằm gọn trong một số; thêm và kiểm tra phần tử bằng phép OR, AND, O(1); so sánh, băm một số rất rẻ.<br><b>Khớp nhu cầu:</b> tập xe đã lấy quyết định cả ván: số xe mỗi màu trong khay = số đã lấy chia 3 lấy dư; hộp mở chưa, hầm nhả mấy xe cũng tính ra từ tập này (hai hầm không chung ô miệng).</div>
           <div class="k not">Không chọn</div><div>Lưu bản sao cả bãi làm trạng thái: tốn bộ nhớ gấp nhiều lần, so sánh chậm.</div>
-          <div class="k open">Đã chốt</div><div>Một <code>ulong</code> chỉ chứa 64 xe mỗi màn. B1 (<code>BoardParser.Validate</code>) đã báo lỗi khi tổng xe &gt; <code>BoardParser.MaxCars</code> = 64. Cần nhiều hơn thì đổi sang 2 số (128 xe).</div>
+          <div class="k open">Đã chốt</div><div>Ngày 18/12 nâng từ một <code>ulong</code> (64 xe) lên <code>CarSetKey</code> hai <code>ulong</code> (128 xe), vì màn 6 có 51 xe và màn sau có thể vượt 64. B1 (<code>BoardParser.Validate</code>) báo lỗi khi tổng xe &gt; <code>BoardParser.MaxCars</code> = 128.</div>
         </div>
       </div>
       <div class="ds">
-        <h3>HashSet&lt;ulong&gt; deadStates <span class="tag" style="background:var(--ink)">tập băm</span></h3>
+        <h3>HashSet&lt;CarSetKey&gt; deadStates <span class="tag" style="background:var(--ink)">tập băm</span></h3>
         <div class="rep"><b>Biểu diễn:</b> tập các trạng thái <b>đã thử với khay k ô và thua</b>.</div>
-        <div class="vis"><div class="cb">deadStates (k = 4):  { 5, 12, 40 }
+        <div class="vis"><div class="cb">deadStates (k = 7):  { 5, 12, 40 }
 đi đường khác lại tới khóa 5
 Contains(5) → <b>có</b> → bỏ qua, <b>không Clone</b>, không giải lại</div></div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Trong <code>Visit</code>: với mỗi xe có mắt, tính khóa con, tra tập <b>trước</b> khi Clone ván. Nhánh con thua thì <code>Add</code>. Mỗi lần <code>Solve</code> (mỗi k) xóa tập (<code>Clear()</code>), dùng lại cùng đối tượng.</div>
+          <div class="k fn">Chức năng</div><div>Trong <code>Visit</code>: với mỗi xe có mắt, tính khóa con, tra tập <b>trước</b> khi Clone ván. Nhánh con thua thì <code>Add</code>. Mỗi lần <code>Solve</code> xóa tập (<code>Clear()</code>), dùng lại cùng đối tượng.</div>
           <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> tập băm: <code>Contains</code> và <code>Add</code> O(1) trung bình, không lưu trùng, chỉ lưu khóa.<br><b>Khớp nhu cầu:</b> chỉ cần biết "trạng thái này đã thua chưa". Khóa thưa (chỉ gặp một phần nhỏ trong 2<sup>n</sup> trạng thái) nên không dùng mảng đánh dấu.</div>
-          <div class="k not">Không chọn</div><div><code>Dictionary&lt;ulong,int&gt;</code> (giải một lần, nhớ đỉnh nhỏ nhất từ mỗi trạng thái): phải đi hết mọi trạng thái, không dừng sớm được. <code>List</code>: mỗi lần hỏi phải duyệt hết. <code>bool[]</code>: 2<sup>64</sup> ô, không tạo nổi.</div>
+          <div class="k not">Không chọn</div><div><code>Dictionary&lt;CarSetKey,int&gt;</code> (giải một lần, nhớ kết quả từ mỗi trạng thái): phải đi hết mọi trạng thái, không dừng sớm được. <code>List</code>: mỗi lần hỏi phải duyệt hết. <code>bool[]</code>: 2<sup>128</sup> ô, không tạo nổi.</div>
         </div>
       </div>
       <div class="ds">
@@ -608,7 +609,7 @@ thua → RemoveAt(cuối) → [3, 0, 5]
 thắng → winningOrder = order.ToArray()
 statesExpanded ≥ maxStates → <b>StateCapReached</b></div></div>
         <div class="rows">
-          <div class="k fn">Chức năng</div><div>Trả về một cách thắng (<code>SolveResult.winningOrder</code>) để kiểm tra, và chặn Solver chạy mãi trên bãi lớn. <code>TrayPeakResult</code> gom <code>peak</code>, <code>capReached</code>, tổng số trạng thái đã mở.</div>
+          <div class="k fn">Chức năng</div><div>Trả về một cách thắng (<code>SolveResult.winningOrder</code>) để kiểm tra, và chặn Solver chạy mãi trên bãi lớn. <code>SolveResult</code> gom <code>outcome</code>, <code>statesExpanded</code> (tổng số trạng thái đã mở), <code>winningOrder</code>.</div>
           <div class="k why">Lý do</div><div><b>Đặc tính kỹ thuật:</b> thêm/bỏ ở cuối O(1); cùng nhịp với đệ quy.<br><b>Khớp nhu cầu:</b> vượt trần thì báo "không kết luận được" thay vì treo Editor.</div>
           <div class="k open">Chưa chốt</div><div>Con số trần 1 000 000 là mặc định trong code, chưa đo trên bãi thật để chốt.</div>
         </div>
@@ -660,7 +661,7 @@ best = [#3] → chọn #3 (rng nếu nhiều xe)</div></div>
         <div class="bd" style="grid-template-columns:repeat(3,36px)"><div class="c">C</div><div class="c">C</div><div class="c">C</div><div class="c">C</div><div class="c">C</div><div class="c">C</div></div>
         <div class="mute" style="font-size:12px">bãi mới vẽ: 6 ô xe chưa có màu</div>
       </div>
-      <div class="what"><code>Assign(grid, tunnels, số màu, seed)</code> tô một cách. <code>Search</code> thử seed 0..199: đo đỉnh khay, cách nào thắng được với khay 7 thì đo tỉ lệ thắng, giữ seed có tỉ lệ <b>gần mục tiêu nhất</b>.
+      <div class="what"><code>Assign(grid, tunnels, số màu, seed)</code> tô một cách. <code>Search</code> thử seed 0..199 (song song tối đa 4 luồng): đo tỉ lệ thắng (E2), rồi thắng được với khay 7 không (E1); bỏ seed không thắng được hoặc chưa kết luận, giữ seed có tỉ lệ <b>gần mục tiêu nhất</b>.
         <div class="list"><span>char[] pool</span><span>System.Random(seed)</span><span>ColorAssignment / ColorTrial</span></div>
       </div>
     </div>

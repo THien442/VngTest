@@ -61,13 +61,13 @@
       </marker>
     </defs>
     <!-- D Hiển thị -->
-    <rect x="360" y="14" width="280" height="70" rx="8" fill="var(--todo)" stroke="var(--todo-b)" stroke-dasharray="6 4" stroke-width="1.5"/>
-    <text x="500" y="42" text-anchor="middle" font-weight="600" font-size="15">D · Hiển thị (chưa làm)</text>
-    <text x="500" y="64" text-anchor="middle" font-size="12.5" fill="#6a6f76">SessionController, BoardView, TrayView, HUD…</text>
+    <rect x="360" y="14" width="280" height="70" rx="8" fill="var(--session)" stroke="var(--session-b)" stroke-width="1.5"/>
+    <text x="500" y="42" text-anchor="middle" font-weight="600" font-size="15">D · Hiển thị ✔</text>
+    <text x="500" y="64" text-anchor="middle" font-size="12.5" fill="#6a6f76">GameApp, SessionController, BoardView, Hud…</text>
 
     <!-- B Dữ liệu màn -->
-    <rect x="40" y="130" width="250" height="70" rx="8" fill="var(--todo)" stroke="var(--todo-b)" stroke-dasharray="6 4" stroke-width="1.5"/>
-    <text x="165" y="158" text-anchor="middle" font-weight="600" font-size="15">B · Dữ liệu màn (chưa làm)</text>
+    <rect x="40" y="130" width="250" height="70" rx="8" fill="var(--session)" stroke="var(--session-b)" stroke-width="1.5"/>
+    <text x="165" y="158" text-anchor="middle" font-weight="600" font-size="15">B · Dữ liệu màn ✔</text>
     <text x="165" y="180" text-anchor="middle" font-size="12.5" fill="#6a6f76">LevelData, LevelLadder, GameConfig</text>
 
     <!-- A Lõi luật -->
@@ -82,19 +82,19 @@
     <text x="835" y="180" text-anchor="middle" font-size="12.5" fill="#6a6f76">PlayerProgress, SaveSystem, IClock</text>
 
     <!-- E Công cụ Editor -->
-    <rect x="40" y="226" width="250" height="60" rx="8" fill="var(--todo)" stroke="var(--todo-b)" stroke-dasharray="6 4" stroke-width="1.5"/>
-    <text x="165" y="252" text-anchor="middle" font-weight="600" font-size="15">E · Công cụ Editor (chưa làm)</text>
+    <rect x="40" y="226" width="250" height="60" rx="8" fill="var(--session)" stroke="var(--session-b)" stroke-width="1.5"/>
+    <text x="165" y="252" text-anchor="middle" font-weight="600" font-size="15">E · Công cụ Editor ✔</text>
     <text x="165" y="272" text-anchor="middle" font-size="12.5" fill="#6a6f76">Solver, ColorAssigner, bot…</text>
 
     <!-- Tests -->
     <rect x="710" y="226" width="250" height="60" rx="8" fill="var(--obj)" stroke="var(--obj-b)" stroke-width="1.5"/>
     <text x="835" y="252" text-anchor="middle" font-weight="600" font-size="15">Test EditMode ✔</text>
-    <text x="835" y="272" text-anchor="middle" font-size="12.5" fill="#3e9156">54/54 xanh · Tests/Core</text>
+    <text x="835" y="272" text-anchor="middle" font-size="12.5" fill="#3e9156">132/132 xanh · Core, Data, Tools</text>
 
     <g stroke="#6a6f76" stroke-width="1.6" fill="none" marker-end="url(#a)">
       <path d="M470 84 L470 208"/>              <!-- D → A -->
       <path d="M400 70 Q300 90 260 128"/>       <!-- D → B -->
-      <path d="M600 70 Q700 90 740 128"/>       <!-- D → C -->
+      <path d="M600 70 Q700 90 740 128" stroke-dasharray="5 4"/>       <!-- D → C (khi làm C) -->
       <path d="M290 168 Q350 175 395 208"/>     <!-- B → A -->
       <path d="M290 258 L373 252"/>             <!-- E → A -->
       <path d="M165 226 L165 202"/>             <!-- E → B -->
@@ -135,9 +135,9 @@
     <text x="845" y="84" text-anchor="middle" font-size="12.5">LevelDataException (Parse lỗi)</text>
 
     <!-- Row 2: controller → session → events -->
-    <rect x="30" y="160" width="230" height="78" rx="8" fill="var(--todo)" stroke="var(--todo-b)" stroke-dasharray="6 4" stroke-width="1.5"/>
+    <rect x="30" y="160" width="230" height="78" rx="8" fill="var(--session)" stroke="var(--session-b)" stroke-width="1.5"/>
     <text x="145" y="188" text-anchor="middle" font-weight="600">SessionController</text>
-    <text x="145" y="208" text-anchor="middle" font-size="12.5" fill="#6a6f76">(khối D, chưa làm)</text>
+    <text x="145" y="208" text-anchor="middle" font-size="12.5" fill="#6a6f76">(khối D)</text>
     <text x="145" y="226" text-anchor="middle" font-size="12.5" fill="#6a6f76">người chơi chạm xe</text>
 
     <rect x="335" y="150" width="330" height="98" rx="10" fill="var(--session)" stroke="var(--session-b)" stroke-width="2.5"/>
@@ -251,29 +251,29 @@
   <p class="note">Thư mục <code>CarPuzzle/Assets/Scripts/Core</code> — xếp theo thứ tự nên đọc.</p>
   <table>
     <tr><th>File</th><th>Nhóm</th><th>Làm gì</th><th>Dòng</th></tr>
-    <tr><td><code>GameSession.cs</code></td><td><span class="tag" style="--c:var(--session);--b:var(--session-b)">Ván chơi</span></td><td>Trái tim: giữ ván, <code>Pick</code> 8 bước, <code>Clone</code>, thắng/thua.</td><td class="n">145</td></tr>
-    <tr><td><code>BoardParser.cs</code></td><td><span class="tag" style="--c:var(--parse);--b:var(--parse-b)">Đọc màn</span></td><td>Chuỗi màn → ván mới; <code>Validate</code> kiểm mọi lỗi B1.</td><td class="n">250</td></tr>
+    <tr><td><code>GameSession.cs</code></td><td><span class="tag" style="--c:var(--session);--b:var(--session-b)">Ván chơi</span></td><td>Trái tim: giữ ván, <code>Pick</code> 8 bước, <code>Clone</code>, thắng/thua.</td><td class="n">144</td></tr>
+    <tr><td><code>BoardParser.cs</code></td><td><span class="tag" style="--c:var(--parse);--b:var(--parse-b)">Đọc màn</span></td><td>Chuỗi màn → ván mới; <code>Validate</code> kiểm mọi lỗi B1.</td><td class="n">301</td></tr>
     <tr><td><code>BoardError.cs</code></td><td><span class="tag" style="--c:var(--parse);--b:var(--parse-b)">Đọc màn</span></td><td>Một lỗi (hàng, cột, lý do) + ngoại lệ khi Parse gặp lỗi.</td><td class="n">32</td></tr>
     <tr><td><code>TunnelData.cs</code></td><td><span class="tag" style="--c:var(--parse);--b:var(--parse-b)">Đọc màn</span></td><td>Dữ liệu một hầm trong file màn: tọa độ + chuỗi màu xe.</td><td class="n">19</td></tr>
-    <tr><td><code>ExitPathFinder.cs</code></td><td><span class="tag" style="--c:var(--state);--b:var(--state-b)">Trạng thái</span></td><td>BFS từ lối ra: xe nào có mắt (A1), xe chạy đường nào (A2).</td><td class="n">99</td></tr>
-    <tr><td><code>Tray.cs</code></td><td><span class="tag" style="--c:var(--state);--b:var(--state-b)">Trạng thái</span></td><td>Khay: chèn theo màu, xóa bộ 3 (A3), đầy chưa.</td><td class="n">41</td></tr>
-    <tr><td><code>Board.cs</code></td><td><span class="tag" style="--c:var(--state);--b:var(--state-b)">Trạng thái</span></td><td>Lưới ô <code>Cell[,]</code>.</td><td class="n">16</td></tr>
+    <tr><td><code>ExitPathFinder.cs</code></td><td><span class="tag" style="--c:var(--state);--b:var(--state-b)">Trạng thái</span></td><td>BFS từ lối ra: xe nào có mắt (A1), xe chạy đường nào (A2).</td><td class="n">98</td></tr>
+    <tr><td><code>Tray.cs</code></td><td><span class="tag" style="--c:var(--state);--b:var(--state-b)">Trạng thái</span></td><td>Khay: chèn theo màu, xóa bộ 3 (A3), đầy chưa.</td><td class="n">42</td></tr>
+    <tr><td><code>Board.cs</code></td><td><span class="tag" style="--c:var(--state);--b:var(--state-b)">Trạng thái</span></td><td>Lưới ô <code>Cell[,]</code>.</td><td class="n">22</td></tr>
     <tr><td><code>TurnEvent.cs</code></td><td><span class="tag" style="--c:var(--out);--b:var(--out-b)">Kết quả</span></td><td>4 loại sự kiện một lượt, để phần hình diễn lại.</td><td class="n">48</td></tr>
     <tr><td><code>Cell.cs</code></td><td><span class="tag" style="--c:var(--obj);--b:var(--obj-b)">Đối tượng</span></td><td>Một ô: loại + xe/hộp/hầm nếu có.</td><td class="n">16</td></tr>
     <tr><td><code>Car.cs</code></td><td><span class="tag" style="--c:var(--obj);--b:var(--obj-b)">Đối tượng</span></td><td>Một xe: id + màu.</td><td class="n">16</td></tr>
     <tr><td><code>MysteryBox.cs</code></td><td><span class="tag" style="--c:var(--obj);--b:var(--obj-b)">Đối tượng</span></td><td>Hộp "?" che một xe.</td><td class="n">9</td></tr>
-    <tr><td><code>Tunnel.cs</code></td><td><span class="tag" style="--c:var(--obj);--b:var(--obj-b)">Đối tượng</span></td><td>Hầm: số thứ tự, danh sách xe, hướng.</td><td class="n">16</td></tr>
+    <tr><td><code>Tunnel.cs</code></td><td><span class="tag" style="--c:var(--obj);--b:var(--obj-b)">Đối tượng</span></td><td>Hầm: số thứ tự, danh sách xe, hướng.</td><td class="n">21</td></tr>
     <tr><td><code>CarColor.cs</code></td><td>Enum</td><td>6 màu R G B Y O P + đổi ký tự ↔ màu.</td><td class="n">23</td></tr>
     <tr><td><code>Enums.cs</code></td><td>Enum</td><td><code>Dir</code>, <code>CellType</code>, <code>GamePhase</code>.</td><td class="n">8</td></tr>
   </table>
 
-  <p class="note" style="margin-top:18px">Thư mục <code>CarPuzzle/Assets/Tests/Core</code> — 54 test, đều xanh.</p>
+  <p class="note" style="margin-top:18px">Thư mục <code>CarPuzzle/Assets/Tests/Core</code> — 61 test. Cả project có 132 test EditMode (thêm <code>Tests/Data</code>: thang màn, <code>Tests/Tools</code>: Solver, bot, tô màu, Painter, mọi màn thắng được), đều xanh ngày 18/12.</p>
   <table>
     <tr><th>File</th><th>Kiểm gì</th><th>Test</th></tr>
     <tr><td><code>ExitPathFinderTests.cs</code></td><td>A1 mắt, A2 đường đi, ưu tiên khi bằng nhau</td><td class="n">9</td></tr>
     <tr><td><code>TrayTests.cs</code></td><td>A3 chèn theo màu, xóa bộ 3, khay đầy</td><td class="n">6</td></tr>
-    <tr><td><code>GameSessionTests.cs</code></td><td>A4 thứ tự lượt, hộp, hầm, thắng/thua, Clone</td><td class="n">13</td></tr>
-    <tr><td><code>BoardParserTests.cs</code></td><td>B1 từng lỗi màn, cách đánh số xe/hầm</td><td class="n">26</td></tr>
+    <tr><td><code>GameSessionTests.cs</code></td><td>A4 thứ tự lượt, hộp, hầm, thắng/thua, Clone</td><td class="n">17</td></tr>
+    <tr><td><code>BoardParserTests.cs</code></td><td>B1 từng lỗi màn (cả "lấy hết", giới hạn 128 xe), cách đánh số xe/hầm</td><td class="n">29</td></tr>
     <tr><td><code>TestUtil.cs</code></td><td>Hàm phụ dựng bãi nhanh cho test</td><td class="n">—</td></tr>
   </table>
 </section>

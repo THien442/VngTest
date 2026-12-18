@@ -92,19 +92,19 @@
 
 <script>
 // ===== Dữ liệu: chỉ sửa phần này. status: done | doing | need | todo =====
-const UPDATED = "16/12/2026";
+const UPDATED = "18/12/2026";
 const DEADLINE = "2026-12-18T17:00:00+07:00";
 
 const roadmap = [
   ["0. Luật chơi", "Chốt luật, viết LUAT_CHOI.md", "16/12", "done"],
-  ["1. Dữ liệu màn", "Định dạng file màn; thêm màn 6 không sửa code. Đã chốt toàn bộ (xem DU_LIEU_MAN.md)", "16/12", "done"],
-  ["2. Cấu trúc code Unity", "Đối tượng, cấu trúc dữ liệu, giải thuật đã chốt 17/12 (xem THIET_KE_CODE.md). Còn: quan hệ lớp OOP, cách kiểm thử, giới hạn số xe", "17/12", "doing"],
-  ["3. Lõi luật + kiểm thử", "Code luật theo LUAT_CHOI.md, test tự động", "16/12", "todo"],
-  ["4. Hiển thị + điều khiển", "Bãi, xe, khay, xe chạy ra, rung, cảnh báo, âm thanh", "17/12", "todo"],
-  ["5. Công cụ kiểm màn", "Giải thử, đo đỉnh khay + tỉ lệ thắng (bot trộn 70/20/10), tự tô màu xe, xếp bãi vào màn, kiểm thang, lỗi miệng hầm", "17/12", "todo"],
-  ["6. 5 màn + booster", "Vẽ 8–10 bãi, máy xếp vào 5 màn, chơi thử chỉnh mục tiêu; mỗi màn dạy đúng một điều mới; chốt booster", "17/12", "todo"],
-  ["7. Xu, mạng, menu, Debug", "Home, thắng/thua, bảng Debug, lưu tiến độ", "sáng 18/12", "todo"],
-  ["8. Build APK + chơi thử", "Cài máy thật/giả lập, chơi đủ 5 màn, sửa lỗi", "sáng 18/12", "todo"],
+  ["1. Dữ liệu màn", "Định dạng file màn; thêm màn 6 không sửa code (xem DU_LIEU_MAN.md)", "16/12", "done"],
+  ["2. Cấu trúc code Unity", "Đối tượng, cấu trúc dữ liệu, giải thuật, 4 assembly, cách kiểm thử (xem THIET_KE_CODE.md)", "17/12", "done"],
+  ["3. Lõi luật + kiểm thử", "Code luật theo LUAT_CHOI.md; 132 test EditMode xanh (18/12)", "17/12", "done"],
+  ["4. Hiển thị + điều khiển", "Bãi, xe, khay, xe chạy ra, rung, cảnh báo, âm thanh, bảng thắng/thua, nút Restart. Đo 18/12: 60 fps; xe chạy ngay khi chạm (~16 ms), nhiều xe chạy cùng lúc", "18/12", "done"],
+  ["5. Công cụ kiểm màn", "Tỉ lệ thắng (bot trộn 70/20/10), thắng được không, tự tô màu, 3 cửa sổ Ladder / Level Painter / Difficulty Tuner", "18/12", "done"],
+  ["6. Màn chơi", "6 màn, % thắng bot 100 → 100 → 90 → 85 → 62 → 30. Booster: không làm", "18/12", "done"],
+  ["7. Menu, xu, mạng, Debug", "Menu chọn màn cuộn được: xong. Xu, mạng, lưu tiến độ, bảng Debug: chưa làm (LUAT_CHOI §7)", "18/12", "doing"],
+  ["8. Build APK + chơi thử", "Build APK 18/12; chơi thử trong Unity. Chưa chơi trên điện thoại thật", "18/12", "doing"],
   ["9. File nộp", "README 1 trang, nhật ký AI, video, repo công khai", "chiều 18/12", "todo"],
 ];
 
@@ -112,36 +112,35 @@ const decisions = [
   ["Game", "Car Match – Traffic Puzzle", "done"],
   ["Engine", "Unity 6000.0.37f1, dựng qua Unity CLI và Coplay", "done"],
   ["Dạng nộp", "File APK (không làm WebGL, không đăng Patch)", "done"],
-  ["Luật chơi cần dựng", "Đã chốt, viết trong LUAT_CHOI.md (còn booster: bàn cùng độ khó)", "done"],
+  ["Luật chơi cần dựng", "Đã chốt, viết trong LUAT_CHOI.md; xu, mạng, Debug, booster để lại (chưa làm)", "done"],
   ["Dữ liệu màn", "Xem DU_LIEU_MAN.md §1", "done"],
-  ["Cách kiểm soát độ khó", "Học theo Blossom-Mania: bạn vẽ bãi (ô xe chưa có màu), chọn số màu, đặt thang mục tiêu; máy tô màu, giải thử, xếp bãi vào màn, ghim cách tô. Xem DU_LIEU_MAN.md §2", "done"],
-  ["Con số đo độ khó", "Số màu → đỉnh khay → tỉ lệ thắng; thang mục tiêu ở DU_LIEU_MAN.md §3–4", "done"],
-  ["5 màn: mỗi màn dạy điều gì", "—", "todo"],
-  ["Công cụ kiểm màn (điểm cộng)", "Chạy trong Unity Editor; giải thử theo LUAT_CHOI.md, đo, tự tô màu, kiểm thang tăng dần", "done"],
+  ["Cách kiểm soát độ khó", "Học theo Blossom-Mania: bạn vẽ bãi (ô xe chưa có màu), chọn số màu, đặt mục tiêu; máy tô màu, giải thử, đo, ghim cách tô. Xem DU_LIEU_MAN.md §2", "done"],
+  ["Con số đo độ khó", "Số màu → thắng được với khay 7 → tỉ lệ thắng bot trộn. Bỏ đỉnh khay (18/12). Thang ở DU_LIEU_MAN.md §4", "done"],
+  ["Màn chơi: mỗi màn thêm gì", "1: chạm, bộ 3 · 2: nhiều xe, 3 màu, tường · 3: hộp ? · 4: 5 màu, dải tường · 5: hầm, 6 màu · 6: 3 hầm, 51 xe", "done"],
+  ["Công cụ kiểm màn (điểm cộng)", "Chạy trong Unity Editor; giải thử, đo, tự tô màu, kiểm thang tăng dần (HUONG_DAN_TOOL.html)", "done"],
   ["Nội dung các file nộp", "—", "todo"],
-  ["Repo git", "Car-Puzzle, commit bằng THien442 (email noreply); bản nháp cũ không vào repo", "doing"],
+  ["Repo git", "Car-Puzzle, commit bằng THien442 (email noreply); chưa có remote GitHub, chưa push", "doing"],
   ["Bản nháp web cũ", "Chuyển vào _nhap_web_cu/, chỉ để tham khảo, không nộp", "done"],
 ];
 
 const asks = [
   ["Chơi Car Match 15–30 phút", "Đã chơi thử màn 5 (16/12) để kiểm luật; bạn nên tự chơi thêm để tự giải thích khi phỏng vấn", "doing"],
-  ["Xác nhận bảng luật", "Luật quyết định mọi phần sau", "need"],
-  ["Chốt Q2–Q4 của dữ liệu màn", "Cần trước khi viết code dữ liệu màn", "done"],
-  ["Vẽ 8–10 bãi", "Máy chỉ tô màu và xếp màn; hình bãi là phần của bạn (làm ở bước 6)", "todo"],
-  ["Mở Unity Editor kèm plugin Coplay khi bắt đầu dựng", "Coplay chỉ điều khiển được Unity đang mở", "todo"],
-  ["Tự ghi nhật ký AI", "Tiêu chí 20%: phải là chỗ chính bạn thấy AI sai", "todo"],
+  ["Cài APK lên điện thoại, chơi đủ 6 màn", "Máy chưa cắm điện thoại nên chưa thử được cảm giác chạm thật", "need"],
+  ["Tạo repo GitHub công khai và push", "Repo hiện chỉ ở máy, chưa có remote", "need"],
+  ["Tự ghi nhật ký AI", "Tiêu chí 20%: phải là chỗ chính bạn thấy AI sai", "need"],
+  ["Viết README một trang", "4 câu hỏi của đề", "need"],
 ];
 
 const reqs = [
-  ["Cơ chế chính", "Đúng luật, có thắng, có thua, có nút chơi lại; khối màu là đủ; điều khiển mượt", "todo"],
-  ["5 màn tăng dần", "Màn 1 hiểu ngay; mỗi màn thêm đúng một điều mới; màn 5 khó nhưng công bằng", "todo"],
-  ["Dữ liệu màn tách khỏi code", "Mỗi màn là một file/bản ghi dữ liệu; thêm màn 6 không sửa code", "todo"],
-  ["Điểm cộng", "Công cụ kiểm màn: giải được không, đỉnh khay, tỉ lệ thắng; tự tô màu cho đúng độ khó", "todo"],
-  ["Không sao chép game gốc", "Chỉ dựng lại cơ chế; asset miễn phí phải ghi nguồn", "todo"],
+  ["Cơ chế chính", "Đúng luật, có thắng, có thua, có nút chơi lại (Try Again, Restart); khối màu; điều khiển: 60 fps, nhận chạm lúc ấn xuống trên cả ô (225/225 điểm bấm trúng), xe chạy ngay (~16 ms), chạy đều, bay thẳng vào khay không dừng; xe kẹt rung + tiếng báo. Chưa thử trên điện thoại thật", "done"],
+  ["5 màn tăng dần", "Có 6 màn; % thắng bot giảm dần, màn 5 bot chọn bừa thắng 0,3%", "done"],
+  ["Dữ liệu màn tách khỏi code", "Mỗi màn một LevelData + LevelLadder; màn 6 thêm không sửa code; menu cuộn được với mọi số màn", "done"],
+  ["Điểm cộng", "Công cụ kiểm màn: thắng được không, tỉ lệ thắng; tự tô màu cho đúng độ khó", "done"],
+  ["Không sao chép game gốc", "Chỉ dựng lại cơ chế; không dùng asset ngoài (hình vẽ bằng code)", "doing"],
 ];
 
 const deliverables = [
-  ["Bản chơi được", "File APK", "todo"],
+  ["Bản chơi được", "File APK (CarPuzzle/Builds/CarMatch.apk)", "doing"],
   ["Mã nguồn", "Repo GitHub công khai", "todo"],
   ["Nhật ký dùng AI", "Theo mẫu, 5–15 dòng", "todo"],
   ["README một trang", "Trả lời 4 câu: chọn game nào, vì sao · làm được/chưa được · màn 5 khó hơn màn 1 ở đâu · thêm 1 tuần làm gì", "todo"],

@@ -53,22 +53,25 @@ Ba con số, ưu tiên theo thứ tự:
      - **10% chọn bừa**: bốc đều một xe trong mọi xe có mắt.
      - Bằng hạng thì bốc ngẫu nhiên. Hết xe có mắt mà khay chưa đầy (màn lỗi theo B1) thì tính thua.
    - Bot **Random** (100% chọn bừa) chạy kèm làm mốc.
-   - **Người chơi thử kiểm chứng**: 3–5 người chơi 5 màn theo thứ tự, ghi số lần thử đến khi thắng và cảm nhận dễ / vừa / khó. Thứ tự khó dễ khác bot thì chỉnh tỉ lệ trộn hoặc mục tiêu rồi chạy lại. Cần đúng thứ tự, không cần khớp %.
+   - **Người chơi thử kiểm chứng** (chưa làm): 3–5 người chơi 5 màn theo thứ tự, ghi số lần thử đến khi thắng và cảm nhận dễ / vừa / khó. Thứ tự khó dễ khác bot thì chỉnh tỉ lệ trộn hoặc mục tiêu rồi chạy lại. Cần đúng thứ tự, không cần khớp %.
    - Kiểm bộ đo bằng EditMode test trên bãi nhỏ tính tay được: tất cả lấy được → 100%; bắt buộc đầy khay → 0%; cùng seed → cùng kết quả.
 
-## 4. Thang mục tiêu 5 màn
+## 4. Thang màn hiện tại
 
-Số đoán ban đầu, chỉnh sau khi chơi thử. Tỉ lệ thắng tính trên mỗi lần thử (~40% ≈ 2–3 lần mới qua).
+Mục tiêu nằm trong `LevelLadder` (sửa ở cửa sổ `1 Ladder`); bảng dưới chép lại để đọc. Tỉ lệ thắng tính trên mỗi lần thử (~40% ≈ 2–3 lần mới qua). Cột "đo được": bot chơi 1000 ván mỗi màn, đo ngày 18/12.
 
-| Màn | Số màu | Tỉ lệ thắng (bot trộn 70/20/10) |
-|---|---|---|
-| 1 | 3 | 100% |
-| 2 | 4 | ~85% |
-| 3 | 4 | ~70% |
-| 4 | 5 | ~55% |
-| 5 | 6 | ~40% |
+| Màn | Bãi | Số xe | Số màu | Mục tiêu (bot trộn) | Đo được: bot trộn | Đo được: bot chọn bừa |
+|---|---|---|---|---|---|---|
+| 1 | 2 hàng × 3 | 6 | 2 | 100% | 100% | 100% |
+| 2 | 5 × 5, 1 tường | 24 | 3 | 95% | 100% | 100% |
+| 3 | 3 cột hẹp, hộp "?" | 15 | 4 | 90% | 90% | 42% |
+| 4 | 2 dải tường ngang | 21 | 5 | 85% | 85% | 10% |
+| 5 | hộp "?" + 1 hầm | 27 | 6 | 62% | 62% | 0,3% |
+| 6 | hộp "?" + 3 hầm | 51 | 6 | 30% | 30% | 0% |
 
-Đỉnh khay không có mục tiêu, chỉ cần ≤ 7 (thắng được) **[chốt 17/12]**.
+- Màn 1 và 2 **không thể thua**: có ≤ 3 màu thì khay 7 ô luôn có bộ 3 trước khi đầy. Chủ ý để người mới học cách chạm.
+- Màn 6 có sẵn để chứng minh thêm màn không cần sửa code; đề chỉ yêu cầu 5 màn.
+- Mọi màn đều thắng được với khay 7 ô (E1).
 
 Luật kiểm thang: số màu không giảm, tỉ lệ thắng không tăng.
 

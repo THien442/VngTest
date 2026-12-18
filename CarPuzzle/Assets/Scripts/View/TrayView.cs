@@ -41,6 +41,7 @@ namespace CarMatch.View
             index = Mathf.Clamp(index, 0, cars.Count);
             cars.Insert(index, view);
             view.SetEyes(true);
+            // Only cars whose slot changed move; a car still flying in is steered to its new slot without stopping.
             for (int i = 0; i < cars.Count; i++)
                 cars[i].MoveTo(SlotPos(i), CarScale, cars[i] == view ? travelTime : SlideTime);
             UpdateWarning();
@@ -63,6 +64,7 @@ namespace CarMatch.View
             }
             for (int i = start; i < start + 3; i++) cars[i].Vanish(vanishTime);
             cars.RemoveRange(start, 3);
+            // Only cars whose slot changed move; a car still flying in is steered to its new slot without stopping.
             for (int i = 0; i < cars.Count; i++) cars[i].MoveTo(SlotPos(i), CarScale, SlideTime + vanishTime * 0.5f);
             UpdateWarning();
             return vanishTime;

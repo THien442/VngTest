@@ -23,7 +23,7 @@ video{width:100%;border-radius:8px;background:#000;margin-top:6px}
 .toc a{margin-right:14px}
 </style></head><body><main>
 <h1>E1, E2 và C1: đo độ khó và chọn cách tô màu</h1>
-<p class="mute">Trang giải thích, không phải nguồn sự thật (nguồn: <code>DU_LIEU_MAN.md</code> §3–§5, <code>THIET_KE_CODE.md</code> §4.2). Mọi con số lấy từ máy chạy thật trên <b>màn 3</b> ngày 17/12.</p>
+<p class="mute">Trang giải thích, không phải nguồn sự thật (nguồn: <code>DU_LIEU_MAN.md</code> §3–§5, <code>THIET_KE_CODE.md</code> §4). Mọi con số lấy từ máy chạy thật trên <b>màn 3</b> hiện tại ngày 18/12. Ngày 18/12 đã <b>bỏ đỉnh khay</b>: E1 giờ chỉ trả lời “thắng được không”.</p>
 <p class="toc"><a href="#tong">0. Một hình</a><a href="#e1">1. E1</a><a href="#e2">2. E2</a><a href="#c1">3. C1</a><a href="#thang">4. Cả thang</a><a href="#nham">5. Hay nhầm</a></p>
 
 <section id="tong">
@@ -32,50 +32,41 @@ video{width:100%;border-radius:8px;background:#000;margin-top:6px}
 <div class="flow">
 <span class="box">Bãi chưa màu</span><span class="ar">→</span>
 <span class="box c">C1: tô thử 200 cách</span><span class="ar">→</span>
-<span class="box e">E1: đo đỉnh khay từng cách</span><span class="ar">→</span>
-<span class="box">giữ cách có đúng đỉnh mục tiêu</span><span class="ar">→</span>
-<span class="box e">E2: đo % thắng</span><span class="ar">→</span>
+<span class="box e">E2: đo % thắng từng cách</span><span class="ar">→</span>
+<span class="box e">E1: thắng được không?</span><span class="ar">→</span>
+<span class="box">bỏ cách không thắng được</span><span class="ar">→</span>
 <span class="box c">chọn cách gần % mục tiêu nhất</span><span class="ar">→</span>
 <span class="box">ghi vào file màn</span>
 </div>
-<p>Ví dụ màn 3: 200 cách tô → 35 cách có đỉnh khay 5 → đo % thắng 35 cách đó → chọn seed 166 (69,6%, mục tiêu 70%).</p>
+<p>Ví dụ màn 3: 200 cách tô → cả 200 thắng được → % thắng từ 18,1% tới 100% → chọn seed 98 (89,7%, mục tiêu 90%).</p>
 </section>
 
 <section id="e1">
-<h2><span class="n">E1</span>Đỉnh khay: khay cần ít nhất mấy ô?</h2>
+<h2><span class="n">E1</span>Thắng được không?</h2>
 <h4>1. Là gì</h4>
-<p>Chơi một màn, đếm số xe trong khay <b>lúc xe vừa vào</b> (trước khi bộ 3 biến mất). Số lớn nhất trong ván là “đỉnh” của cách chơi đó.</p>
-<h4>2. Ví dụ 6 xe</h4>
-<pre>Thứ tự A: <span class="R">đỏ</span> <span class="G">xanh</span> <span class="R">đỏ</span> <span class="R">đỏ</span> <span class="G">xanh</span> <span class="G">xanh</span>
-Số xe:     1   2    3   <b>4</b>   2    3      → đỉnh 4
-
-Thứ tự B: <span class="R">đỏ</span> <span class="R">đỏ</span> <span class="R">đỏ</span> <span class="G">xanh</span> <span class="G">xanh</span> <span class="G">xanh</span>
-Số xe:     1   2   <b>3</b>   1    2    3      → đỉnh 3</pre>
-<p><b>Đỉnh khay của bãi</b> = đỉnh của cách chơi <b>tốt nhất</b> = 3. Nghĩa là: khay 3 ô là đủ thắng, nếu chơi khéo.</p>
-<h4>3. Máy tính thế nào</h4>
-<p>Bãi thật có quá nhiều thứ tự, không thử tay được. Máy hỏi Solver (D1) lần lượt:</p>
-<table><tr><th>Câu hỏi</th><th>Màn 3 trả lời</th></tr>
-<tr><td>Khay 3 ô có cách thắng không?</td><td>Không</td></tr>
-<tr><td>Khay 4 ô?</td><td>Không</td></tr>
-<tr class="hot"><td>Khay 5 ô?</td><td><b>Có</b> → đỉnh khay = 5, dừng hỏi</td></tr></table>
-<p class="mute">Code: <code>DifficultyMeter.TrayPeak</code> (Tools/DifficultyMeter.cs).</p>
-<h4>Video</h4>
-<video src="video_e_c1/1_e1_dinh_khay.mp4" controls loop muted playsinline preload="metadata"></video>
+<p>Có <b>ít nhất một</b> thứ tự lấy xe thắng được với khay 7 ô của game không. Đây là điều kiện để giữ một cách tô, <b>không</b> phải thước đo độ khó.</p>
+<h4>2. Máy tính thế nào</h4>
+<table><tr><th>Bước</th><th>Kết quả</th></tr>
+<tr><td>Bot (E2) chơi 1000 ván. Thắng ≥ 1 ván?</td><td>Có → <b>thắng được</b>, xong. Ván thắng đó là bằng chứng.</td></tr>
+<tr class="hot"><td>Bot thua cả 1000 ván → hỏi Solver (D1): tìm một cách thắng với khay 7</td><td>Tìm ra → thắng được. Thử hết mà không có → <b>không thắng được</b>. Hết giới hạn 1 triệu trạng thái → <b>chưa kết luận</b> (không tính là thua, C1 không chọn).</td></tr></table>
+<p class="mute">Code: <code>DifficultyMeter.Check</code>, <code>Solver</code> (Tools/DifficultyMeter.cs, Tools/Solver.cs).</p>
+<h4>3. Vì sao bỏ đỉnh khay</h4>
+<p>Trước 18/12, E1 đo “khay nhỏ nhất mà người chơi giỏi nhất vẫn thắng” (đỉnh khay). Bỏ vì game không chấm điểm cách thắng nên con số này không dùng vào việc gì, và nó không theo độ khó: một màn cần khay 5 vẫn có thể dễ hơn một màn cần khay 4. Video cũ <code>video_e_c1/1_e1_dinh_khay.mp4</code> mô tả cách đã bỏ.</p>
 </section>
 
 <section id="e2">
 <h2><span class="n">E2</span>Tỉ lệ thắng: người chơi thường thắng bao nhiêu %?</h2>
-<h4>1. Vì sao cần thêm E2</h4>
-<p>E1 giả sử người chơi <b>chơi giỏi nhất</b>. Người thật không vậy. Hai cách tô cùng đỉnh khay 5 mà độ khó rất khác:</p>
-<table><tr><th>Màn 3 tô theo</th><th>Đỉnh khay (E1)</th><th>% thắng (E2)</th></tr>
-<tr><td>seed 0</td><td>5</td><td>90,9%: dễ</td></tr>
-<tr><td>seed 166</td><td>5</td><td>69,6%: khó hơn</td></tr></table>
+<h4>1. Vì sao cần E2</h4>
+<p>E1 chỉ nói “có đường thắng”. Người thật không chơi hoàn hảo. Cùng bãi màn 3, hai cách tô đều thắng được mà độ khó rất khác:</p>
+<table><tr><th>Màn 3 tô theo</th><th>Thắng được (E1)</th><th>% thắng (E2)</th></tr>
+<tr><td>seed 0</td><td>✓</td><td>100%: quá dễ</td></tr>
+<tr><td>seed 98</td><td>✓</td><td>89,7%: đúng mục tiêu 90%</td></tr></table>
 <h4>2. Là gì</h4>
 <p>Cho một <b>bot</b> chơi 1000 ván, đếm số ván thắng. Bot giả làm người chơi bình thường. Mỗi lượt nó tung xúc xắc:</p>
 <ul><li><b>70% G1</b>: ưu tiên xe chốt được bộ 3, rồi xe thành đôi, rồi màu mới.</li>
 <li><b>20% G2</b>: chốt bộ 3 trước, còn lại chọn ngang nhau (khay còn ≤ 3 ô trống thì thành đôi trước).</li>
 <li><b>10% chọn bừa</b>.</li></ul>
-<p>Bot chỉ thấy xe có mắt, không biết trước màu trong hộp “?”. Khay 7 ô như game thật. Ván thứ i dùng seed i nên chạy lại ra đúng số cũ.</p>
+<p>Bot chỉ thấy xe có mắt, không biết trước màu trong hộp “?” và hầm. Khay 7 ô như game thật (đọc từ <code>GameConfig</code>). Ván thứ i dùng seed i nên chạy lại ra đúng số cũ. Bãi được đọc một lần, mỗi ván chơi trên một bản sao.</p>
 <p class="mute">Code: <code>Bot</code>, <code>WinRateMeter.WinRate</code> (Tools/Bot.cs).</p>
 <h4>Video</h4>
 <video src="video_e_c1/2_e2_ty_le_thang.mp4" controls loop muted playsinline preload="metadata"></video>
@@ -85,39 +76,39 @@ Số xe:     1   2   <b>3</b>   1    2    3      → đỉnh 3</pre>
 <h2><span class="n">C1</span>Chọn cách tô màu</h2>
 <h4>1. Là gì</h4>
 <p>Người vẽ bãi chỉ đánh dấu “có xe ở đây” (<code>C</code>), không chọn màu. C1 tô màu. Cùng một bãi, tô khác thì khó dễ khác (bảng E2 ở trên).</p>
-<h4>2. Các bước (màn 3: 18 xe, 4 màu)</h4>
+<h4>2. Các bước (màn 3: 15 xe, 4 màu)</h4>
 <ol>
-<li><b>Lập túi màu.</b> Mỗi màu phải chia hết cho 3, chia đều theo bộ 3: 6 bộ cho 4 màu → <span class="R">đỏ 6</span>, <span class="G">xanh lá 6</span>, <span class="B">xanh dương 3</span>, <span class="Y">vàng 3</span>.</li>
+<li><b>Lập túi màu.</b> Mỗi màu phải chia hết cho 3, chia đều theo bộ 3, bộ dư cho màu đầu: 5 bộ cho 4 màu → <span class="R">đỏ 6</span>, <span class="G">xanh lá 3</span>, <span class="B">xanh dương 3</span>, <span class="Y">vàng 3</span>.</li>
 <li><b>Xáo túi</b> bằng Fisher–Yates với một <b>seed</b>. Cùng seed thì xáo ra y hệt, nên chỉ cần nhớ seed.</li>
 <li><b>Đổ màu</b> vào ô xe theo thứ tự đọc (trái → phải, trên → dưới), cả ô hộp “?”, rồi tới xe trong hầm.</li>
-<li><b>Thử 200 seed</b> (0 → 199), mỗi seed đo E1. Màn 3: 12 seed đỉnh 3, 153 seed đỉnh 4, <b>35 seed đỉnh 5</b>.</li>
-<li>Chỉ <b>35 seed đúng đỉnh 5</b> mới đo E2 (1000 ván mỗi seed). % thắng trải từ 23,6% tới 99,6%.</li>
-<li><b>Chọn</b> seed có % gần mục tiêu 70% nhất → seed 166, 69,6% (bằng nhau thì lấy seed nhỏ hơn). Ghi màu vào <code>Level03.asset</code>.</li>
+<li><b>Thử 200 seed</b> (0 → 199), mỗi seed đo E2 (1000 ván) rồi E1. Chạy song song tối đa 4 luồng, kết quả giống chạy tuần tự.</li>
+<li><b>Bỏ</b> seed không thắng được hoặc chưa kết luận. Màn 3: cả 200 seed thắng được, % thắng trải từ 18,1% tới 100%.</li>
+<li><b>Chọn</b> seed có % gần mục tiêu 90% nhất → seed 98, 89,7% (bằng nhau thì lấy seed nhỏ hơn). Ghi màu vào <code>Level03.asset</code>.</li>
 </ol>
-<p class="mute">Code: <code>ColorAssigner.Assign</code> (bước 1–3), <code>ColorAssigner.Search</code> (bước 4–6), menu Unity <b>CarMatch → Color Levels</b>. Cả thang chạy hết khoảng 20 giây.</p>
+<p class="mute">Code: <code>ColorAssigner.Assign</code> (bước 1–3), <code>ColorAssigner.Search</code> (bước 4–6). Dùng trong Unity ở cửa sổ <b>CarMatch › Level Design › 3 Difficulty Tuner</b> (xem <code>HUONG_DAN_TOOL.html</code>). Video dưới làm ngày 17/12 theo cách cũ (còn lọc đỉnh khay); các bước khác giữ nguyên.</p>
 <h4>Video</h4>
 <video src="video_e_c1/3_c1_chon_cach_to.mp4" controls loop muted playsinline preload="metadata"></video>
 </section>
 
 <section id="thang">
-<h2>4. Kết quả cả thang (sau khi tô, commit 5ddd843)</h2>
-<table><tr><th>Màn</th><th>Số màu</th><th>Đỉnh khay</th><th>% thắng trước</th><th>% thắng sau</th><th>Mục tiêu</th></tr>
-<tr><td>1</td><td>3</td><td>3</td><td>100%</td><td>100%</td><td>100%</td></tr>
-<tr><td>2</td><td>4</td><td>4</td><td>84,4%</td><td>83,2%</td><td>~85%</td></tr>
-<tr class="hot"><td>3</td><td>4</td><td>5</td><td>84,5% (dễ hơn màn 2: lỗi)</td><td>69,6%</td><td>~70%</td></tr>
-<tr><td>4</td><td>5</td><td>5</td><td>58,6%</td><td>54,6%</td><td>~55%</td></tr>
-<tr><td>5</td><td>6</td><td>6</td><td>10,9%</td><td>31,2%</td><td>~40%</td></tr></table>
-<p>Giờ % thắng giảm dần theo màn. Màn 5 còn thiếu: trong 200 seed, seed đúng đỉnh 6 cao nhất chỉ 31,2%.</p>
+<h2>4. Kết quả cả thang (đo ngày 18/12, 1000 ván mỗi màn)</h2>
+<table><tr><th>Màn</th><th>Số xe</th><th>Số màu</th><th>Thắng được</th><th>% thắng bot trộn</th><th>% thắng bot chọn bừa</th><th>Mục tiêu</th></tr>
+<tr><td>1</td><td>6</td><td>2</td><td>✓</td><td>100%</td><td>100%</td><td>100%</td></tr>
+<tr><td>2</td><td>24</td><td>3</td><td>✓</td><td>100%</td><td>100%</td><td>95%</td></tr>
+<tr><td>3</td><td>15</td><td>4</td><td>✓</td><td>89,7%</td><td>42,4%</td><td>90%</td></tr>
+<tr><td>4</td><td>21</td><td>5</td><td>✓</td><td>85,1%</td><td>10,0%</td><td>85%</td></tr>
+<tr class="hot"><td>5</td><td>27</td><td>6</td><td>✓</td><td>62,0%</td><td>0,3%</td><td>62%</td></tr>
+<tr><td>6</td><td>51</td><td>6</td><td>✓</td><td>30,0%</td><td>0%</td><td>30%</td></tr></table>
+<p>% thắng giảm dần theo màn. Màn 1 và 2 chỉ có 2–3 màu nên không thể thua (khay 7 ô luôn có bộ 3 trước khi đầy): chủ ý cho người mới. Màn 2 đặt mục tiêu 95% nhưng bãi 3 màu không thể dưới 100%. Màn 6 là màn thêm để chứng minh thêm màn không cần sửa code.</p>
 </section>
 
 <section id="nham">
 <h2>5. Chỗ hay nhầm</h2>
 <ul>
-<li><b>E1 và E2 khác gì?</b> E1: người chơi giỏi nhất cần khay mấy ô. E2: người chơi bình thường thắng mấy %.</li>
-<li><b>Đỉnh khay đếm lúc nào?</b> Lúc xe vừa vào, chưa xóa bộ 3. Vì vậy nhỏ nhất là 3.</li>
-<li><b>Vì sao E1 lọc trước rồi mới E2?</b> E1 là con số ưu tiên hơn (DU_LIEU_MAN §3). Sai đỉnh thì % đẹp mấy cũng bỏ, nên khỏi tốn 1000 ván đo.</li>
+<li><b>E1 và E2 khác gì?</b> E1: có đường thắng không (có/không). E2: người chơi bình thường thắng mấy %.</li>
+<li><b>Vì sao E2 chạy trước E1?</b> Bot thắng được 1 ván đã là bằng chứng thắng được, khỏi gọi Solver (chậm). Solver chỉ chạy khi bot thua hết.</li>
 <li><b>C1 có làm game ngẫu nhiên không?</b> Không. C1 chạy một lần lúc làm màn. Màu được ghi cố định vào file màn; người chơi lần nào cũng gặp đúng màu đó.</li>
-<li><b>Bot có phải người thật không?</b> Không. Chỉ tin <b>thứ tự</b> khó dễ giữa các màn, không tin con số % tuyệt đối. Người chơi thử sẽ kiểm lại.</li>
+<li><b>Bot có phải người thật không?</b> Không. Chỉ tin <b>thứ tự</b> khó dễ giữa các màn, không tin con số % tuyệt đối. Người chơi thử sẽ kiểm lại (chưa làm).</li>
 </ul>
 </section>
 </main></body></html>

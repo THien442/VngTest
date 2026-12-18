@@ -35,7 +35,14 @@ Bằng chứng, lý do và ngày chốt: [ban_do/LUAT_CHOI_MAP.md](ban_do/LUAT_C
 
 - **Thắng**: bãi hết xe (kể cả trong hộp và hầm) và khay trống.
 - **Khay đầy**: khay đủ 7 xe mà không có bộ 3. Xe thứ 7 nếu tạo được bộ 3 thì vẫn xóa và chơi tiếp.
-- Khi khay đầy: **thua**, mất 1 mạng, hiện nút chơi lại.
+- Khi khay đầy: **thua**, hiện bảng "Out of Space!" có nút **Try Again** (chơi lại màn đó) và **Levels** (về menu chọn màn).
+- Thắng: hiện bảng "Level Complete!" có nút **Next Level** (màn cuối thì là **All Levels Done**, về menu) và **Levels**.
+- Trong lúc chơi luôn có nút **Restart** (chơi lại màn từ đầu) và **Levels** ở trên cùng.
+
+## 4b. Menu chọn màn
+
+- Mở game là vào menu: một nút cho mỗi màn trong thang màn, ghi số màu của màn. Mọi màn mở sẵn, chơi theo thứ tự nào cũng được.
+- Danh sách cuộn được, nên thang có bao nhiêu màn cũng vừa màn hình.
 
 ## 5. Hộp "?"
 
@@ -55,21 +62,20 @@ Bằng chứng, lý do và ngày chốt: [ban_do/LUAT_CHOI_MAP.md](ban_do/LUAT_C
 - Ràng buộc thiết kế: hai hầm không được chung một ô trước miệng, để thứ tự nhả xe luôn rõ ràng.
 - Game gốc còn có "thang máy"; bản này gộp chung vào hầm vì luật giống nhau.
 
-## 7. Xu và mạng
+## 7. Chưa làm (đã thiết kế, chưa có trong game)
+
+Các mục dưới đây đã chốt luật nhưng **chưa dựng**; bản APK hiện tại không có. Con số đã nằm sẵn trong `GameConfig`.
 
 - **Mạng**: tối đa 5. Thua mất 1. Hồi 1 mạng mỗi 1 phút. Hết mạng thì không vào màn được, hiện đồng hồ chờ.
 - **Xu**: bắt đầu 100. Thắng +50, thua +20.
-- Xu, mạng và các màn đã qua được lưu giữa các lần mở game.
+- **Lưu tiến độ**: xu, mạng và các màn đã qua được lưu giữa các lần mở game; màn chưa qua thì khóa.
+- **Bảng Debug**, mở bằng nút **Debug** ở menu:
 
-## 8. Bảng Debug
-
-Mở bằng nút **Debug** ở menu Home. Có trong bản APK nộp.
-
-| Nhóm | Nút |
-|---|---|
-| Tài nguyên | +1000 xu · Hồi đầy mạng · Bật/tắt mạng vô hạn |
-| Màn chơi | Nhảy tới màn bất kỳ (kể cả chưa mở) · Thắng ngay · Thua ngay |
-| Dữ liệu | Xóa toàn bộ tiến độ đã lưu |
+  | Nhóm | Nút |
+  |---|---|
+  | Tài nguyên | +1000 xu · Hồi đầy mạng · Bật/tắt mạng vô hạn |
+  | Màn chơi | Nhảy tới màn bất kỳ (kể cả chưa mở) · Thắng ngay · Thua ngay |
+  | Dữ liệu | Xóa toàn bộ tiến độ đã lưu |
 
 ## Chưa chốt
 

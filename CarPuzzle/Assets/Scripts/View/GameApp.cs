@@ -94,15 +94,40 @@ namespace CarMatch.View
             var sub = Ui.Text("Subtitle", rt, "Traffic Puzzle", 60, new Color(1f, 0.9f, 0.4f), new Vector2(width, 100f));
             sub.rectTransform.anchoredPosition = new Vector2(0f, height / 2f - topInset - 380f);
 
+            // The level list scrolls, so any number of levels in the ladder fits on any screen.
+            const float rowStep = 190f, buttonHeight = 150f;
+            float listTop = height / 2f - topInset - 450f;
+            float listBottom = -height / 2f + 60f;
+            var viewport = Ui.Rect("LevelList", rt);
+            viewport.sizeDelta = new Vector2(width, listTop - listBottom);
+            viewport.anchoredPosition = new Vector2(0f, (listTop + listBottom) / 2f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var hitArea = viewport.gameObject.AddComponent<Image>();
+            hitArea.color = Color.clear;
+
             int count = ladder != null ? ladder.Count : 0;
+            var content = Ui.Rect("Content", viewport);
+            content.anchorMin = content.anchorMax = content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = new Vector2(width, Mathf.Max(0f, count * rowStep - (rowStep - buttonHeight)) + 40f);
+            content.anchoredPosition = Vector2.zero;
+
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.scrollSensitivity = 40f;
+
             for (int i = 0; i < count; i++)
             {
                 int index = i;
                 var entry = ladder[i];
                 string label = $"Level {i + 1}";
-                var button = Ui.Button("Level" + (i + 1), rt, label, new Vector2(620f, 150f), Palette.ButtonGreen, 60,
+                var button = Ui.Button("Level" + (i + 1), content, label, new Vector2(620f, buttonHeight), Palette.ButtonGreen, 60,
                                        () => StartLevel(index));
-                ((RectTransform)button.transform).anchoredPosition = new Vector2(0f, 300f - i * 190f);
+                var buttonRt = (RectTransform)button.transform;
+                buttonRt.anchorMin = buttonRt.anchorMax = new Vector2(0.5f, 1f);
+                buttonRt.anchoredPosition = new Vector2(0f, -20f - buttonHeight / 2f - i * rowStep);
                 var info = Ui.Text("Info", button.transform, $"{entry.colorCount} colors", 30, new Color(1f, 1f, 1f, 0.85f),
                                    new Vector2(300f, 40f));
                 info.rectTransform.anchoredPosition = new Vector2(220f, -52f);

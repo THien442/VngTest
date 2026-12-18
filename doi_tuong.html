@@ -206,8 +206,8 @@
         </ul>
       </div>
       <div class="g" style="border-color:var(--prog)">
-        <h3 style="color:var(--prog)">C · Tiến trình</h3>
-        <div class="note">Những gì còn lại giữa các lần mở game.</div>
+        <h3 style="color:var(--prog)">C · Tiến trình (chưa làm)</h3>
+        <div class="note">Những gì còn lại giữa các lần mở game. Đã thiết kế, chưa có trong code (LUAT_CHOI §7).</div>
         <ul>
           <li><b>PlayerProgress</b> · xu, mạng, màn đã qua</li>
           <li><b>SaveSystem</b> · lưu / đọc</li>
@@ -219,9 +219,10 @@
         <div class="note">MonoBehaviour. Chỉ vẽ và nhận chạm, không chứa luật.</div>
         <ul>
           <li><b>SessionController</b> · nối chạm → ván chơi → phần hình, báo thắng/thua (chốt 17/12)</li>
+          <li><b>GameApp</b> · menu chọn màn (cuộn được), vào màn, bảng kết quả</li>
           <li><b>BoardView</b>, <b>CarView</b>, <b>TrayView</b></li>
-          <li><b>HUD</b> · xu, mạng, số màn</li>
-          <li>Bảng Thắng / Thua / Thêm chỗ / Home / Debug</li>
+          <li><b>Hud</b> · số màn, nút Levels, Restart (xu, mạng: chưa làm)</li>
+          <li><b>ResultPanel</b> · bảng Thắng / Thua (Thêm chỗ, Home, Debug: chưa làm)</li>
         </ul>
       </div>
       <div class="g" style="border-color:var(--tool)">
@@ -231,6 +232,7 @@
           <li><b>ColorAssigner</b> · tô màu xe</li>
           <li><b>Solver</b> · giải thử (DFS)</li>
           <li><b>DifficultyMeter</b> + <b>Bot</b> (Random, trộn 70/20/10), <b>WinRateMeter</b> · đo độ khó</li>
+          <li>3 cửa sổ: <b>Ladder</b>, <b>Level Painter</b>, <b>Difficulty Tuner</b> (xem HUONG_DAN_TOOL.html)</li>
         </ul>
       </div>
     </div>

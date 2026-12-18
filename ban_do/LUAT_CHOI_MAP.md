@@ -22,7 +22,9 @@ Nguồn: video gốc (ghi chép thô `bang_chung/bang_luat_choi_tu_video.md`) + 
 | 16/12 | Tường = ô ngoài bãi lọt giữa bãi (§1) | Video màn 15 (ảnh 08): cùng nền xám, viền kem | Tường là vật cản riêng |
 | 16/12 | Thang máy gộp vào hầm (§6) | Luật giống nhau; README ghi chú việc gộp | Hai loại riêng |
 | 16/12 | Giữ xu và mạng (§7) | | Bỏ xu, mạng |
-| 16/12 | Bảng Debug mở từ Home, có trong APK (§8) | Đề bài chấm Debug | |
+| 16/12 | Bảng Debug mở từ Home, có trong APK (nay ở §7) | Đề bài chấm Debug | |
+| 18/12 | Xu, mạng, lưu tiến độ và bảng Debug chuyển vào §7 "Chưa làm" | Hết giờ trước hạn nộp; ưu tiên cơ chế chính, 5 màn và công cụ kiểm màn. Tài liệu ghi đúng cái game đang có | Ghi như đã có |
+| 18/12 | Ghi rõ bảng thắng/thua, nút Restart, menu chọn màn cuộn được (§4, §4b) | Ghi lại đúng giao diện đã dựng | |
 | 16/12 | Màu xe cố định theo dữ liệu màn (§1) | Đơn giản, đo độ khó được | Xáo màu mỗi lần chơi (để sau) |
 | 16/12 | Bội số 3; xe hầm ra theo thứ tự dữ liệu; xe kẹt rung + tiếng báo | Bổ sung khi viết LUAT_CHOI | |
 

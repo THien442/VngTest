@@ -26,6 +26,4 @@ _Tránh_: coi tường là một loại vật cản riêng.
 
 **Hộp "?"**: ô chắn đường che một xe; mở ra khi xe sát bên được lấy đi. Tên lớp: `MysteryBox`.
 
-_Tránh_: đếm số xe nằm lại sau khi xóa (nhỏ hơn đúng 1).
-
 **Tỉ lệ thắng**: phần trăm ván bot trộn 70/20/10 thắng một màn (cách đo: DU_LIEU_MAN §3).
