@@ -8,7 +8,7 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban
 
 ## 1. Project và cách làm việc
 
-- **[chốt]** Project Unity 6000.0.37f1 ở thư mục `CarPuzzle/` (`S:\VngTest\CarPuzzle`); tài liệu ở gốc repo, `.gitignore` chuẩn Unity; `_nhap_web_cu/` không vào repo.
+- **[chốt]** Project Unity 6000.0.37f1 ở thư mục `CarPuzzle/` (`S:\VngTest\CarPuzzle`); tài liệu trong `docs/`, `.gitignore` chuẩn Unity; `_nhap_web_cu/` không vào repo.
 - **[chốt]** Chia việc:
 
   | Việc | Làm bằng |
@@ -28,7 +28,7 @@ Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban
 | B · Dữ liệu (ScriptableObject) | `LevelData`, `LevelLadder`, `GameConfig` — chi tiết ở [DU_LIEU_MAN.md](DU_LIEU_MAN.md) |
 | C · Tiến trình (**chưa làm**) | `PlayerProgress`, `SaveSystem`, `IClock` — xu, mạng, lưu tiến độ ([LUAT_CHOI.md §7](LUAT_CHOI.md)) |
 | D · Hiển thị (MonoBehaviour) | `GameApp` (menu chọn màn cuộn được, vào màn, bảng kết quả), `SessionController`, `BoardView`, `CarView`, `TrayView`, `Hud` (nút Levels, Restart), `ResultPanel` (bảng Thắng / Thua); phụ trợ `Ui`, `Shapes`, `Palette`, `Sfx`. Bảng Debug chưa làm |
-| E · Công cụ Editor | `ColorAssigner`, `Solver` + `CarSetKey`, `DifficultyMeter`, `Bot` (hồ sơ Random, trộn 70/20/10), `WinRateMeter`, `LevelPainter`, `LevelBackup`; 3 cửa sổ `LadderWindow`, `LevelPainterWindow`, `DifficultyTunerWindow` |
+| E · Công cụ Editor | `ColorAssigner`, `Solver` + `CarSetKey`, `DifficultyMeter`, `Bot` (hồ sơ Random, trộn 70/20/10), `WinRateMeter`, `LevelPainter`, `LevelBackup`; 3 cửa sổ `LadderWindow`, `LevelPainterWindow`, `DifficultyTunerWindow` + cửa sổ phụ `LevelBackupWindow` (`4 Backups`) |
 
 **Lõi luật lấy màn từ đâu [chốt]:** `BoardParser` nằm trong Lõi luật và chỉ nhận chuỗi thuần: `Parse(grid, colors, tunnels, trayCapacity)` → `GameSession` (game, bot và Solver cùng truyền số ô khay của game: 7). `LevelData` (Unity) chỉ là hộp đựng các chuỗi đó; game đọc `LevelData` rồi đưa chuỗi cho `BoardParser`, test đưa chuỗi gõ tay. Lõi luật không dùng kiểu nào của Unity; `GameSession` không giữ `LevelData`.
 
