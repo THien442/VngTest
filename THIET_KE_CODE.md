@@ -2,7 +2,7 @@
 
 **Nguồn sự thật duy nhất** cho: project Unity, các lớp, cấu trúc dữ liệu và giải thuật **hiện hành**.
 Luật và con số game: [LUAT_CHOI.md](LUAT_CHOI.md). Định dạng màn, độ khó: [DU_LIEU_MAN.md](DU_LIEU_MAN.md). Thuật ngữ: [GLOSSARY.md](GLOSSARY.md).
-Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban_do/CAU_TRUC_CODE_MAP.md). Trang minh họa: `doi_tuong.html`, `cau_truc_du_lieu.html`, `giai_thuat.html`.
+Vì sao chọn, đã loại gì, ngày chốt: [ban_do/CAU_TRUC_CODE_MAP.md](ban_do/CAU_TRUC_CODE_MAP.md). Trang minh họa: `cau_truc_du_lieu.html`, `giai_thuat.html`.
 
 Đánh dấu: **[chốt]** đã quyết · **[đề xuất]** chưa quyết.
 
