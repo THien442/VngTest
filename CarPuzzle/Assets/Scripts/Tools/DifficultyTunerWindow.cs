@@ -28,22 +28,36 @@ namespace CarMatch.Tools
 
         private LevelLadder ladder;
         [SerializeField] private string ladderPath;
-        private readonly Dictionary<int, (bool winnable, float rate)> assetStats = new Dictionary<int, (bool, float)>();
+        private readonly Dictionary<int, (SolveOutcome outcome, float rate)> assetStats = new Dictionary<int, (SolveOutcome, float)>();
         private int levelIndex;
         private readonly Dictionary<int, ColorSearchResult> results = new Dictionary<int, ColorSearchResult>();
         private bool onlyWinnable = true;
         private int selectedSeed = -1;
         private ColorAssignment preview;
-        private bool selectedWinnable;
+        private SolveOutcome selectedOutcome = SolveOutcome.Lost;
+
+        private static string OutcomeText(SolveOutcome o) =>
+            o == SolveOutcome.Won ? "Winnable" : o == SolveOutcome.Lost ? "NOT winnable" : "Undecided (solver hit its state cap)";
         private float selectedRate = float.NaN;
         private int seedInput;
         private int tries = ColorAssigner.DefaultTries;
         private int games = WinRateMeter.DefaultGames;
-        private int tray = WinRateMeter.DefaultTray;   // GameConfig.trayCapacity, read in OnEnable
+        /// <summary>GameConfig.trayCapacity, read every time so a changed config is never mixed with old results.</summary>
+        private static int tray
+        {
+            get
+            {
+                var config = GameConfig.Load();
+                return config != null ? config.trayCapacity : WinRateMeter.DefaultTray;
+            }
+        }
+
+        private int assetStatsTray = -1;
         private const int MinGames = 50, MaxGames = 10000;
         // Pref keys keep the old "ColoringTuner" name so saved settings survive the rename.
         private const string GamesPref = "CarMatch.ColoringTuner.Games";
         private readonly Dictionary<int, int> searchedGames = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> searchedTray = new Dictionary<int, int>();
         private const int MaxTries = 2000;
         private readonly Dictionary<int, LadderEntry> drafts = new Dictionary<int, LadderEntry>();
         private readonly Dictionary<int, (int colors, float rate)> searchedWith = new Dictionary<int, (int, float)>();
@@ -55,9 +69,14 @@ namespace CarMatch.Tools
         private const string Title = "Difficulty Tuner";
         private const string KeepResultsPref = "CarMatch.ColoringTuner.KeepResults";
 
+        // 2: outcomes keep Lost and StateCapReached apart, and runs remember their tray size.
+        private const int DataVersion = 2;
+
         [Serializable]
         private sealed class SavedRun
         {
+            public int version;      // DataVersion when saved; other versions are dropped on load
+            public int tray;         // tray size the seeds were measured with
             public string ladder;
             public int level;
             public int games = WinRateMeter.DefaultGames;
@@ -66,6 +85,7 @@ namespace CarMatch.Tools
             public int bestSeed = -1;
             public int[] seeds;
             public bool[] winnable;
+            public int[] outcomes;   // SolveOutcome per seed; older saves only have `winnable`
             public float[] rates;
         }
 
@@ -98,8 +118,6 @@ namespace CarMatch.Tools
             if (ladder != null && levelIndex >= ladder.Count) levelIndex = 0;
             keepResults = EditorPrefs.GetBool(KeepResultsPref, true);
             games = Mathf.Clamp(EditorPrefs.GetInt(GamesPref, WinRateMeter.DefaultGames), MinGames, MaxGames);
-            var config = GameConfig.Load();
-            tray = config != null ? config.trayCapacity : WinRateMeter.DefaultTray;
             if (keepResults) RestoreRuns();
             else savedRuns.Clear();
             if (selectedSeed >= 0 && ladder != null) SelectSeed(selectedSeed);
@@ -111,14 +129,18 @@ namespace CarMatch.Tools
             foreach (var run in savedRuns)
             {
                 if (run.ladder != ladderPath) continue;
+                if (run.version != DataVersion || run.tray != tray) continue;
                 if (run.level < 0 || run.level >= ladder.Count || ladder[run.level].level == null) continue;
                 var level = ladder[run.level].level;
                 var trials = new List<ColorTrial>(run.seeds.Length);
                 ColorTrial bestTrial = default;
                 for (int i = 0; i < run.seeds.Length; i++)
                 {
-                    bool won = run.winnable != null && i < run.winnable.Length && run.winnable[i];
-                    var trial = new ColorTrial(run.seeds[i], won, run.rates[i]);
+                    SolveOutcome outcome;
+                    if (run.outcomes != null && i < run.outcomes.Length) outcome = (SolveOutcome)run.outcomes[i];
+                    else outcome = run.winnable != null && i < run.winnable.Length && run.winnable[i]
+                        ? SolveOutcome.Won : SolveOutcome.Lost;
+                    var trial = new ColorTrial(run.seeds[i], outcome, run.rates[i]);
                     trials.Add(trial);
                     if (trial.seed == run.bestSeed) bestTrial = trial;
                 }
@@ -126,6 +148,7 @@ namespace CarMatch.Tools
                 results[run.level] = new ColorSearchResult(best, bestTrial, trials);
                 searchedWith[run.level] = (run.colors, run.rate);
                 searchedGames[run.level] = run.games;
+                searchedTray[run.level] = run.tray;
             }
         }
 
@@ -135,6 +158,8 @@ namespace CarMatch.Tools
             if (!keepResults) return;
             savedRuns.Add(new SavedRun
             {
+                version = DataVersion,
+                tray = searchedTray.TryGetValue(level, out int tr) ? tr : tray,
                 ladder = ladderPath,
                 level = level,
                 games = searchedGames.TryGetValue(level, out int g) ? g : games,
@@ -143,6 +168,7 @@ namespace CarMatch.Tools
                 bestSeed = result.Found ? result.best.seed : -1,
                 seeds = result.trials.Select(t => t.seed).ToArray(),
                 winnable = result.trials.Select(t => t.winnable).ToArray(),
+                outcomes = result.trials.Select(t => (int)t.outcome).ToArray(),
                 rates = result.trials.Select(t => t.winRate).ToArray()
             });
         }
@@ -179,7 +205,8 @@ namespace CarMatch.Tools
                 var draft = Draft;
                 return Result != null && draft != null && searchedWith.TryGetValue(levelIndex, out var used) &&
                        (used.colors != draft.colorCount || !Mathf.Approximately(used.rate, draft.winRate) ||
-                        (searchedGames.TryGetValue(levelIndex, out int g) && g != games));
+                        (searchedGames.TryGetValue(levelIndex, out int g) && g != games) ||
+                        (searchedTray.TryGetValue(levelIndex, out int st) && st != tray));
             }
         }
 
@@ -231,6 +258,7 @@ namespace CarMatch.Tools
             drafts.Clear();
             searchedWith.Clear();
             searchedGames.Clear();
+            searchedTray.Clear();
             assetStats.Clear();
             if (keepResults) RestoreRuns();
             SelectSeed(-1);
@@ -238,14 +266,19 @@ namespace CarMatch.Tools
         }
 
         /// <summary>Winnable flag and mixed-bot win rate of the colors stored in the level asset (cached).</summary>
-        private (bool winnable, float rate)? AssetStats(LevelData level)
+        private (SolveOutcome outcome, float rate)? AssetStats(LevelData level)
         {
             if (!LevelPainter.IsColored(level.grid, level.colors, level.tunnels)) return null;
             if (BoardParser.Validate(level.grid, level.colors, level.tunnels).Count > 0) return null;
+            if (assetStatsTray != tray)
+            {
+                assetStats.Clear();
+                assetStatsTray = tray;
+            }
             if (!assetStats.TryGetValue(levelIndex, out var stats))
             {
                 float rate = WinRateMeter.WinRate(level.grid, level.colors, level.tunnels, BotProfile.Mixed, games, 0, tray);
-                stats = (DifficultyMeter.IsWinnable(level.grid, level.colors, level.tunnels, rate, tray), rate);
+                stats = (DifficultyMeter.Check(level.grid, level.colors, level.tunnels, rate, tray), rate);
                 assetStats[levelIndex] = stats;
             }
             return stats;
@@ -364,6 +397,7 @@ namespace CarMatch.Tools
             }
             searchedWith[levelIndex] = (entry.colorCount, entry.winRate);
             searchedGames[levelIndex] = games;
+            searchedTray[levelIndex] = tray;
             SaveRun(levelIndex, entry.colorCount, entry.winRate, results[levelIndex]);
             Debug.Log($"{Title}: level {levelIndex + 1} searched in {watch.ElapsedMilliseconds} ms");
             var result = Result;
@@ -378,20 +412,20 @@ namespace CarMatch.Tools
             preview = seed >= 0 && draft != null && draft.level != null
                 ? ColorAssigner.Assign(draft.level.grid, draft.level.tunnels, draft.colorCount, seed)
                 : null;
-            selectedWinnable = false;
+            selectedOutcome = SolveOutcome.Lost;
             selectedRate = float.NaN;
             if (preview != null)
             {
                 var trial = Result != null && !Stale ? Result.trials.FirstOrDefault(t => t.seed == seed) : default;
                 if (Result != null && !Stale && trial.seed == seed)
                 {
-                    selectedWinnable = trial.winnable;
+                    selectedOutcome = trial.outcome;
                     selectedRate = trial.winRate;
                 }
                 else
                 {
                     selectedRate = WinRateMeter.WinRate(draft.level.grid, preview.colors, preview.tunnels, BotProfile.Mixed, games, 0, tray);
-                    selectedWinnable = DifficultyMeter.IsWinnable(draft.level.grid, preview.colors, preview.tunnels, selectedRate, tray);
+                    selectedOutcome = DifficultyMeter.Check(draft.level.grid, preview.colors, preview.tunnels, selectedRate, tray);
                 }
             }
             Repaint();
@@ -426,8 +460,8 @@ namespace CarMatch.Tools
                 if (t.seed == selectedSeed) EditorGUI.DrawRect(rect, Selected);
                 bool best = result.Found && t.seed == result.best.seed;
                 bool hit = t.winnable;
-                DrawRow(rect, best ? "★" : "", t.seed.ToString(), hit ? "✓" : "✗",
-                        hit ? t.winRate.ToString("P1") : "unwinnable",
+                DrawRow(rect, best ? "★" : "", t.seed.ToString(), hit ? "✓" : t.inconclusive ? "?" : "✗",
+                        hit ? t.winRate.ToString("P1") : t.inconclusive ? "undecided" : "unwinnable",
                         hit ? (Gap(t, entry) * 100f).ToString("0.0") : "",
                         hit ? EditorStyles.label : EditorStyles.miniLabel);
                 if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
@@ -500,12 +534,12 @@ namespace CarMatch.Tools
             {
                 var stats = AssetStats(ladder[levelIndex].level);
                 GUILayout.Label(stats == null ? "Not colored (or colors invalid)"
-                                : $"{(stats.Value.winnable ? "Winnable" : "NOT winnable")} · win rate {stats.Value.rate:P1}",
+                                : $"{OutcomeText(stats.Value.outcome)} · win rate {stats.Value.rate:P1}",
                                 EditorStyles.miniBoldLabel);
             }
             if (compare != null)
             {
-                GUILayout.Label($"{(selectedWinnable ? "Winnable" : "NOT winnable")} · win rate {selectedRate:P1}", EditorStyles.miniBoldLabel);
+                GUILayout.Label($"{OutcomeText(selectedOutcome)} · win rate {selectedRate:P1}", EditorStyles.miniBoldLabel);
                 GUILayout.Label($"Red outline = differs from asset ({Differences(grid, colors, compare)} cells)", EditorStyles.wordWrappedMiniLabel);
             }
             var errors = BoardParser.Validate(grid, LevelPainter.IsColored(grid, colors, tunnels) ? colors : null, tunnels);
@@ -596,6 +630,9 @@ namespace CarMatch.Tools
 
             GUILayout.Label($"Winnable with a tray of {tray}: {result.Winnable} of {result.trials.Count} seeds",
                             EditorStyles.boldLabel);
+            if (result.Inconclusive > 0)
+                GUILayout.Label($"{result.Inconclusive} seeds undecided (solver hit its state cap): not counted as unwinnable, not chosen by C1.",
+                                EditorStyles.wordWrappedMiniLabel);
             GUILayout.Space(12);
             GUILayout.Label($"Win rate of the {result.Winnable} winnable seeds", EditorStyles.boldLabel);
             var plot = GUILayoutUtility.GetRect(ChartWidth - 12, 150);
@@ -651,7 +688,9 @@ namespace CarMatch.Tools
             var result = Stale ? null : Result;
             string text = result == null ? (Stale ? "Targets changed, run again." : "Not searched yet.")
                 : result.Found ? $"Seed chosen by C1: {result.best.seed} · win rate {result.bestTrial.winRate:P1} (target {entry.winRate:P0})"
-                : $"No seed out of {result.trials.Count} is winnable with a tray of {tray}.";
+                : result.Inconclusive > 0
+                    ? $"No seed out of {result.trials.Count} is proven winnable with a tray of {tray} ({result.Inconclusive} undecided)."
+                    : $"No seed out of {result.trials.Count} is winnable with a tray of {tray}.";
             GUILayout.Label(text, bigBold);
             GUILayout.FlexibleSpace();
             using (new EditorGUI.DisabledScope(result == null || !result.Found))
@@ -670,7 +709,7 @@ namespace CarMatch.Tools
                 if (GUILayout.Button("Write selected seed…", GUILayout.Width(160), GUILayout.Height(24)) &&
                     EditorUtility.DisplayDialog("Write coloring",
                         $"Overwrite colors of {entry.level.name} with seed {preview.seed} ({entry.colorCount} colors, " +
-                        $"{(selectedWinnable ? "winnable" : "NOT winnable")}, win rate {selectedRate:P1})?\n\n" +
+                        $"{OutcomeText(selectedOutcome).ToLowerInvariant()}, win rate {selectedRate:P1})?\n\n" +
                         "This is a manual pick, not the seed chosen by C1.",
                         "Write", "Cancel"))
                 {

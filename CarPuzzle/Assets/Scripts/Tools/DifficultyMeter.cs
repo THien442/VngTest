@@ -16,8 +16,13 @@ namespace CarMatch.Tools
             new Solver(maxStates).Solve(BoardParser.Parse(grid, colors, tunnels, tray)).outcome;
 
         /// <summary>A bot win is a winning order played out, so the solver only runs when the bot never won.</summary>
+        public static SolveOutcome Check(string[] grid, string[] colors, TunnelData[] tunnels, float botWinRate,
+                                         int tray = WinRateMeter.DefaultTray) =>
+            botWinRate > 0f ? SolveOutcome.Won : Winnable(grid, colors, tunnels, tray);
+
+        /// <summary>True only when a win was found. A solver that hit its state cap proved nothing: use <see cref="Check"/>.</summary>
         public static bool IsWinnable(string[] grid, string[] colors, TunnelData[] tunnels, float botWinRate,
                                       int tray = WinRateMeter.DefaultTray) =>
-            botWinRate > 0f || Winnable(grid, colors, tunnels, tray) == SolveOutcome.Won;
+            Check(grid, colors, tunnels, botWinRate, tray) == SolveOutcome.Won;
     }
 }

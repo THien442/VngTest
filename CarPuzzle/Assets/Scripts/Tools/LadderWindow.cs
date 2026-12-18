@@ -16,6 +16,7 @@ namespace CarMatch.Tools
         private sealed class Measure
         {
             public string key;
+            public int tray;          // tray size this was measured with
             public bool winnable;     // can be won with the game's tray
             public bool capReached;   // bot never won and the solver ran out of states: unknown
             public float mixed, random;
@@ -57,7 +58,7 @@ namespace CarMatch.Tools
             string.Join("|", (level.tunnels ?? new Core.TunnelData[0]).Select(t => $"{t.row},{t.col},{t.colors}"));
 
         private Measure Cached(LevelData level) =>
-            level != null && measures.TryGetValue(level, out var m) && m.key == Key(level) ? m : null;
+            level != null && measures.TryGetValue(level, out var m) && m.key == Key(level) && m.tray == Tray ? m : null;
 
         private void OnGUI()
         {
@@ -261,6 +262,7 @@ namespace CarMatch.Tools
                     measures[level] = new Measure
                     {
                         key = Key(level),
+                        tray = tray,
                         winnable = outcome == SolveOutcome.Won,
                         capReached = outcome == SolveOutcome.StateCapReached,
                         mixed = mixed,

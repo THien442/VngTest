@@ -123,6 +123,23 @@ namespace CarMatch.Tools.Tests
             Assert.IsTrue(DifficultyMeter.IsWinnable(Column, ColumnColors, null, 0f, 4));
         }
 
+        [Test]
+        public void CheckKeepsThreeOutcomes()
+        {
+            Assert.AreEqual(SolveOutcome.Won, DifficultyMeter.Check(Column, ColumnColors, null, 0.5f, 3));
+            Assert.AreEqual(SolveOutcome.Lost, DifficultyMeter.Check(Column, ColumnColors, null, 0f, 3));
+            Assert.AreEqual(SolveOutcome.Won, DifficultyMeter.Check(Column, ColumnColors, null, 0f, 4));
+        }
+
+        [Test]
+        public void UndecidedTrialIsNeitherWinnableNorLost()
+        {
+            var trial = new ColorTrial(1, SolveOutcome.StateCapReached, 0f);
+            Assert.IsFalse(trial.winnable);
+            Assert.IsTrue(trial.inconclusive);
+            Assert.IsFalse(new ColorTrial(2, false, 0f).inconclusive);
+        }
+
         // Bottom row: 24 red cars, all free from the start. Left column: B, G, B, B, G, G (bottom to top), which must
         // come out in that order, so a tray of 3 fills up (B, G, B) and a tray of 4 wins.
         private static readonly string[] ManyFreeRedsGrid =

@@ -21,16 +21,22 @@ namespace CarMatch.Tools
     public readonly struct ColorTrial
     {
         public readonly int seed;
-        /// <summary>Can be won with the game's tray (a bot win, or the solver found a winning order).</summary>
-        public readonly bool winnable;
+        /// <summary>Won: a bot or the solver found a winning order. Lost: proven unwinnable. StateCapReached: not decided.</summary>
+        public readonly SolveOutcome outcome;
         public readonly float winRate;
 
-        public ColorTrial(int seed, bool winnable, float winRate)
+        public ColorTrial(int seed, SolveOutcome outcome, float winRate)
         {
             this.seed = seed;
-            this.winnable = winnable;
+            this.outcome = outcome;
             this.winRate = winRate;
         }
+
+        public ColorTrial(int seed, bool winnable, float winRate)
+            : this(seed, winnable ? SolveOutcome.Won : SolveOutcome.Lost, winRate) { }
+
+        public bool winnable => outcome == SolveOutcome.Won;
+        public bool inconclusive => outcome == SolveOutcome.StateCapReached;
     }
 
     public sealed class ColorSearchResult
@@ -55,6 +61,18 @@ namespace CarMatch.Tools
                 int n = 0;
                 foreach (var t in trials)
                     if (t.winnable) n++;
+                return n;
+            }
+        }
+
+        /// <summary>Seeds the solver could not decide within its state cap (not the same as unwinnable).</summary>
+        public int Inconclusive
+        {
+            get
+            {
+                int n = 0;
+                foreach (var t in trials)
+                    if (t.inconclusive) n++;
                 return n;
             }
         }
@@ -168,9 +186,9 @@ namespace CarMatch.Tools
             {
                 var a = Assign(grid, tunnels, colorCount, seed);
                 float rate = WinRateMeter.WinRate(grid, a.colors, a.tunnels, BotProfile.Mixed, games, 0, tray);
-                bool winnable = DifficultyMeter.IsWinnable(grid, a.colors, a.tunnels, rate, tray);
+                var outcome = DifficultyMeter.Check(grid, a.colors, a.tunnels, rate, tray);
                 assignments[seed] = a;
-                measured[seed] = new ColorTrial(seed, winnable, rate);
+                measured[seed] = new ColorTrial(seed, outcome, rate);
             }
         }
 
