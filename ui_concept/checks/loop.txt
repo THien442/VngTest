@@ -1,1 +1,0 @@
-pressed=0.95 hit-70=Menu hit0=Menu hit70=Menu phase=Won next=2

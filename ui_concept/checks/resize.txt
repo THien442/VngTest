@@ -1,5 +1,0 @@
-1080 same=True hudY=408.0526 trayY=-479.2599 cars=1 gap=0.00
-1440 same=True hudY=560.9919 trayY=-625.326 cars=1 gap=0.00
-1920 same=True hudY=775.3158 trayY=-787.3063 cars=1 gap=0.00
-2280 same=True hudY=937 trayY=-912.6 cars=1 gap=0.00
-restart level=6 tray=0 home=True

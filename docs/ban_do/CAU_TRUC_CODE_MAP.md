@@ -1,7 +1,7 @@
 # Nhật ký quyết định: Thiết kế code
 
 Chỉ ghi **vì sao, ngày nào, đã loại gì, video giải thích**. Thiết kế hiện hành chỉ nằm ở [THIET_KE_CODE.md](../THIET_KE_CODE.md).
-Video ở `video_cau_truc/`; video trong `video_cau_truc/da_thay/` mô tả phương án đã bỏ.
+Video ở `video/cau_truc/`; video trong `video/cau_truc/da_thay/` mô tả phương án đã bỏ.
 
 ## Quyết định
 

@@ -75,9 +75,9 @@ video{width:100%;max-height:460px;border-radius:8px;background:#000}
 <h4>2. Các bước</h4><ol><li>Mọi ô trong bãi <code>dist = −1</code>. Mọi ô của hàng lối ra (hàng thừa <code>rows</code>, không phải ô của bãi) <code>dist = 0</code> và vào hàng đợi (nhiều điểm xuất phát).</li><li>Lấy một ô ra khỏi hàng đợi; ô trống kề bên còn <code>−1</code> thì ghi <code>dist</code> = số của ô đang xét + 1 và cho vào hàng đợi. Ô có xe, tường, hầm giữ <code>−1</code>: số không lan qua.</li><li>Lặp đến khi hàng đợi rỗng.</li><li>Xe nào kề một ô có số (kể cả hàng lối ra = 0) thì có mắt, chọn được. Vì vậy xe ở hàng dưới cùng luôn có mắt.</li></ol>
 <h4>3. Ảnh hưởng độ khó</h4><p>Không. Nó chỉ thực thi luật 'xe kẹt thì không lấy được'. Độ khó nằm ở bố cục bãi.</p>
 <h4>4. Giới hạn</h4><p>Phải chạy lại sau mỗi lần lấy xe, vì ô trống thay đổi. Với bãi vài chục ô thì việc này rất nhanh.</p>
-<h4>Thấy trong video gameplay gốc</h4><div class="frs"><figure><img src="video_giai_thuat/anh/t37.5.jpg" loading="lazy"><figcaption><b>0:37.5</b> hàng dưới cùng có mắt, hàng trên không</figcaption></figure><figure><img src="video_giai_thuat/anh/t38.5.jpg" loading="lazy"><figcaption><b>0:38.5</b> xe vừa lấy để lại ô trống</figcaption></figure></div>
+<h4>Thấy trong video gameplay gốc</h4><div class="frs"><figure><img src="video/giai_thuat/anh/t37.5.jpg" loading="lazy"><figcaption><b>0:37.5</b> hàng dưới cùng có mắt, hàng trên không</figcaption></figure><figure><img src="video/giai_thuat/anh/t38.5.jpg" loading="lazy"><figcaption><b>0:38.5</b> xe vừa lấy để lại ô trống</figcaption></figure></div>
 <h4>Hoạt hình minh họa <span class="mute">(do ta vẽ, không phải game gốc)</span></h4>
-<video src="video_giai_thuat/1_bfs_loang.mp4" controls loop muted playsinline preload="none"></video>
+<video src="video/giai_thuat/1_bfs_loang.mp4" controls loop muted playsinline preload="none"></video>
 </section><section class="card" id="A2">
 <div class="head"><span class="n">A2</span><h3>Xe được chọn chạy đường nào ra khay?</h3></div>
 <div class="tags"><span class="tag" style="background:#9ca3af">Không đổi độ khó</span><span class="tag" style="background:#16a34a">Có căn cứ từ video</span></div>
@@ -86,9 +86,9 @@ video{width:100%;max-height:460px;border-radius:8px;background:#000}
 <h4>2. Các bước</h4><ol><li>Trong các ô kề xe, chọn ô có <code>dist</code> nhỏ nhất (có thể là hàng lối ra, <code>dist = 0</code>: path rỗng).</li><li>Từ ô đó, mỗi bước sang ô kề có <code>dist</code> nhỏ hơn đúng 1; bằng nhau theo thứ tự trên → dưới → trái → phải.</li><li>Dừng khi tới lối ra. Độ dài path = <code>dist</code> của ô đầu.</li></ol>
 <h4>3. Ảnh hưởng độ khó</h4><p>Không. Chỉ dùng để vẽ chuyển động xe.</p>
 <h4>4. Giới hạn</h4><p>BFS cho đường ít ô nhất. Video chưa chứng minh game gốc chọn đúng đường ngắn nhất, chỉ thấy xe chạy theo một đường hợp lý.</p>
-<h4>Thấy trong video gameplay gốc</h4><div class="frs"><figure><img src="video_giai_thuat/anh/t38.5.jpg" loading="lazy"><figcaption><b>0:38.5</b> xe quay đầu, rẽ theo đường trống</figcaption></figure><figure><img src="video_giai_thuat/anh/t64.jpg" loading="lazy"><figcaption><b>1:04</b> xe vàng chạy qua ô trống ra khay</figcaption></figure></div>
+<h4>Thấy trong video gameplay gốc</h4><div class="frs"><figure><img src="video/giai_thuat/anh/t38.5.jpg" loading="lazy"><figcaption><b>0:38.5</b> xe quay đầu, rẽ theo đường trống</figcaption></figure><figure><img src="video/giai_thuat/anh/t64.jpg" loading="lazy"><figcaption><b>1:04</b> xe vàng chạy qua ô trống ra khay</figcaption></figure></div>
 <h4>Hoạt hình minh họa <span class="mute">(do ta vẽ, không phải game gốc)</span></h4>
-<video src="video_giai_thuat/2_bfs_duong_ngan_nhat.mp4" controls loop muted playsinline preload="none"></video>
+<video src="video/giai_thuat/2_bfs_duong_ngan_nhat.mp4" controls loop muted playsinline preload="none"></video>
 </section><section class="card" id="A3">
 <div class="head"><span class="n">A3</span><h3>Xe vào khay thì đứng ở đâu, khi nào bị xóa?</h3></div>
 <div class="tags"><span class="tag" style="background:#0ea5e9">Gián tiếp, giống nhau mọi màn</span><span class="tag" style="background:#d97706">Một phần suy ra</span></div>
@@ -97,9 +97,9 @@ video{width:100%;max-height:460px;border-radius:8px;background:#000}
 <h4>2. Các bước</h4><ol><li>Một vòng quét khay: nhớ vị trí xe cùng màu cuối cùng và đếm số xe cùng màu.</li><li>Có thì chèn ngay sau; không có thì xếp cuối.</li><li>Số xe cùng màu (kể cả xe mới) = 3 thì xóa 3 xe, xe còn lại dồn trái.</li><li>Khay đầy mà không xóa được thì thua.</li></ol>
 <h4>3. Ảnh hưởng độ khó</h4><p>Gián tiếp. Khay 7 ô và luật xóa bộ 3 tạo áp lực 'khay đầy thì thua'. Áp lực này như nhau ở mọi màn, nhưng là thứ E1 đo.</p>
 <h4>4. Giới hạn</h4><p>Video thấy rõ xe cùng màu nằm cạnh nhau và xóa bộ 3. Vị trí chèn chính xác khi giữa còn xe khác màu là suy ra.</p>
-<h4>Thấy trong video gameplay gốc</h4><div class="frs"><figure><img src="video_giai_thuat/anh/t34.5.jpg" loading="lazy"><figcaption><b>0:34.5</b> hướng dẫn: không cần đúng thứ tự</figcaption></figure><figure><img src="video_giai_thuat/anh/t41.jpg" loading="lazy"><figcaption><b>0:41</b> xe đỏ, xe vàng đang vào khay</figcaption></figure><figure><img src="video_giai_thuat/anh/t41.5.jpg" loading="lazy"><figcaption><b>0:41.5</b> 3 vàng biến mất, 2 đỏ dồn trái</figcaption></figure></div>
+<h4>Thấy trong video gameplay gốc</h4><div class="frs"><figure><img src="video/giai_thuat/anh/t34.5.jpg" loading="lazy"><figcaption><b>0:34.5</b> hướng dẫn: không cần đúng thứ tự</figcaption></figure><figure><img src="video/giai_thuat/anh/t41.jpg" loading="lazy"><figcaption><b>0:41</b> xe đỏ, xe vàng đang vào khay</figcaption></figure><figure><img src="video/giai_thuat/anh/t41.5.jpg" loading="lazy"><figcaption><b>0:41.5</b> 3 vàng biến mất, 2 đỏ dồn trái</figcaption></figure></div>
 <h4>Hoạt hình minh họa <span class="mute">(do ta vẽ, không phải game gốc)</span></h4>
-<video src="video_giai_thuat/3_chen_theo_nhom_mau.mp4" controls loop muted playsinline preload="none"></video>
+<video src="video/giai_thuat/3_chen_theo_nhom_mau.mp4" controls loop muted playsinline preload="none"></video>
 </section><section class="card" id="A4">
 <div class="head"><span class="n">A4</span><h3>Một lần chạm xe xử lý theo thứ tự nào?</h3></div>
 <p class="mute">Nguồn sự thật: THIET_KE_CODE.md §3 GameSession. Luật hộp, hầm: LUAT_CHOI.md §5, §6.</p>
@@ -117,9 +117,9 @@ video{width:100%;max-height:460px;border-radius:8px;background:#000}
 <h4>2. Các bước</h4><ol><li>Hình: hàng dài bằng nhau, ký tự hợp lệ, có xe.</li><li>Hầm: khớp <code>TunnelData</code>, có xe, miệng hướng vào ô trong bãi, không chung miệng.</li><li>Đường ra: bỏ hết xe và hộp (giữ hầm, tường), BFS của A1; mọi ô xe, ô hộp, ô trước miệng hầm phải tới được lối ra.</li><li>Hộp (sửa 18/12): mỗi hộp phải <b>nối tới một xe hoặc ô trước miệng hầm qua chuỗi hộp kề nhau</b>, vì hộp chỉ mở khi xe kề bị lấy, mở ra thành xe rồi mở tiếp hộp kề. Loang từ các xe qua các hộp; hộp không được loang tới là lỗi. Vd. <code>RRR???</code> qua, <code>RRR#???</code> lỗi tại 3 hộp.</li><li>Số xe chia hết cho 3, tối đa 128 xe (khóa trạng thái của Solver 128 bit); sau khi tô: mỗi màu chia hết cho 3.</li><li><b>Lấy hết</b> (thêm 18/12, lưới an toàn: chỉ chạy khi các bước trên không lỗi): chơi thử với khay không bao giờ đầy, lấy xe có mắt bất kỳ tới khi hết; xe, hộp hay xe hầm còn sót là lỗi tại ô đó. Qua bước này thì không thứ tự nào đi vào thế hết nước đi.</li><li>Mỗi lỗi ghi hàng, cột, lý do. Thắng được hay không: để D1.</li><li>Gặp lỗi: Editor liệt kê hết và không cho tô màu; trong game ghi log rồi về màn chọn màn.</li></ol>
 <h4>3. Ảnh hưởng độ khó</h4><p>Không. Chỉ chặn màn hỏng.</p>
 <h4>4. Giới hạn</h4><p>Chỉ bắt lỗi chắc chắn sai. Màn qua kiểm tra vẫn có thể không thắng được, việc đó do D1 trả lời.</p>
-<h4>Thấy trong video gameplay gốc</h4><div class="frs"><figure><img src="video_giai_thuat/anh/t61.jpg" loading="lazy"><figcaption><b>1:01</b> hầm có số 3, xe vừa ra miệng hầm</figcaption></figure><figure><img src="video_giai_thuat/anh/t64.jpg" loading="lazy"><figcaption><b>1:04</b> hầm còn 0, xe cuối đang ra</figcaption></figure></div>
+<h4>Thấy trong video gameplay gốc</h4><div class="frs"><figure><img src="video/giai_thuat/anh/t61.jpg" loading="lazy"><figcaption><b>1:01</b> hầm có số 3, xe vừa ra miệng hầm</figcaption></figure><figure><img src="video/giai_thuat/anh/t64.jpg" loading="lazy"><figcaption><b>1:04</b> hầm còn 0, xe cuối đang ra</figcaption></figure></div>
 <h4>Hoạt hình minh họa <span class="mute">(do ta vẽ, không phải game gốc)</span></h4>
-<video src="video_giai_thuat/8_dem_kiem_tra_bfs_bo_vat_can.mp4" controls loop muted playsinline preload="none"></video>
+<video src="video/giai_thuat/8_dem_kiem_tra_bfs_bo_vat_can.mp4" controls loop muted playsinline preload="none"></video>
 </section><h2 class="layer" id="tangC">Tầng C · Sinh biến thể</h2><p class="mute">Chạy lúc thiết kế màn (Editor). Tầng duy nhất sửa nội dung màn.</p><section class="card" id="C1">
 <div class="head"><span class="n">C1</span><h3>Gán màu nào vào xe nào?</h3></div>
 <div class="tags"><span class="tag" style="background:#dc2626">Thay đổi độ khó</span><span class="tag" style="background:#6b7280">Do ta thêm</span></div>
@@ -130,7 +130,7 @@ video{width:100%;max-height:460px;border-radius:8px;background:#000}
 <h4>4. Giới hạn</h4><p>Xáo ngẫu nhiên không biết khó hay dễ. Phải đem đi đo bằng D1, E1, E2 rồi mới giữ hay bỏ.</p>
 
 <h4>Hoạt hình minh họa <span class="mute">(do ta vẽ, không phải game gốc)</span></h4>
-<video src="video_giai_thuat/7_tron_fisher_yates.mp4" controls loop muted playsinline preload="none"></video>
+<video src="video/giai_thuat/7_tron_fisher_yates.mp4" controls loop muted playsinline preload="none"></video>
 </section><h2 class="layer" id="tangD">Tầng D · Bộ giải</h2><p class="mute">Chạy lúc thiết kế màn. Trả lời câu hỏi có/không.</p><section class="card" id="D1">
 <div class="head"><span class="n">D1</span><h3>Màn này có cách thắng không (khay 7 ô của game)?</h3></div>
 <div class="tags"><span class="tag" style="background:#7c3aed">Lọc màn</span><span class="tag" style="background:#6b7280">Do ta thêm</span></div>
@@ -141,9 +141,9 @@ video{width:100%;max-height:460px;border-radius:8px;background:#000}
 <h4>4. Giới hạn</h4><p>Đây là bài toán quyết định (decision problem: chỉ trả lời có/không). Nó không cho biết khó cỡ nào; con số do E2 đưa ra.</p>
 
 <h4>Hoạt hình minh họa <span class="mute">(do ta vẽ, không phải game gốc)</span></h4>
-<video src="video_giai_thuat/4_dfs_quay_lui.mp4" controls loop muted playsinline preload="none"></video>
+<video src="video/giai_thuat/4_dfs_quay_lui.mp4" controls loop muted playsinline preload="none"></video>
 <h4>Khóa trạng thái <span class="mute">(<code>CarSetKey</code> 128 bit, bảng <code>deadStates</code>)</span></h4>
-<video src="video_giai_thuat/9_d1_khoa_bitmask.mp4" controls loop muted playsinline preload="none"></video>
+<video src="video/giai_thuat/9_d1_khoa_bitmask.mp4" controls loop muted playsinline preload="none"></video>
 </section><h2 class="layer" id="tangE">Tầng E · Đo độ khó</h2><p class="mute">Chạy lúc thiết kế màn, chỉ đọc. Cho con số để xếp bãi vào thang màn.</p><section class="card" id="E1">
 <div class="head"><span class="n">E1</span><h3>Màn này thắng được với khay 7 ô không?</h3></div>
 <div class="tags"><span class="tag" style="background:#7c3aed">Lọc màn</span><span class="tag" style="background:#6b7280">Do ta thêm</span></div>
@@ -154,7 +154,7 @@ video{width:100%;max-height:460px;border-radius:8px;background:#000}
 <h4>4. Giới hạn</h4><p>Trước 18/12, E1 đo <b>đỉnh khay</b> (khay nhỏ nhất mà người chơi giỏi nhất vẫn thắng, thử k = 3..7). Đã bỏ vì game không chấm điểm cách thắng nên con số không dùng vào việc gì, và nó không theo độ khó: màn cần khay 5 có thể dễ hơn màn cần khay 4. Hoạt hình dưới vẽ cách cũ đó.</p>
 
 <h4>Hoạt hình minh họa <span class="mute">(do ta vẽ, không phải game gốc)</span></h4>
-<video src="video_giai_thuat/5_khay_nho_dan.mp4" controls loop muted playsinline preload="none"></video>
+<video src="video/giai_thuat/5_khay_nho_dan.mp4" controls loop muted playsinline preload="none"></video>
 </section><section class="card" id="E2">
 <div class="head"><span class="n">E2</span><h3>Người chơi thắng màn này bao nhiêu phần trăm?</h3></div>
 <div class="tags"><span class="tag" style="background:#2563eb">Đo độ khó</span><span class="tag" style="background:#6b7280">Do ta thêm</span></div>
@@ -165,7 +165,7 @@ video{width:100%;max-height:460px;border-radius:8px;background:#000}
 <h4>4. Giới hạn</h4><p>Bot không phải người: chỉ tin vào THỨ TỰ khó dễ giữa các màn, không tin con số % tuyệt đối. King (Candy Crush) dùng cùng thước đo success rate nhưng bot học từ dữ liệu người chơi thật; ta không có dữ liệu đó nên dùng bot trộn 70/20/10 và người chơi thử. Không thay bot bằng người được: bot phải đo hàng trăm cách tô mỗi bãi trước khi chọn, người chỉ chơi được 5 màn đã chọn, ít ván nên số dao động mạnh, và người học sau mỗi lần thử. Kiểm tra bộ đo bằng EditMode test: bãi lấy được hết → 100%; bãi bắt buộc đầy khay → 0%; cùng seed → cùng kết quả.</p>
 
 <h4>Hoạt hình minh họa <span class="mute">(do ta vẽ, không phải game gốc)</span></h4>
-<video src="video_giai_thuat/6_monte_carlo.mp4" controls loop muted playsinline preload="none"></video>
+<video src="video/giai_thuat/6_monte_carlo.mp4" controls loop muted playsinline preload="none"></video>
 </section>
 
 <h2 id="thuatngu">5. Thuật ngữ</h2><section><table class="sum"><tr><th>Thuật ngữ</th><th>Tiếng Việt</th><th>Nghĩa thông dụng</th></tr><tr><td><b>BFS</b></td><td>Breadth-First Search</td><td>tìm theo chiều rộng: xét hết ô gần rồi mới tới ô xa</td></tr><tr><td><b>DFS</b></td><td>Depth-First Search</td><td>tìm theo chiều sâu: đi một lối tới cùng rồi mới quay lại</td></tr><tr><td><b>Queue</b></td><td>Hàng đợi</td><td>vào trước ra trước, như xếp hàng mua vé</td></tr><tr><td><b>Stack</b></td><td>Ngăn xếp</td><td>vào sau ra trước, như chồng đĩa</td></tr><tr><td><b>Frontier</b></td><td>Biên lan</td><td>các ô vừa tới, chờ lan tiếp</td></tr><tr><td><b>Parent pointer</b></td><td>Con trỏ cha</td><td>mỗi ô nhớ nó được tới từ ô nào</td></tr><tr><td><b>State</b></td><td>Trạng thái</td><td>ảnh chụp toàn bộ ván: bãi còn xe nào, khay có gì</td></tr><tr><td><b>Backtracking</b></td><td>Quay lui</td><td>gặp ngõ cụt thì lùi về lựa chọn gần nhất để thử cách khác</td></tr><tr><td><b>Memoization</b></td><td>Ghi nhớ</td><td>lưu kết quả đã tính để không tính lại</td></tr><tr><td><b>Transposition table</b></td><td>Bảng chuyển vị</td><td>memoization trong tìm kiếm trò chơi: hai thứ tự đi khác nhau mà ra cùng trạng thái thì chỉ xét một lần</td></tr><tr><td><b>Decision problem</b></td><td>Bài toán quyết định</td><td>câu hỏi chỉ có đáp án có/không</td></tr><tr><td><b>Optimization problem</b></td><td>Bài toán tối ưu</td><td>câu hỏi tìm giá trị tốt nhất (nhỏ nhất, lớn nhất)</td></tr><tr><td><b>Minimax / Bottleneck path</b></td><td>Đường đi qua điểm nghẽn nhỏ nhất</td><td>tối thiểu hóa giá trị lớn nhất dọc đường</td></tr><tr><td><b>Invariant</b></td><td>Bất biến</td><td>điều luôn phải đúng, sai là dữ liệu hỏng</td></tr><tr><td><b>Reachability</b></td><td>Tới được</td><td>từ ô A có đường tới ô B không</td></tr><tr><td><b>Playout</b></td><td>Ván chơi thử</td><td>một ván máy tự chơi đến hết</td></tr><tr><td><b>Success rate</b></td><td>Tỉ lệ thắng</td><td>số ván thắng / số ván chơi</td></tr><tr><td><b>Seed</b></td><td>Hạt giống ngẫu nhiên</td><td>con số khởi đầu; cùng seed thì ra cùng kết quả ngẫu nhiên</td></tr><tr><td><b>O(n)</b></td><td>Độ phức tạp</td><td>thời gian chạy tăng theo n như thế nào</td></tr></table></section>

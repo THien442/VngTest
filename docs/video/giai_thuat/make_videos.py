@@ -1,5 +1,5 @@
 # Vẽ lại hoạt hình cho giai_thuat.html: A1, A2, B1, E2 và khóa trạng thái D1.
-# Chạy: python video_giai_thuat/make_videos.py [a1 a2 b1 e2 key]  (không ghi gì = vẽ hết)
+# Chạy: python video/giai_thuat/make_videos.py [a1 a2 b1 e2 key]  (không ghi gì = vẽ hết)
 # Số dist tính bằng đúng BFS của ExitPathFinder: hàng lối ra là hàng thừa 'rows', dist = 0.
 import os, sys, subprocess, random
 from collections import deque

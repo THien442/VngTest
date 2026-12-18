@@ -1,1 +1,0 @@
-[concept_home.png](S:/VngTest/ui_concept/concept_home.png)

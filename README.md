@@ -51,7 +51,9 @@ Tôi chọn game này vì hai lý do:
 Nới giới hạn của Solver và công cụ đo: màn tối đa 128 xe, Solver dừng sau 1 triệu trạng thái. Hiện giữ giới hạn vì nếu nới quá cao, Solver có thể chạy rất lâu hoặc không kết luận được, và bot đo tỉ lệ thắng cũng chậm theo số xe. Hướng làm: đo thời gian chạy theo số xe, rồi tối ưu phần chậm nhất.
 
 ## Thư mục
-- `CarPuzzle/`: project Unity (`Assets/Scripts`: Core, Data, View, Tools).
-- [LUAT_CHOI.md](LUAT_CHOI.md): luật và con số. [DU_LIEU_MAN.md](DU_LIEU_MAN.md): định dạng màn, độ khó. [THIET_KE_CODE.md](THIET_KE_CODE.md): lớp, cấu trúc dữ liệu, giải thuật. [GLOSSARY.md](GLOSSARY.md): thuật ngữ.
-- [HUONG_DAN_TOOL.html](HUONG_DAN_TOOL.html): cách dùng công cụ kiểm màn.
-- `ban_do/`: nhật ký quyết định (lý do, ngày chốt, phương án đã loại).
+- `CarPuzzle/`: project Unity (`Assets/Scripts`: Core, Data, View, Tools; `Assets/Tests`: kiểm thử).
+- `docs/`: toàn bộ tài liệu.
+  - [LUAT_CHOI.md](docs/LUAT_CHOI.md): luật và con số. [DU_LIEU_MAN.md](docs/DU_LIEU_MAN.md): định dạng màn, độ khó. [THIET_KE_CODE.md](docs/THIET_KE_CODE.md): lớp, cấu trúc dữ liệu, giải thuật. [GLOSSARY.md](docs/GLOSSARY.md): thuật ngữ.
+  - [HUONG_DAN_TOOL.html](docs/HUONG_DAN_TOOL.html): cách dùng công cụ kiểm màn.
+  - `ban_do/`: nhật ký quyết định (lý do, ngày chốt, phương án đã loại).
+  - `video/`: video minh hoạ cấu trúc, giải thuật, cách tạo màn.
