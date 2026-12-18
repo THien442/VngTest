@@ -22,7 +22,7 @@ Tôi chọn game này vì hai lý do:
 **Chưa làm**
 1. Giới hạn tạm thời: màn tối đa 128 xe. Solver (kiểm tra màn có thắng được không) dừng sau 1 triệu trạng thái. Nếu nới giới hạn quá cao, Solver có thể chạy rất lâu hoặc không kết luận được, và bot đo tỉ lệ thắng cũng chậm theo số xe.
 2. Độ khó: tỉ lệ thắng chỉ đo bằng bot, chưa có người thật kiểm tra.
-3. Đồ họa: 2D khối màu, chưa có model 3D và VFX.
+3. Đồ họa: 2D, chưa có model 3D và VFX.
 4. Tiến trình người chơi: xu, mạng, lưu tiến độ, booster, bảng Debug (đã thiết kế, chưa làm).
 
 ## 3. Màn 5 khó hơn màn 1 ở đâu, tăng độ khó bằng cách nào
