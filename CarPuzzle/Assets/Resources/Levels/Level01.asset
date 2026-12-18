@@ -15,9 +15,7 @@ MonoBehaviour:
   grid:
   - CCC
   - CCC
-  - CCC
   colors:
-  - RRG
   - RRR
-  - RGG
+  - GGG
   tunnels: []
